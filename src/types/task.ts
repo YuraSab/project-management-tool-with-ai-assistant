@@ -10,6 +10,7 @@ export const TASK_CATEGORIES: TaskCategory[] = ['none', 'Frontend', 'Backend', '
 
 export type TaskStatus = "todo" | "in_progress" | "done";
 export type TaskPriority = "low" | "medium" | "high" | "none";
+
 export interface TaskFilters {
     users: UserProfile[],
     start: string,
@@ -25,7 +26,7 @@ export interface TaskFilters {
     types: TaskType[],
     categories: TaskCategory[],
 }
-export type SortOption = "Start date dec" | "Start date inc" | "End date dec" | "End date inc" | "Create date dec"| "Create date inc" | "Update date dec"| "Update date inc" | "none";
+export type SortOption = "Start date dec" | "Start date inc" | "End date dec" | "End date inc" | "Create date dec"| "Create date inc" | "Update date dec"| "Update date inc" | "Priority dec" | "Priority inc" | "none";
 
 export interface Task {
     id: string,
@@ -46,3 +47,11 @@ export interface Task {
 
 export const TASK_STATUSES: TaskStatus[] = ["todo", "in_progress", "done"] as const;
 export const TASK_PRIORITIES: TaskPriority[] = ["low", "medium", "high"] as const;
+export const SORT_OPTIONS: SortOption[] = [
+    "Start date dec", "Start date inc",
+    "End date dec", "End date inc",
+    "Create date dec", "Create date inc",
+    "Update date dec", "Update date inc",
+    "Priority dec", "Priority inc",
+    "none"
+] as const;

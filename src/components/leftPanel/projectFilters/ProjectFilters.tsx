@@ -2,13 +2,12 @@ import React, {useCallback, useEffect, useMemo, useState} from "react"
 import { useParams } from "react-router-dom"
 import { useShallow } from "zustand/react/shallow";
 import { UserProfile } from "../../../types/user";
-import { TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES, TaskCategory, TaskPriority, TaskStatus, TaskType } from "../../../types/task"
+import { SORT_OPTIONS, TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES, TaskCategory, TaskPriority, TaskStatus, TaskType } from "../../../types/task"
 import { toast } from "../../../utils/toaster";
 import { useProject } from "../../../hooks/project/useProject"
 import { useProjectUsers } from "../../../hooks/project/useProjectUsers"
 import { useProjectControlStore } from "../../../store/projectControlStore"
 import { Title, TextInput, DateInput, CustomSelect, CustomMultiSelector, CheckBoxStatus, NoStatusCheckBox, CustomButton, MemberSelector, SelectorBlock } from '../../../ui';
-import { sortOptions } from "../../../ui/select/CustomSelect.tsx";
 import AssignMembersFilter from "../../asignMembers/AssignMembersFilter";
 import styles from "./ProjectFilters.module.css";
 
@@ -137,7 +136,7 @@ const ProjectFilters: React.FC = () => {
             <Title text={'To'}/>
             <DateInput value={endDateFilter} onChange={setEndDateFilter}/>
             <Title text={'Sort by'}/>
-            <CustomSelect value={sortValue} onChange={setSortValue} options={sortOptions}/>
+            <CustomSelect value={sortValue} onChange={setSortValue} options={SORT_OPTIONS}/>
             <Title text={'Search'}/>
             <TextInput name={'search'} value={searchTermFilter} onChange={setSearchTermFilter}/>
             <Title text={'Utilities'}/>

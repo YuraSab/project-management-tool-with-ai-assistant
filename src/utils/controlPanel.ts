@@ -1,5 +1,5 @@
 import { getTime } from "./dateFormat";
-import { SortOption, Task, TaskFilters, TaskStatus } from "../types/task";
+import { SortOption, Task, TaskFilters, TaskStatus, TaskPriority } from "../types/task";
 
 export const getFilteredTasks = (tasks: Task[], status: TaskStatus, filters: TaskFilters): Task[] => {
     if (!tasks || tasks.length === 0) return [];
@@ -30,6 +30,13 @@ export const getFilteredTasks = (tasks: Task[], status: TaskStatus, filters: Tas
 
 type SortComparator = (a: Task, b: Task) => number;
 
+const PRIORITY_WEIGHT: Record<TaskPriority, number> = {
+    high: 3,
+    medium: 2,
+    low: 1, 
+    none: 0,
+};
+
 const SORT_STRATEGIES: Record<Exclude<SortOption, 'none'>, SortComparator> = {
     "Start date dec": (a, b) => getTime(b.startDate) - getTime(a.startDate),
     "Start date inc": (a, b) => getTime(a.startDate) - getTime(b.startDate),
@@ -39,6 +46,8 @@ const SORT_STRATEGIES: Record<Exclude<SortOption, 'none'>, SortComparator> = {
     "Create date inc": (a, b) => getTime(a.createdAt) - getTime(b.createdAt),
     "Update date dec": (a, b) => getTime(b.updatedAt) - getTime(a.updatedAt),
     "Update date inc": (a, b) => getTime(a.updatedAt) - getTime(b.updatedAt),
+    "Priority dec": (a, b) => (PRIORITY_WEIGHT[b.priority || "none"]) - (PRIORITY_WEIGHT[a.priority || "none"]),
+    "Priority inc": (a, b) => (PRIORITY_WEIGHT[a.priority || "none"]) - (PRIORITY_WEIGHT[b.priority || "none"]),
 };
 
 export const getSortedTasks = (tasks: Task[], sortValue: SortOption): Task[] => {
