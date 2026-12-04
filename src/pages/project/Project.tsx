@@ -1,8 +1,9 @@
 import {useEffect, useMemo} from "react";
 import { useParams } from "react-router-dom";
 import { useShallow } from "zustand/react/shallow";
-import { AlignJustify, Plus, Settings } from "lucide-react";
+import { AlignJustify, Flame, Plus, Settings } from "lucide-react";
 import { switchRightPanelView } from "../../utils/panelManager";
+import { applyHotTasksFilter, isHotTasksFilterActive } from "../../utils/hotTasks";
 import { useProject } from "../../hooks/project/useProject";
 import { useAuthStore } from "../../store/authStore";
 import { useProfileStore } from "../../store/profileStore";
@@ -38,6 +39,16 @@ const Project = () => {
         showAIChat: state.showAIChat
     })));
 
+    const hotTasksFilterState = useProjectControlStore(useShallow((state) => ({
+        statusFilter: state.statusFilter,
+        endDateFilter: state.endDateFilter,
+        sortValue: state.sortValue,
+        usersFilter: state.usersFilter,
+        isInitialLoad: state.isInitialLoad,
+        showUnassignedTasks: state.showUnassignedTasks
+    })));
+    const isHotTasksActive = isHotTasksFilterActive(hotTasksFilterState);
+
     useEffect(() => {
         setSelectedProject(currentProject || null);
     }, [currentProject, setSelectedProject]);
@@ -70,6 +81,13 @@ const Project = () => {
                 </FAB>
                 <FAB style={{ position: "static" }} onClick={() => switchRightPanelView(isAddTaskActive ? 'closeAll' : 'addTask')}>
                     <Plus size={36} color={theme}/>
+                </FAB>
+                <FAB
+                    style={{ position: "static" }}
+                    onClick={applyHotTasksFilter}
+                    className={`${styles.hotTasksButton} ${isHotTasksActive ? styles.hotTasksActive : ''}`}
+                >
+                    <Flame size={30}/>
                 </FAB>
                 {showAIChat && (
                     <FAB style={{ position: "static" }} onClick={() => switchRightPanelView(isAIChatOpened ? 'closeAll' : 'aiChat')} format={'hollow'}>

@@ -19,8 +19,8 @@ export const getFilteredTasks = (tasks: Task[], status: TaskStatus, filters: Tas
         )) &&
         (!filters.types || (task.type && filters.types.includes(task.type))) &&
         (!filters.categories || (task.category && filters.categories.includes(task.category))) &&
-        (!task.startDate || startTime === 0 || getTime(task.startDate) >= startTime) &&
-        (!task.endDate || endTime === 0 || getTime(task.endDate) <= endTime) &&
+        (startTime === 0 || (!!task.startDate && getTime(task.startDate) >= startTime)) &&
+        (endTime === 0 || (!!task.endDate && getTime(task.endDate) <= endTime)) &&
         (!search || search.length === 0 || (
             task.title?.toLowerCase().includes(search) ||
             task.description?.toLowerCase().includes(search)
