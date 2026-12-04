@@ -29,16 +29,55 @@ const AIChat = () => {
     const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const messagesEndRef = useRef<HTMLDivElement>(null!);
+    const textareaRef = useRef<HTMLTextAreaElement>(null!);
+    const MAX_TEXTAREA_HEIGHT = 120;
 
     useEffect(() => {
             messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
+
+    const adjustTextareaHeight = () => {
+        const textarea = textareaRef.current;
+        if (!textarea) return;
+        textarea.style.height = 'auto';
+        const isScrollable = textarea.scrollHeight > MAX_TEXTAREA_HEIGHT;
+        textarea.style.height = `${Math.min(textarea.scrollHeight, MAX_TEXTAREA_HEIGHT)}px`;
+        textarea.style.overflowY = isScrollable ? 'auto' : 'hidden';
+    };
+
+    const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        setInputValue(e.target.value);
+        adjustTextareaHeight();
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+            e.preventDefault();
+            handleSend();
+            return;
+        }
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            const el = e.currentTarget;
+            const { selectionStart, selectionEnd, value } = el;
+            const newValue = value.slice(0, selectionStart) + '\n' + value.slice(selectionEnd);
+            setInputValue(newValue);
+            requestAnimationFrame(() => {
+                el.selectionStart = el.selectionEnd = selectionStart + 1;
+                adjustTextareaHeight();
+            });
+        }
+    };
 
     const handleSend = async () => {
         if (!inputValue.trim() || !selectedProject || isLoading) return;
 
         const userText = inputValue;
         setInputValue('');
+        if (textareaRef.current) {
+            textareaRef.current.style.height = 'auto';
+            textareaRef.current.style.overflowY = 'hidden';
+        }
         setIsLoading(true);
         addMessage({ role: Sender.user, text: userText });
 
@@ -111,12 +150,13 @@ const AIChat = () => {
                 </div>
             )}
             <div className={styles.inputArea}>
-                <input
-                    type="text"
+                <textarea
+                    ref={textareaRef}
+                    rows={1}
                     placeholder={isLoading ? 'Please wait for the AI agent`s  response...' : 'Do you want to change anything?'}
                     value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                    onChange={handleInput}
+                    onKeyDown={handleKeyDown}
                     className={styles.input}
                     style={{border: `1px solid ${profile?.highlightColor}44`}}
                     disabled={isLoading}
