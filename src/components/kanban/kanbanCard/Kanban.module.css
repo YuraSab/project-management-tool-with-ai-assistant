@@ -28,3 +28,28 @@
     white-space: pre-line;
     color: var(--color-text-tertiary);
 }
+
+.cardFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    width: 100%;
+    flex-wrap: wrap;
+}
+
+.cardDeadline {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--color-text-tertiary);
+    white-space: nowrap;
+}
+
+.cardUsers {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+}
