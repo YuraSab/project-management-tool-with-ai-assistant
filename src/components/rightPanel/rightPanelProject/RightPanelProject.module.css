@@ -61,7 +61,7 @@
         min-height: 0;
         /*min-height: 100%;*/
         -webkit-overflow-scrolling: touch; /* Плавний скрол на iOS */
-        padding-bottom: calc(50px + env(safe-area-inset-bottom));
+        padding-bottom: 16px;
     }
 }
 
