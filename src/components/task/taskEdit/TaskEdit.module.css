@@ -1,5 +1,11 @@
+.form {
+    height: calc(100vh - 130px);
+    height: calc(100dvh - 130px);
+}
+
 .rightPanelChildEdit{
     height: calc(100vh - 100px - 30px - 50px - 45px);
+    height: calc(100dvh - 100px - 30px - 50px - 45px);
     overflow-y: auto;
     padding-top: 10px;
     scrollbar-width: none; /* Firefox */
@@ -25,6 +31,9 @@
 
 @media (max-width: 1024px) {
     .rightPanelChildEdit {
-        height: calc(100vh - 100px) !important;
+        height: auto !important;
+        flex: 1;
+        min-height: 0;
+        padding-bottom: calc(16px + env(safe-area-inset-bottom));
     }
 }

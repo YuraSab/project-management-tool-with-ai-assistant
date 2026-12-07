@@ -341,6 +341,7 @@
 @media (max-width: 1024px) {
     .container {
         height: 100vh;
+        height: 100dvh;
         margin: 0;
         border-radius: 0;
     }

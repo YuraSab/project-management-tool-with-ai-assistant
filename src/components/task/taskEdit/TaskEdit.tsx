@@ -104,7 +104,7 @@ const TaskEdit = () => {
     }, [selectedTask?.id, taskAssignedMembers]);
 
     return (
-        <CustomForm onSubmit={handleUpdate} style={{height: "calc(100vh - 130px)"}} disabled={isPendingUpdate || isPendingDelete} isDrawer={true}>
+        <CustomForm onSubmit={handleUpdate} className={styles.form} disabled={isPendingUpdate || isPendingDelete} isDrawer={true}>
             <RightPanelHeader taskTitle={selectedTask?.title || ""}/>
             <div className={styles.rightPanelChildEdit}>
                 <Title text={'Title'}/>
