@@ -26,8 +26,8 @@ const Header = () => {
             </button>
             {isMenuOpen && <div className={styles.backdrop} onClick={() => setIsMenuOpen(false)}></div>}
             <nav className={`${styles.navigation} ${isMenuOpen ? styles.navigationOpen : ''}`}>
-                <CustomNavLink to="/projects">Projects</CustomNavLink>
-                <CustomNavLink to="/people">People</CustomNavLink>
+                <CustomNavLink to="/projects" onClick={() => setIsMenuOpen(false)}>Projects</CustomNavLink>
+                <CustomNavLink to="/people" onClick={() => setIsMenuOpen(false)}>People</CustomNavLink>
             </nav>
             <CustomNavLink to={'/profile'} onClick={() => setIsMenuOpen(false)}>
                 <CustomUserIcon
