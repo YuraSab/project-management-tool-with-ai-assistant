@@ -12,10 +12,12 @@ import { useDeleteTask } from "../../../hooks/task/useDeleteTask";
 import { useProject } from "../../../hooks/project/useProject";
 import { useProfileStore } from "../../../store/profileStore";
 import { useProjectControlStore } from "../../../store/projectControlStore";
-import { CustomForm, Title, FormTextInput, FormDateInput, FormTextarea, FormSelect, CustomButton, MemberSelector, CustomUserIcon } from '../../../ui';
+import { CustomForm, Title, FormTextInput, FormDateInput, FormTextarea, FormSelect, CustomButton, MemberSelector, CustomUserIcon, DisabledField } from '../../../ui';
 import RightPanelHeader from "../../rightPanel/rightPanelHeader/RightPanelHeader";
 import AssignMembers from "../../asignMembers/AssignMembers";
+import { BASE_URL } from "../../../utils/url.ts";
 import styles from "./TaskEdit.module.css";
+
 
 type FormData = Omit<Task, "id" | "projectId" | "creatorId" | "assignedMembers" | 'startDate' | 'endDate'> & {
     startDate: string, endDate: string, type: TaskType, category: TaskCategory
@@ -107,6 +109,10 @@ const TaskEdit = () => {
         <CustomForm onSubmit={handleUpdate} className={styles.form} disabled={isPendingUpdate || isPendingDelete} isDrawer={true}>
             <RightPanelHeader taskTitle={selectedTask?.title || ""}/>
             <div className={styles.rightPanelChildEdit}>
+                <Title text={'ID:'}/>
+                <DisabledField children={`${selectedTask?.id}`} copyText={`${selectedTask?.id}`} toastValue={'Copied task ID'}/>
+                <Title text={'Link:'}/>
+                <DisabledField children={`${BASE_URL}/projects/${project?.id}?taskId=${selectedTask?.id}`} copyText={`${BASE_URL}/projects/${project?.id}?taskId=${selectedTask?.id}`} toastValue={'Copied task link'}/>
                 <Title text={'Title'}/>
                 <FormTextInput name={"title"} value={formData.title} onChange={handleChange} required/>
                 <Title text={'Description'}/>

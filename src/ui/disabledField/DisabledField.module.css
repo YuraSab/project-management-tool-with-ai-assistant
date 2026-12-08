@@ -13,11 +13,11 @@
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     box-sizing: border-box;
     min-width: 0;
+    contain: inline-size;
 }
 
 .displayInputLike > span {
     flex: 1;
-    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

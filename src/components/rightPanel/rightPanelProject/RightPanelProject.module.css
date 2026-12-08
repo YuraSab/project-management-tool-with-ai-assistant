@@ -1,5 +1,6 @@
 .main{
     max-width: 400px;
+    min-width: 0;
     flex-shrink: 0;
     height: 100%;
     min-height: calc(100vh - 100px);
@@ -8,6 +9,10 @@
     transition: transform 0.3s ease;
     display: flex;
     flex-direction: column;
+}
+
+.main > form {
+    min-width: 0;
 }
 
 .rightPanelChild{

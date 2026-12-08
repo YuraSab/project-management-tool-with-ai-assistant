@@ -1,4 +1,4 @@
-import {useEffect, useMemo} from "react";
+import { useEffect, useMemo} from "react";
 import { useParams } from "react-router-dom";
 import { useShallow } from "zustand/react/shallow";
 import { AlignJustify, Flame, Plus, Settings } from "lucide-react";
@@ -10,6 +10,9 @@ import { useProfileStore } from "../../store/profileStore";
 import { useProjectControlStore } from "../../store/projectControlStore";
 import { useAIChatStore } from "../../store/aiChatStore";
 import { FAB, GeminiIcon } from '../../ui';
+import { toast } from "../../utils/toaster.ts";
+import { useTask } from "../../hooks/task/useTask.ts";
+import { useUrlQueryParam } from "../../hooks/route/useUrlQueryParam.ts";
 import LeftPanelProject from "../../components/leftPanel/projectSidebar/ProjectSidebar";
 import RightPanelProject from "../../components/rightPanel/rightPanelProject/RightPanelProject";
 import KanbanBoard from "../../components/kanban/kanbanBoard/KanbanBoard.tsx";
@@ -18,23 +21,27 @@ import styles from './Project.module.css';
 
 const Project = () => {
     const { projectId } = useParams();
-    const { data: currentProject, isPending: isLoadingProject, isError } = useProject(projectId || "");
+    const { value: taskIdFromUrl, deleteQueryParam: deleteTaskIdFromUrl } = useUrlQueryParam("taskId");
 
     const user = useAuthStore((state) => state.user);
     const theme = useProfileStore((state) => state.profile?.theme);
     const isAIChatOpened  = useAIChatStore((state) => state.isAIChatOpened);
     const {
-        setSelectedProject,
-        isRightPanelActive,
+        setSelectedProject, 
+        setSelectedTask,
+        isRightPanelActive, setIsRightPanelActive,
         isLeftPanelActive, setIsLeftPanelActive,
         isAddTaskActive,
+        setIsEditTaskActive,
         closePanels,
         showAIChat
     } = useProjectControlStore(useShallow((state) => ({
-        setSelectedProject: state.setSelectedProject,
-        isRightPanelActive: state.isRightPanelActive,
+        setSelectedProject: state.setSelectedProject, 
+        setSelectedTask: state.setSelectedTask,
+        isRightPanelActive: state.isRightPanelActive, setIsRightPanelActive: state.setIsRightPanelActive,
         isLeftPanelActive: state.isLeftPanelActive, setIsLeftPanelActive: state.setIsLeftPanelActive,
         isAddTaskActive: state.isAddTaskActive,
+        setIsEditTaskActive: state.setIsEditTaskActive,
         closePanels: state.closePanels,
         showAIChat: state.showAIChat
     })));
@@ -49,14 +56,43 @@ const Project = () => {
     })));
     const isHotTasksActive = isHotTasksFilterActive(hotTasksFilterState);
 
-    useEffect(() => {
-        setSelectedProject(currentProject || null);
-    }, [currentProject, setSelectedProject]);
-
+    const { data: currentProject, isPending: isLoadingProject, isError } = useProject(projectId || "");
+    
     const canAccess = useMemo(() => {
         if (!user || !currentProject) return false;
         return currentProject.assignedMembers.includes(user.uid);
     }, [user, currentProject]);
+
+    const shouldLoadTaskByUrl = !!taskIdFromUrl && !isLoadingProject && canAccess;
+    const { data: taskByUrl, isFetched: isFetchedTaskByUrl, isError: isTaskByUrlError } = useTask(taskIdFromUrl ?? "", { enabled: shouldLoadTaskByUrl });
+
+    useEffect(() => {
+        setSelectedProject(currentProject || null);
+    }, [currentProject, setSelectedProject]);
+
+    useEffect(() => {
+        if (!taskIdFromUrl || isLoadingProject) return;
+        if (!canAccess) {
+            toast.error("You don't have access to this project");
+            deleteTaskIdFromUrl();
+            return;
+        }
+        if (!isFetchedTaskByUrl) return;
+        if (isTaskByUrlError) {
+            toast.error("Failed to load task");
+            deleteTaskIdFromUrl();
+            return;
+        };
+
+        if (!taskByUrl) {
+            toast.warning("Task not found");
+        } else {
+            setIsRightPanelActive(true);
+            setIsEditTaskActive(true);
+            setSelectedTask(taskByUrl);
+        }
+        deleteTaskIdFromUrl();
+    }, [taskIdFromUrl, deleteTaskIdFromUrl, taskByUrl, isFetchedTaskByUrl, isTaskByUrlError, isLoadingProject, canAccess, setIsRightPanelActive, setIsEditTaskActive, setSelectedTask]);
 
     if (isLoadingProject) return null; // todo - loader
     if (isError || !canAccess) return <Error type={isError ? 'server_crash' : 'no_access'}/>;
