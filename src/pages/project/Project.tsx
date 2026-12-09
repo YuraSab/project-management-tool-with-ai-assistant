@@ -35,7 +35,8 @@ const Project = () => {
         isAddTaskActive,
         setIsEditTaskActive,
         closePanels,
-        showAIChat
+        showAIChat,
+        showHotTasks
     } = useProjectControlStore(useShallow((state) => ({
         setSelectedProject: state.setSelectedProject, 
         setSelectedTask: state.setSelectedTask,
@@ -44,7 +45,8 @@ const Project = () => {
         isAddTaskActive: state.isAddTaskActive,
         setIsEditTaskActive: state.setIsEditTaskActive,
         closePanels: state.closePanels,
-        showAIChat: state.showAIChat
+        showAIChat: state.showAIChat,
+        showHotTasks: state.showHotTasks
     })));
 
     const hotTasksFilterState = useProjectControlStore(useShallow((state) => ({
@@ -120,13 +122,15 @@ const Project = () => {
                 <FAB style={{ position: "static" }} onClick={() => switchRightPanelView(isAddTaskActive ? 'closeAll' : 'addTask')}>
                     <Plus size={36} color={theme}/>
                 </FAB>
-                <FAB
-                    style={{ position: "static" }}
-                    onClick={applyHotTasksFilter}
-                    className={`${styles.hotTasksButton} ${isHotTasksActive ? styles.hotTasksActive : ''}`}
-                >
-                    <Flame size={30}/>
-                </FAB>
+                {showHotTasks && (
+                    <FAB
+                        style={{ position: "static" }}
+                        onClick={applyHotTasksFilter}
+                        className={`${styles.hotTasksButton} ${isHotTasksActive ? styles.hotTasksActive : ''}`}
+                    >
+                        <Flame size={30}/>
+                    </FAB>
+                )}
                 {showAIChat && (
                     <FAB style={{ position: "static" }} onClick={() => switchRightPanelView(isAIChatOpened ? 'closeAll' : 'aiChat')} format={'hollow'}>
                         <GeminiIcon size={32}/>

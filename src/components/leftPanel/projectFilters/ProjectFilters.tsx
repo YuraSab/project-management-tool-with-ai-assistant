@@ -33,7 +33,8 @@ const ProjectFilters: React.FC = () => {
         typesFilter, setTypesFilter,
         categoriesFilter, setCategoriesFilter,
         clearFiltersAndSorts,
-        showAIChat, setShowAIChat
+        showAIChat, setShowAIChat,
+        showHotTasks, setShowHotTasks
     } = useProjectControlStore(useShallow((state) => ({
         statusFilter: state.statusFilter, setStatusFilter: state.setStatusFilter,
         startDateFilter: state.startDateFilter, setStartDateFilter: state.setStartDateFilter,
@@ -52,6 +53,7 @@ const ProjectFilters: React.FC = () => {
         categoriesFilter: state.categoriesFilter, setCategoriesFilter: state.setCategoriesFilter,
         clearFiltersAndSorts: state.clearFiltersAndSorts,
         showAIChat: state.showAIChat, setShowAIChat: state.setShowAIChat,
+        showHotTasks: state.showHotTasks, setShowHotTasks: state.setShowHotTasks,
     })));
     const [addMembersActive, setAddMembersActive] = useState<boolean>(false);
     const [localAssignedMembersIds, setLocalAssignedMembersIds] = useState<string[]>([]);
@@ -149,6 +151,7 @@ const ProjectFilters: React.FC = () => {
             <TextInput name={'search'} value={searchTermFilter} onChange={setSearchTermFilter}/>
             <Title text={'Utilities'}/>
             <NoStatusCheckBox text={'Task counter'} checked={showTaskCounter} onChange={setShowTaskCounter} style={{ marginTop: 8 }}/>
+            <NoStatusCheckBox text={'Hot tasks'} checked={showHotTasks} onChange={setShowHotTasks} style={{ marginTop: 8 }}/>
             <NoStatusCheckBox text={'AI Chat'} checked={showAIChat} onChange={setShowAIChat} style={{ marginTop: 8 }}/>
             <CustomButton children={"Clear filters"} onClick={handleClearFilters} style={{ margin: '12px 0' }}/>
         </div>

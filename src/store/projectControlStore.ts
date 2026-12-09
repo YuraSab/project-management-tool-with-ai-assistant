@@ -70,6 +70,8 @@ interface ProjectControlState {
     setShowTaskCounter: (value: boolean) => void;
     showAIChat: boolean;
     setShowAIChat: (value: boolean) => void;
+    showHotTasks: boolean;
+    setShowHotTasks: (value: boolean) => void;
 }
 
 export const useProjectControlStore = create<ProjectControlState>((set) => ({
@@ -148,4 +150,6 @@ export const useProjectControlStore = create<ProjectControlState>((set) => ({
     setShowTaskCounter: (value) => set({ showTaskCounter: value }),
     showAIChat: true,
     setShowAIChat: (value) => set({ showAIChat: value }),
+    showHotTasks: true,
+    setShowHotTasks: (value) => set({ showHotTasks: value }),
 }));
