@@ -1,0 +1,45 @@
+.wrapper {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    user-select: none;
+}
+
+.fullscreen {
+    min-height: 100dvh;
+    background-color: var(--bg-page, #f8f9fb);
+}
+
+.section {
+    flex: 1;
+    height: 100%;
+    background-color: transparent;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3.5px solid color-mix(in srgb, var(--loader-accent, #3b82f6) 24%, #cbd5e1);
+    border-top-color: var(--loader-accent, #3b82f6);
+    /* border-top-color: var(--loader-accent, #4f46e5); */
+    /* border-top-color: var(--loader-accent, #444444); */
+    animation: spin 0.75s linear infinite;
+}
+
+.label {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--text-muted, #4b5563);
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

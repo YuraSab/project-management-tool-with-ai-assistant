@@ -18,6 +18,7 @@ import RightPanelProject from "../../components/rightPanel/rightPanelProject/Rig
 import KanbanBoard from "../../components/kanban/kanbanBoard/KanbanBoard.tsx";
 import Error from "../../components/error/Error";
 import styles from './Project.module.css';
+import Loader from "../../components/loader/Loader.tsx";
 
 const Project = () => {
     const { projectId } = useParams();
@@ -95,7 +96,7 @@ const Project = () => {
         deleteTaskIdFromUrl();
     }, [taskIdFromUrl, deleteTaskIdFromUrl, taskByUrl, isFetchedTaskByUrl, isTaskByUrlError, isLoadingProject, canAccess, setIsRightPanelActive, setIsEditTaskActive, setSelectedTask]);
 
-    if (isLoadingProject) return null; // todo - loader
+    if (isLoadingProject) return <Loader label={"Loading project..."} variant="section"/>;
     if (isError || !canAccess) return <Error type={isError ? 'server_crash' : 'no_access'}/>;
 
     return (

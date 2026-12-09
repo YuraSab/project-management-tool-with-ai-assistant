@@ -2,6 +2,7 @@ import { ReactNode, useEffect } from 'react';
 import { useUser } from "../../hooks/users/useUser";
 import { useAuthStore } from "../../store/authStore";
 import { useProfileStore } from "../../store/profileStore";
+import Loader from '../../components/loader/Loader';
 
 interface ProfileProviderProps {
     children: ReactNode,
@@ -25,7 +26,7 @@ export const ProfileProvider = ({ children }: ProfileProviderProps) => {
     }, [fetchedProfile, user, isSuccess, setProfile]);
 
     if (user && isLoading)
-        return <div>Loading profile...</div>; // todo - handle this with <GlobalSplashScreen/>
+        return <Loader label={"Loading profile..."}/>
 
     return children;
 };

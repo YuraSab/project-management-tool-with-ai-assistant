@@ -2,6 +2,7 @@ import {Navigate, Outlet} from "react-router-dom";
 import {useAuthStore} from "../../store/authStore";
 import {useProfileStore} from "../../store/profileStore";
 import {Role} from "../../types/user";
+import Loader from "../../components/loader/Loader";
 
 interface ProtectedRouteProps {
     allowedRoles?: Role[]
@@ -13,11 +14,11 @@ const ProtectedRoute = ({ allowedRoles }: ProtectedRouteProps) => {
     const profile = useProfileStore((state) => state.profile);
 
     if (isUserLoading)
-      return <div>Loading...</div>; // todo - real spinner
+      return <Loader label="User loading..."/>;
     if (!user)
       return <Navigate to={'/login'} replace />;
     if (!profile)
-        return <div>Loading profile...</div>; // todo - real spinner
+        return <Loader label="Profile loading..."/>;
     if (allowedRoles && !allowedRoles.includes(profile.role))
         return <Navigate to={'/'} replace />;
     return <Outlet/>;
