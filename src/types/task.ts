@@ -15,6 +15,8 @@ export interface TaskFilters {
     users: UserProfile[],
     start: string,
     end: string,
+    createdFrom: string,
+    createdTo: string,
     createdAt: string,
     updatedAt: string,
     priority: TaskPriority,

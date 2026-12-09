@@ -6,6 +6,8 @@ export const getFilteredTasks = (tasks: Task[], status: TaskStatus, filters: Tas
 
     const startTime = getTime(filters.start);
     const endTime = getTime(filters.end);
+    const createdFromTime = getTime(filters.createdFrom);
+    const createdToTime = getTime(filters.createdTo);
     const search = filters.searchTerm?.trim().toLowerCase();
     return tasks?.filter(task =>
         task.status === status &&
@@ -21,6 +23,8 @@ export const getFilteredTasks = (tasks: Task[], status: TaskStatus, filters: Tas
         (!filters.categories || (task.category && filters.categories.includes(task.category))) &&
         (startTime === 0 || (!!task.startDate && getTime(task.startDate) >= startTime)) &&
         (endTime === 0 || (!!task.endDate && getTime(task.endDate) <= endTime)) &&
+        (createdFromTime === 0 || (!!task.createdAt && getTime(task.createdAt) >= createdFromTime)) &&
+        (createdToTime === 0 || (!!task.createdAt && getTime(task.createdAt) <= createdToTime)) &&
         (!search || search.length === 0 || (
             task.title?.toLowerCase().includes(search) ||
             task.description?.toLowerCase().includes(search)

@@ -25,6 +25,7 @@ const KanbanBoard: React.FC<KanbanBoardProps> = ({ projectId }) => {
         status: state.statusFilter, priority: state.priorityFilter,
         noPriority: state.showNoPriorityTasks,
         start: state.startDateFilter, end: state.endDateFilter,
+        createdFrom: state.createdFromFilter, createdTo: state.createdToFilter,
         sortValue: state.sortValue,
         searchTermFilter: state.searchTermFilter,
         isInitialLoad: state.isInitialLoad,
@@ -55,6 +56,7 @@ const KanbanBoard: React.FC<KanbanBoardProps> = ({ projectId }) => {
         const currentFilters = {
             users: filters.users,
             start: filters.start, end: filters.end,
+            createdFrom: filters.createdFrom, createdTo: filters.createdTo,
             priority: filters.priority, noPriority: filters.noPriority,
             searchTerm: filters.searchTermFilter,
             isInitialLoad: filters.isInitialLoad,
@@ -72,7 +74,7 @@ const KanbanBoard: React.FC<KanbanBoardProps> = ({ projectId }) => {
             in_progress: processTasks('in_progress'),
             done: processTasks('done')
         };
-    }, [projectTasks, filters.users, filters.start, filters.end, filters.priority, filters.sortValue, filters.searchTermFilter, filters.isInitialLoad, filters.unassignedTasks, filters.noPriority, filters.typesFilter, filters.categoriesFilter]);
+    }, [projectTasks, filters.users, filters.start, filters.end, filters.createdFrom, filters.createdTo, filters.priority, filters.sortValue, filters.searchTermFilter, filters.isInitialLoad, filters.unassignedTasks, filters.noPriority, filters.typesFilter, filters.categoriesFilter]);
 
     const taskCounter = useMemo(() => {
         return TASK_STATUSES.reduce((acc, status) => {

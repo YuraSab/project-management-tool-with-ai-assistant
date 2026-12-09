@@ -46,6 +46,8 @@ export const applyHotTasksFilter = (): void => {
         usersFilter: store.usersFilter,
         startDateFilter: store.startDateFilter,
         endDateFilter: store.endDateFilter,
+        createdFromFilter: store.createdFromFilter,
+        createdToFilter: store.createdToFilter,
         searchTermFilter: store.searchTermFilter,
         showUnassignedTasks: store.showUnassignedTasks,
         typesFilter: store.typesFilter,

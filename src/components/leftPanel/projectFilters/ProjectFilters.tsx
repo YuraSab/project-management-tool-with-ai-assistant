@@ -20,6 +20,8 @@ const ProjectFilters: React.FC = () => {
         statusFilter, setStatusFilter,
         startDateFilter, setStartDateFilter,
         endDateFilter, setEndDateFilter,
+        createdFromFilter, setCreatedFromFilter,
+        createdToFilter, setCreatedToFilter,
         priorityFilter, setPriorityFilter,
         sortValue, setSortValue,
         setUserFilter, setUsersFilter,
@@ -36,6 +38,8 @@ const ProjectFilters: React.FC = () => {
         statusFilter: state.statusFilter, setStatusFilter: state.setStatusFilter,
         startDateFilter: state.startDateFilter, setStartDateFilter: state.setStartDateFilter,
         endDateFilter: state.endDateFilter, setEndDateFilter: state.setEndDateFilter,
+        createdFromFilter: state.createdFromFilter, setCreatedFromFilter: state.setCreatedFromFilter,
+        createdToFilter: state.createdToFilter, setCreatedToFilter: state.setCreatedToFilter,
         priorityFilter: state.priorityFilter, setPriorityFilter: state.setPriorityFilter,
         sortValue: state.sortValue, setSortValue: state.setSortValue,
         setUserFilter: state.setUserFilter, setUsersFilter: state.setUsersFilter,
@@ -135,6 +139,10 @@ const ProjectFilters: React.FC = () => {
             <DateInput value={startDateFilter} onChange={setStartDateFilter}/>
             <Title text={'To'}/>
             <DateInput value={endDateFilter} onChange={setEndDateFilter}/>
+            <Title text={'Created from'}/>
+            <DateInput value={createdFromFilter} onChange={setCreatedFromFilter}/>
+            <Title text={'Created to'}/>
+            <DateInput value={createdToFilter} onChange={setCreatedToFilter}/>
             <Title text={'Sort by'}/>
             <CustomSelect value={sortValue} onChange={setSortValue} options={SORT_OPTIONS}/>
             <Title text={'Search'}/>

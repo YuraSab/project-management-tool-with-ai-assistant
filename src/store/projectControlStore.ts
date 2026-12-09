@@ -46,6 +46,10 @@ interface ProjectControlState {
     setStartDateFilter: (value: string) => void;
     endDateFilter: string;
     setEndDateFilter: (value: string) => void;
+    createdFromFilter: string;
+    setCreatedFromFilter: (value: string) => void;
+    createdToFilter: string;
+    setCreatedToFilter: (value: string) => void;
     searchTermFilter: string;
     setSearchTermFilter: (value: string) => void;
     showUnassignedTasks: boolean;
@@ -107,6 +111,10 @@ export const useProjectControlStore = create<ProjectControlState>((set) => ({
     setStartDateFilter: (value) => set({ startDateFilter: value }),
     endDateFilter: "",
     setEndDateFilter: (value) => set({ endDateFilter: value }),
+    createdFromFilter: "",
+    setCreatedFromFilter: (value) => set({ createdFromFilter: value }),
+    createdToFilter: "",
+    setCreatedToFilter: (value) => set({ createdToFilter: value }),
     searchTermFilter: '',
     setSearchTermFilter: (value) => set({ searchTermFilter: value }),
     showUnassignedTasks: true,
@@ -124,6 +132,8 @@ export const useProjectControlStore = create<ProjectControlState>((set) => ({
         priorityFilter: [...TASK_PRIORITIES],
         startDateFilter: "",
         endDateFilter: "",
+        createdFromFilter: "",
+        createdToFilter: "",
         sortValue: "none",
         searchTermFilter: '',
         showUnassignedTasks: true,
