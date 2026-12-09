@@ -1,0 +1,12 @@
+.wrapper {
+    user-select: none;
+}
+
+.checkbox {
+    margin-right: 4px;
+    cursor: pointer;
+}
+
+.badge {
+    cursor: pointer;
+}

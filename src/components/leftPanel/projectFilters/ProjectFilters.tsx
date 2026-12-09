@@ -7,7 +7,7 @@ import { toast } from "../../../utils/toaster";
 import { useProject } from "../../../hooks/project/useProject"
 import { useProjectUsers } from "../../../hooks/project/useProjectUsers"
 import { useProjectControlStore } from "../../../store/projectControlStore"
-import { Title, TextInput, DateInput, CustomSelect, CustomMultiSelector, CheckBoxStatus, NoStatusCheckBox, CustomButton, MemberSelector, SelectorBlock } from '../../../ui';
+import { Title, TextInput, DateInput, CustomSelect, CustomMultiSelector, StatusCheckBox, NoStatusCheckBox, CustomButton, MemberSelector, SelectorBlock } from '../../../ui';
 import AssignMembersFilter from "../../asignMembers/AssignMembersFilter";
 import styles from "./ProjectFilters.module.css";
 
@@ -90,7 +90,7 @@ const ProjectFilters: React.FC = () => {
             <Title text={'Status'}/>
             <div className={styles.checkboxBlock}>
                 {TASK_STATUSES.map((status) => (
-                    <CheckBoxStatus<TaskStatus>
+                    <StatusCheckBox<TaskStatus>
                         status={status}
                         checked={statusFilter.includes(status)}
                         setStatusFilter={setStatusFilter}
@@ -101,7 +101,7 @@ const ProjectFilters: React.FC = () => {
             <Title text={'Priority'}/>
             <div className={styles.checkboxBlock}>
                 {TASK_PRIORITIES.map((priority) => (
-                    <CheckBoxStatus<TaskPriority>
+                    <StatusCheckBox<TaskPriority>
                         status={priority}
                         checked={priorityFilter.includes(priority)}
                         setStatusFilter={setPriorityFilter}
