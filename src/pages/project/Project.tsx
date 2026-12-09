@@ -52,7 +52,6 @@ const Project = () => {
     })));
 
     const hotTasksFilterState = useProjectControlStore(useShallow((state) => ({
-        statusFilter: state.statusFilter,
         endDateFilter: state.endDateFilter,
         sortValue: state.sortValue,
         usersFilter: state.usersFilter,

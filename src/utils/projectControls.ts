@@ -124,3 +124,64 @@ export const clearProjectControls = (projectId: string): void => {
         // storage unavailable - fail silently
     }
 };
+
+// ---- HOT TASKS SNAPSHOT ----
+// Stored under a separate key so the snapshot never ends up inside the
+// controls entry that the store subscription keeps re-writing.
+
+export type HotTasksFiltersSnapshot = Omit<ProjectControlsData, "showTaskCounter" | "showAIChat" | "showHotTasks">;
+
+const HOT_TASKS_SNAPSHOT_PREFIX = "project_hot_tasks_";
+
+export const getHotTasksSnapshotKey = (projectId: string): string =>
+    `${HOT_TASKS_SNAPSHOT_PREFIX}${projectId}`;
+
+export const saveHotTasksSnapshot = (projectId: string, snapshot: HotTasksFiltersSnapshot): void => {
+    try {
+        localStorage.setItem(getHotTasksSnapshotKey(projectId), JSON.stringify(snapshot));
+    } catch {
+        // storage unavailable or quota exceeded - fail silently
+    }
+};
+
+export const loadHotTasksSnapshot = (projectId: string): HotTasksFiltersSnapshot | null => {
+    let raw: string | null = null;
+    try {
+        raw = localStorage.getItem(getHotTasksSnapshotKey(projectId));
+    } catch {
+        return null;
+    }
+    if (!raw) return null;
+    try {
+        const parsed: unknown = JSON.parse(raw);
+        if (!isRecord(parsed)) return null;
+        const sanitized = sanitizeProjectControls(parsed);
+        const snapshot: HotTasksFiltersSnapshot = {
+            statusFilter: sanitized.statusFilter,
+            priorityFilter: sanitized.priorityFilter,
+            showNoPriorityTasks: sanitized.showNoPriorityTasks,
+            usersFilter: sanitized.usersFilter,
+            startDateFilter: sanitized.startDateFilter,
+            endDateFilter: sanitized.endDateFilter,
+            createdFromFilter: sanitized.createdFromFilter,
+            createdToFilter: sanitized.createdToFilter,
+            searchTermFilter: sanitized.searchTermFilter,
+            showUnassignedTasks: sanitized.showUnassignedTasks,
+            typesFilter: sanitized.typesFilter,
+            categoriesFilter: sanitized.categoriesFilter,
+            sortValue: sanitized.sortValue,
+            isInitialLoad: sanitized.isInitialLoad,
+        };
+        return snapshot;
+    } catch {
+        return null;
+    }
+};
+
+export const clearHotTasksSnapshot = (projectId: string): void => {
+    try {
+        localStorage.removeItem(getHotTasksSnapshotKey(projectId));
+    } catch {
+        // storage unavailable - fail silently
+    }
+};
