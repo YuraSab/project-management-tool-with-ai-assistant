@@ -69,8 +69,9 @@ const Project = () => {
     useEffect(() => {
         setSelectedProject(currentProject || null);
     }, [currentProject, setSelectedProject]);
-
-    useEffect(() => {
+    
+    // ======== LOAD TASK FROM URL QUERY PARAMS ========
+    useEffect(() => {   
         if (!taskIdFromUrl || isLoadingProject) return;
         if (!canAccess) {
             toast.error("You don't have access to this project");

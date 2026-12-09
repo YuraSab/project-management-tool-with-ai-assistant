@@ -1,6 +1,7 @@
-import React, {useCallback, useEffect, useState} from "react";
+import {useCallback, useEffect, useState} from "react";
 import { createPortal } from "react-dom";
 import { nanoid } from "nanoid";
+import { X } from "lucide-react";
 import { _subscribeToast, ToastType } from "../../utils/toaster";
 import styles from './ToastContainer.module.css';
 
@@ -60,8 +61,19 @@ export const ToastContainer = () => {
                         style={{backgroundColor: config.backgroundColor}}
                         onClick={() => dismissToast(toast.id)} // also smooth on click
                     >
-                        <span>{config.icon}</span>
-                        <span>{toast.message}</span>
+                        <span className={styles.toastIcon}>{config.icon}</span>
+                        <span className={styles.toastMessage}>{toast.message}</span>
+                        <button
+                            type="button"
+                            aria-label="Close toast"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                dismissToast(toast.id);
+                            }}
+                            className={styles.toastCloseButton}
+                        >
+                            <X size={16} strokeWidth={2.5} />
+                        </button>
                     </div>
                 );
             })}
