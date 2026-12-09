@@ -4,6 +4,7 @@ import { nanoid } from "nanoid";
 import { X } from "lucide-react";
 import { _subscribeToast, ToastType } from "../../utils/toaster";
 import styles from './ToastContainer.module.css';
+import { useProfileStore } from "../../store/profileStore";
 
 interface ToastItem {
     id: string,
@@ -21,6 +22,10 @@ const TOAST_CONFIG: Record<ToastType, { backgroundColor: string; icon: string }>
 
 export const ToastContainer = () => {
     const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+    const theme = useProfileStore((state) => state.profile?.theme);
+    console.log("theme", theme);
+    // const currentTheme = theme;
 
     const dismissToast = useCallback((id: string) => {
         // 1. First, set the exit status for disappear animation (style).
@@ -50,7 +55,7 @@ export const ToastContainer = () => {
     }, [dismissToast]);
 
     return createPortal (
-        <div className={styles.toastContainer}>
+        <div className={styles.toastContainer} data-theme={theme}>
             {toasts.map((toast) => {
                 const config = TOAST_CONFIG[toast.type];
                 const cardClassName = `${styles.toastCard} ${toast.isExiting ? styles.slideOut : ''}`;
