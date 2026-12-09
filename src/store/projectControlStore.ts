@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { SortOption,  Task,  TASK_CATEGORIES,  TASK_PRIORITIES,  TASK_STATUSES,  TASK_TYPES,  TaskCategory,  TaskPriority,  TaskStatus,  TaskType } from "../types/task";
 import { Project, ProjectStatus } from "../types/project";
 import { UserProfile } from "../types/user.ts";
+import { INITIAL_PROJECT_CONTROLS, loadProjectControls as readProjectControls, saveProjectControls, ProjectControlsData } from "../utils/projectControls";
 
 export type TestAndProjectStatuses = TaskStatus | ProjectStatus;
 
@@ -72,6 +73,9 @@ interface ProjectControlState {
     setShowAIChat: (value: boolean) => void;
     showHotTasks: boolean;
     setShowHotTasks: (value: boolean) => void;
+    // ---- PERSISTENCE ----
+    activeProjectId: string | null;
+    loadProjectControls: (projectId: string) => void;
 }
 
 export const useProjectControlStore = create<ProjectControlState>((set) => ({
@@ -130,18 +134,23 @@ export const useProjectControlStore = create<ProjectControlState>((set) => ({
     setSortValue: (value) => set({ sortValue: value }),
     // ---- FILTERS AND SORTS ----
     clearFiltersAndSorts: () => set({
-        statusFilter: [...TASK_STATUSES],
-        priorityFilter: [...TASK_PRIORITIES],
-        startDateFilter: "",
-        endDateFilter: "",
-        createdFromFilter: "",
-        createdToFilter: "",
-        sortValue: "none",
-        searchTermFilter: '',
-        showUnassignedTasks: true,
-        showNoPriorityTasks: true,
-        typesFilter: [...TASK_TYPES],
-        categoriesFilter: [...TASK_CATEGORIES],
+        statusFilter: [...INITIAL_PROJECT_CONTROLS.statusFilter],
+        priorityFilter: [...INITIAL_PROJECT_CONTROLS.priorityFilter],
+        showNoPriorityTasks: INITIAL_PROJECT_CONTROLS.showNoPriorityTasks,
+        usersFilter: [...INITIAL_PROJECT_CONTROLS.usersFilter],
+        startDateFilter: INITIAL_PROJECT_CONTROLS.startDateFilter,
+        endDateFilter: INITIAL_PROJECT_CONTROLS.endDateFilter,
+        createdFromFilter: INITIAL_PROJECT_CONTROLS.createdFromFilter,
+        createdToFilter: INITIAL_PROJECT_CONTROLS.createdToFilter,
+        sortValue: INITIAL_PROJECT_CONTROLS.sortValue,
+        searchTermFilter: INITIAL_PROJECT_CONTROLS.searchTermFilter,
+        showUnassignedTasks: INITIAL_PROJECT_CONTROLS.showUnassignedTasks,
+        typesFilter: [...INITIAL_PROJECT_CONTROLS.typesFilter],
+        categoriesFilter: [...INITIAL_PROJECT_CONTROLS.categoriesFilter],
+        showTaskCounter: INITIAL_PROJECT_CONTROLS.showTaskCounter,
+        showAIChat: INITIAL_PROJECT_CONTROLS.showAIChat,
+        showHotTasks: INITIAL_PROJECT_CONTROLS.showHotTasks,
+        isInitialLoad: INITIAL_PROJECT_CONTROLS.isInitialLoad,
     }),
     // ---- UTILITY ----
     isInitialLoad: true,
@@ -152,4 +161,41 @@ export const useProjectControlStore = create<ProjectControlState>((set) => ({
     setShowAIChat: (value) => set({ showAIChat: value }),
     showHotTasks: true,
     setShowHotTasks: (value) => set({ showHotTasks: value }),
+    // ---- PERSISTENCE ----
+    activeProjectId: null,
+    loadProjectControls: (projectId) => {
+        const controls = readProjectControls(projectId);
+        set({ ...controls, activeProjectId: projectId });
+    },
 }));
+
+const pickProjectControls = (state: ProjectControlState): ProjectControlsData => ({
+    statusFilter: state.statusFilter,
+    priorityFilter: state.priorityFilter,
+    showNoPriorityTasks: state.showNoPriorityTasks,
+    usersFilter: state.usersFilter,
+    startDateFilter: state.startDateFilter,
+    endDateFilter: state.endDateFilter,
+    createdFromFilter: state.createdFromFilter,
+    createdToFilter: state.createdToFilter,
+    searchTermFilter: state.searchTermFilter,
+    showUnassignedTasks: state.showUnassignedTasks,
+    typesFilter: state.typesFilter,
+    categoriesFilter: state.categoriesFilter,
+    sortValue: state.sortValue,
+    showTaskCounter: state.showTaskCounter,
+    showAIChat: state.showAIChat,
+    showHotTasks: state.showHotTasks,
+    isInitialLoad: state.isInitialLoad,
+});
+
+const PERSISTED_CONTROL_KEYS = Object.keys(INITIAL_PROJECT_CONTROLS) as (keyof ProjectControlsData)[];
+
+useProjectControlStore.subscribe((state, prevState) => {
+    const projectId = state.activeProjectId;
+    if (!projectId || prevState.activeProjectId !== projectId) return;
+    const hasChanges = PERSISTED_CONTROL_KEYS.some((key) => state[key] !== prevState[key]);
+    if (hasChanges) {
+        saveProjectControls(projectId, pickProjectControls(state));
+    }
+});

@@ -36,7 +36,8 @@ const Project = () => {
         setIsEditTaskActive,
         closePanels,
         showAIChat,
-        showHotTasks
+        showHotTasks,
+        loadProjectControls
     } = useProjectControlStore(useShallow((state) => ({
         setSelectedProject: state.setSelectedProject, 
         setSelectedTask: state.setSelectedTask,
@@ -46,7 +47,8 @@ const Project = () => {
         setIsEditTaskActive: state.setIsEditTaskActive,
         closePanels: state.closePanels,
         showAIChat: state.showAIChat,
-        showHotTasks: state.showHotTasks
+        showHotTasks: state.showHotTasks,
+        loadProjectControls: state.loadProjectControls
     })));
 
     const hotTasksFilterState = useProjectControlStore(useShallow((state) => ({
@@ -72,6 +74,11 @@ const Project = () => {
     useEffect(() => {
         setSelectedProject(currentProject || null);
     }, [currentProject, setSelectedProject]);
+
+    // ======== HYDRATE SAVED FILTERS & SETTINGS FOR THIS PROJECT ========
+    useEffect(() => {
+        if (projectId) loadProjectControls(projectId);
+    }, [projectId, loadProjectControls]);
     
     // ======== LOAD TASK FROM URL QUERY PARAMS ========
     useEffect(() => {   

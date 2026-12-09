@@ -26,7 +26,8 @@ const ProjectFilters: React.FC = () => {
         sortValue, setSortValue,
         setUserFilter, setUsersFilter,
         searchTermFilter, setSearchTermFilter,
-        setIsInitialLoad,
+        setIsInitialLoad, isInitialLoad,
+        usersFilter,
         showUnassignedTasks, setShowUnassignedTasks,
         showNoPriorityTasks, setShowNoPriorityTasks,
         showTaskCounter, setShowTaskCounter,
@@ -45,7 +46,8 @@ const ProjectFilters: React.FC = () => {
         sortValue: state.sortValue, setSortValue: state.setSortValue,
         setUserFilter: state.setUserFilter, setUsersFilter: state.setUsersFilter,
         searchTermFilter: state.searchTermFilter, setSearchTermFilter: state.setSearchTermFilter,
-        setIsInitialLoad: state.setIsInitialLoad,
+        setIsInitialLoad: state.setIsInitialLoad, isInitialLoad: state.isInitialLoad,
+        usersFilter: state.usersFilter,
         showUnassignedTasks: state.showUnassignedTasks, setShowUnassignedTasks: state.setShowUnassignedTasks,
         showNoPriorityTasks: state.showNoPriorityTasks, setShowNoPriorityTasks: state.setShowNoPriorityTasks,
         showTaskCounter: state.showTaskCounter, setShowTaskCounter: state.setShowTaskCounter,
@@ -61,12 +63,15 @@ const ProjectFilters: React.FC = () => {
     const [taskCategoriesActive, setTaskCategoriesActive] = useState<boolean>(false);
 
     useEffect(() => {
-        if (projectMembers && projectMembers.length > 0) {
-            setLocalAssignedMembersIds(projectMembers.map(m => m.uid));
+        if (isInitialLoad && projectMembers && projectMembers.length > 0) {
             setUsersFilter(projectMembers);
             setIsInitialLoad(false);
         }
-    }, [projectMembers, setUsersFilter, setIsInitialLoad]);
+    }, [projectMembers, isInitialLoad, setUsersFilter, setIsInitialLoad]);
+
+    useEffect(() => {
+        setLocalAssignedMembersIds(usersFilter.map((member) => member.uid));
+    }, [usersFilter]);
 
     const handleMemberClick = useCallback((member: UserProfile) => {
         setUserFilter(member);
