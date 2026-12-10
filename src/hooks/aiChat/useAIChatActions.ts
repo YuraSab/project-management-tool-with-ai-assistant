@@ -7,13 +7,13 @@ import { AIChatAction, AIChatActionType, useAIChatStore } from "../../store/aiCh
 import { useProfileStore } from "../../store/profileStore";
 import { useProjectControlStore } from "../../store/projectControlStore";
 import { Sender } from "../../types/aiChat";
-import {toast} from "../../utils/toaster";
+import { toast } from "../../utils/toaster";
 
 export const useAIChatActions = () => {
     const ownId = useProfileStore((state) => state.profile?.uid || '')
     const selectedProject = useProjectControlStore((state) => state.selectedProject);
-    const {addMessage, updateMessageActions} = useAIChatStore(useShallow((state) => ({
-        addMessage: state.addMessage, updateMessageActions: state.updateMessageActions
+    const {addMessage, setMessageActionStatus} = useAIChatStore(useShallow((state) => ({
+        addMessage: state.addMessage, setMessageActionStatus: state.setMessageActionStatus
     })));
 
     const {mutateAsync: createTask} = useCreateTask();
@@ -42,7 +42,7 @@ export const useAIChatActions = () => {
                         break;
                 }
             }
-            updateMessageActions(messageId, []);
+            setMessageActionStatus(messageId, 'applied');
             addMessage({
                 role: Sender.model,
                 text: "✅ The changes have been successfully applied to the project!"
@@ -57,7 +57,7 @@ export const useAIChatActions = () => {
     };
 
     const handleCancel = (messageId: string) => {
-        updateMessageActions(messageId, []);
+        setMessageActionStatus(messageId, 'cancelled');
         addMessage({
             role: Sender.model,
             text: "🗑️ The proposed changes have been cancelled."

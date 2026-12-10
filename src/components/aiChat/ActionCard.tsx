@@ -10,10 +10,11 @@ import styles from './AIChat.module.css';
 interface ActionCardProps {
     actions: AIChatAction[],
     onApply: () => void,
-    onCancel: () => void
+    onCancel: () => void,
+    isResolved?: boolean,
 }
 
-const ActionCard = memo(({ actions, onApply, onCancel }: ActionCardProps) => {
+const ActionCard = memo(({ actions, onApply, onCancel, isResolved = false }: ActionCardProps) => {
     const highlightColor = useProfileStore((state) => state.profile?.highlightColor) ?? HighlightColor.Purple;
     return (
         <div className={styles.actionCard} style={{ '--local-color': `var(--color-${highlightColor})` } as React.CSSProperties}>
@@ -27,10 +28,12 @@ const ActionCard = memo(({ actions, onApply, onCancel }: ActionCardProps) => {
                     </div>
                 ))}
             </div>
-            <div className={styles.actionButtons}>
-                <button onClick={onApply} className={styles.applyBtn}>Застосувати</button>
-                <button onClick={onCancel} className={styles.cancelBtn}>Відмінити</button>
-            </div>
+            {!isResolved && (
+                <div className={styles.actionButtons}>
+                    <button onClick={onApply} className={styles.applyBtn}>Застосувати</button>
+                    <button onClick={onCancel} className={styles.cancelBtn}>Відмінити</button>
+                </div>
+            )}
         </div>
     );
 });

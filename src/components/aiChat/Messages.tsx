@@ -30,6 +30,7 @@ const Messages = () => {
                         {m.pendingActions && m.pendingActions.length > 0 && (
                             <ActionCard
                                 actions={m.pendingActions}
+                                isResolved={Boolean(m.actionStatus)}
                                 onApply={() => handleApply(m.id, m.pendingActions || [])}
                                 onCancel={() => handleCancel(m.id)}
                             />

@@ -37,11 +37,14 @@ export interface ProjectSummary {
     recommendations: string[];
 }
 
+export type AIActionStatus = 'applied' | 'cancelled';
+
 export interface AIChatMessage {
     id: string,
     role: Sender,
     text: string,
     pendingActions?: AIChatAction[],
+    actionStatus?: AIActionStatus,
     summary?: ProjectSummary;
     timestamp: number,
 }
@@ -53,6 +56,7 @@ interface AIChatState {
     updateMessageActions: (id: string, actions: AIChatAction[]) => void,
     isAIChatOpened: boolean,
     setIsAIChatOpened: (value: boolean) => void,
+    setMessageActionStatus: (id: string, status: AIActionStatus) => void,
 }
 
 export const useAIChatStore = create<AIChatState>((set) => ({
@@ -66,4 +70,9 @@ export const useAIChatStore = create<AIChatState>((set) => ({
     })),
     isAIChatOpened: false,
     setIsAIChatOpened: (value) => set({ isAIChatOpened: value }),
+    setMessageActionStatus: (id, status) => set((state) => ({
+        messages: state.messages.map((m) =>
+            m.id === id ? { ...m, actionStatus: status } : m
+        )
+    })),
 }));
