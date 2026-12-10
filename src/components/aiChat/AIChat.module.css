@@ -3,6 +3,10 @@
    ========================================================================== */
 .container {
     height: calc(100vh - 130px);
+    width: 370px;
+    min-width: 340px;
+    max-width: 100%;
+    flex-shrink: 0;
     margin: 15px;
     box-sizing: border-box;
     border-radius: 16px;
@@ -340,6 +344,8 @@
    ========================================================================== */
 @media (max-width: 1024px) {
     .container {
+        width: 100%;
+        min-width: 0;
         height: 100vh;
         height: 100dvh;
         margin: 0;

@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { Task } from "../types/task";
 import { Sender } from "../types/aiChat";
 
-const INITIAL_MESSAGE: AIChatMessage = {
+export const INITIAL_MESSAGE: AIChatMessage = {
     id: '1',
     role: Sender.model,
     text: 'Hi! I’m your AI assistant. How can I help with the project?',
@@ -51,16 +51,20 @@ export interface AIChatMessage {
 
 interface AIChatState {
     messages: AIChatMessage[],
+    setMessages: (messages: AIChatMessage[]) => void,
     addMessage: (message: Omit<AIChatMessage, 'id' | 'timestamp'>) => void,
     clearChat: () => void,
     updateMessageActions: (id: string, actions: AIChatAction[]) => void,
     isAIChatOpened: boolean,
+    hydratedKey: string | null,
+    setHydratedKey: (value: string | null) => void,
     setIsAIChatOpened: (value: boolean) => void,
     setMessageActionStatus: (id: string, status: AIActionStatus) => void,
 }
 
 export const useAIChatStore = create<AIChatState>((set) => ({
     messages: [INITIAL_MESSAGE],
+    setMessages: (messages) => set({ messages }),
     addMessage: (msg) => set((state) => ({
         messages: [...state.messages, { ...msg, id: Date.now().toString(), timestamp: Date.now(), }]
     })),
@@ -68,6 +72,8 @@ export const useAIChatStore = create<AIChatState>((set) => ({
     updateMessageActions: (id, actions) => set((state) => ({
         messages: state.messages.map(m => m.id === id ? { ...m, pendingActions: actions } : m)
     })),
+    hydratedKey: null,
+    setHydratedKey: (key) => set({ hydratedKey: key }),
     isAIChatOpened: false,
     setIsAIChatOpened: (value) => set({ isAIChatOpened: value }),
     setMessageActionStatus: (id, status) => set((state) => ({
