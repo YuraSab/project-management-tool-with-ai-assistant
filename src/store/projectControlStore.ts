@@ -1,10 +1,8 @@
 import { create } from "zustand";
-import { SortOption,  Task,  TASK_CATEGORIES,  TASK_PRIORITIES,  TASK_STATUSES,  TASK_TYPES,  TaskCategory,  TaskPriority,  TaskStatus,  TaskType } from "../types/task";
-import { Project, ProjectStatus } from "../types/project";
+import { SortOption,  Task,  TASK_CATEGORIES,  TASK_PRIORITIES,  TASK_ACTIVE_STATUSES,  TASK_TYPES,  TaskCategory,  TaskPriority,  TaskStatus,  TaskType } from "../types/task";
+import { Project } from "../types/project";
 import { UserProfile } from "../types/user.ts";
 import { INITIAL_PROJECT_CONTROLS, loadProjectControls as readProjectControls, saveProjectControls, ProjectControlsData } from "../utils/projectControls";
-
-export type TestAndProjectStatuses = TaskStatus | ProjectStatus;
 
 const toggleItem = <T>(array: T[], value: T): T[] =>
     array.includes(value) ? array.filter((el) => el !== value) : [...array, value];
@@ -14,7 +12,7 @@ const toggleUser = (users: UserProfile[], user: UserProfile): UserProfile[] =>
         ? users.filter((el) => el.uid !== user.uid)
         : [...users, user];
 
-interface ProjectControlState {
+export interface ProjectControlState {
     // ---- PROJECT ----
     selectedProject: Project | null;
     setSelectedProject: (project: Project | null) => void;
@@ -33,9 +31,11 @@ interface ProjectControlState {
     isProjectSettingsActive: boolean;
     setIsProjectSettingsActive: () => void;
     closePanels: () => void;
+    showDeclined: boolean;
+    setShowDeclined: (value: boolean) => void;
     // ---- FILTERS ----
-    statusFilter: TestAndProjectStatuses[];
-    setStatusFilter: (value: TestAndProjectStatuses) => void;
+    statusFilter: TaskStatus[];
+    setStatusFilter: (value: TaskStatus) => void;
     priorityFilter: TaskPriority[];
     setPriorityFilter: (value: TaskPriority) => void;
     showNoPriorityTasks: boolean;
@@ -103,8 +103,10 @@ export const useProjectControlStore = create<ProjectControlState>((set) => ({
         isAddTaskActive: false,
         isEditTaskActive: false,
     }),
+    showDeclined: false,
+    setShowDeclined: (value) => set({ showDeclined: value }),
     // ---- FILTERS ----
-    statusFilter: [...TASK_STATUSES],
+    statusFilter: [...TASK_ACTIVE_STATUSES],
     setStatusFilter: (value) => set((state) => ({ statusFilter: toggleItem(state.statusFilter, value) })),
     priorityFilter: [...TASK_PRIORITIES],
     setPriorityFilter: (value) => set((state) => ({ priorityFilter: toggleItem(state.priorityFilter, value) })),
@@ -187,6 +189,7 @@ const pickProjectControls = (state: ProjectControlState): ProjectControlsData =>
     showAIChat: state.showAIChat,
     showHotTasks: state.showHotTasks,
     isInitialLoad: state.isInitialLoad,
+    showDeclined: state.showDeclined,
 });
 
 const PERSISTED_CONTROL_KEYS = Object.keys(INITIAL_PROJECT_CONTROLS) as (keyof ProjectControlsData)[];

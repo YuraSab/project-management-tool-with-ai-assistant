@@ -1,7 +1,7 @@
 import { useEffect, useMemo} from "react";
 import { useParams } from "react-router-dom";
 import { useShallow } from "zustand/react/shallow";
-import { AlignJustify, Flame, Plus, Settings } from "lucide-react";
+import { AlignJustify, Flame, Minus, Plus, Settings } from "lucide-react";
 import { switchRightPanelView } from "../../utils/panelManager";
 import { applyHotTasksFilter, isHotTasksFilterActive } from "../../utils/hotTasks";
 import { useProject } from "../../hooks/project/useProject";
@@ -37,6 +37,7 @@ const Project = () => {
         closePanels,
         showAIChat,
         showHotTasks,
+        showDeclined, setShowDeclined, 
         loadProjectControls
     } = useProjectControlStore(useShallow((state) => ({
         setSelectedProject: state.setSelectedProject, 
@@ -48,6 +49,7 @@ const Project = () => {
         closePanels: state.closePanels,
         showAIChat: state.showAIChat,
         showHotTasks: state.showHotTasks,
+        showDeclined: state.showDeclined, setShowDeclined: state.setShowDeclined,
         loadProjectControls: state.loadProjectControls
     })));
 
@@ -127,6 +129,12 @@ const Project = () => {
                 </FAB>
                 <FAB style={{ position: "static" }} onClick={() => switchRightPanelView(isAddTaskActive ? 'closeAll' : 'addTask')}>
                     <Plus size={36} color={theme}/>
+                </FAB>
+                <FAB style={{ position: "static" }} onClick={() => setShowDeclined(!showDeclined)}>
+                    {showDeclined
+                        ? <Plus size={36} color={theme}/> // icon for switching to active
+                        : <Minus size={36} color={theme}/> // icon for switching to declined
+                    }
                 </FAB>
                 {showHotTasks && (
                     <FAB

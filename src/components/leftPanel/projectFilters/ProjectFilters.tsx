@@ -2,7 +2,7 @@ import React, {useCallback, useEffect, useMemo, useState} from "react"
 import { useParams } from "react-router-dom"
 import { useShallow } from "zustand/react/shallow";
 import { UserProfile } from "../../../types/user";
-import { SORT_OPTIONS, TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES, TaskCategory, TaskPriority, TaskStatus, TaskType } from "../../../types/task"
+import { SORT_OPTIONS, TASK_CATEGORIES, TASK_PRIORITIES, TASK_ACTIVE_STATUSES, TASK_TYPES, TaskCategory, TaskPriority, TaskStatus, TaskType } from "../../../types/task"
 import { toast } from "../../../utils/toaster";
 import { useProject } from "../../../hooks/project/useProject"
 import { useProjectUsers } from "../../../hooks/project/useProjectUsers"
@@ -35,7 +35,8 @@ const ProjectFilters: React.FC = () => {
         categoriesFilter, setCategoriesFilter,
         clearFiltersAndSorts,
         showAIChat, setShowAIChat,
-        showHotTasks, setShowHotTasks
+        showHotTasks, setShowHotTasks,
+        showDeclined
     } = useProjectControlStore(useShallow((state) => ({
         statusFilter: state.statusFilter, setStatusFilter: state.setStatusFilter,
         startDateFilter: state.startDateFilter, setStartDateFilter: state.setStartDateFilter,
@@ -56,6 +57,7 @@ const ProjectFilters: React.FC = () => {
         clearFiltersAndSorts: state.clearFiltersAndSorts,
         showAIChat: state.showAIChat, setShowAIChat: state.setShowAIChat,
         showHotTasks: state.showHotTasks, setShowHotTasks: state.setShowHotTasks,
+        showDeclined: state.showDeclined,
     })));
     const [addMembersActive, setAddMembersActive] = useState<boolean>(false);
     const [localAssignedMembersIds, setLocalAssignedMembersIds] = useState<string[]>([]);
@@ -98,17 +100,21 @@ const ProjectFilters: React.FC = () => {
 
     return (
         <div className={styles.filterSortPanel}>
-            <Title text={'Status'}/>
-            <div className={styles.checkboxBlock}>
-                {TASK_STATUSES.map((status) => (
-                    <StatusCheckBox<TaskStatus>
-                        status={status}
-                        checked={statusFilter.includes(status)}
-                        setStatusFilter={setStatusFilter}
-                        key={status}
-                    />
-                ))}
-            </div>
+            {!showDeclined && (
+                <Title text={'Status'}/>
+            )}
+            {!showDeclined && (
+                <div className={styles.checkboxBlock}>
+                    {TASK_ACTIVE_STATUSES.map((status) => (
+                        <StatusCheckBox<TaskStatus>
+                            status={status}
+                            checked={statusFilter.includes(status)}
+                            setStatusFilter={setStatusFilter}
+                            key={status}
+                        />
+                    ))}
+                </div>
+            )}
             <Title text={'Priority'}/>
             <div className={styles.checkboxBlock}>
                 {TASK_PRIORITIES.map((priority) => (

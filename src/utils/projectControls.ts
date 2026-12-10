@@ -1,31 +1,18 @@
-import { SORT_OPTIONS, TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES, SortOption, TaskCategory, TaskPriority, TaskStatus, TaskType } from "../types/task";
-import { ProjectStatus, ProjectStatuses } from "../types/project";
+import { ProjectControlState } from "../store/projectControlStore";
+import { SORT_OPTIONS, TASK_CATEGORIES, TASK_PRIORITIES, TASK_ACTIVE_STATUSES, TASK_TYPES, SortOption, TaskCategory, TaskPriority, TaskStatus, TaskType } from "../types/task";
 import { UserProfile } from "../types/user";
 
-export type PersistedStatusFilter = TaskStatus | ProjectStatus;
-
-export interface ProjectControlsData {
-    statusFilter: PersistedStatusFilter[];
-    priorityFilter: TaskPriority[];
-    showNoPriorityTasks: boolean;
-    usersFilter: UserProfile[];
-    startDateFilter: string;
-    endDateFilter: string;
-    createdFromFilter: string;
-    createdToFilter: string;
-    searchTermFilter: string;
-    showUnassignedTasks: boolean;
-    typesFilter: TaskType[];
-    categoriesFilter: TaskCategory[];
-    sortValue: SortOption;
-    showTaskCounter: boolean;
-    showAIChat: boolean;
-    showHotTasks: boolean;
-    isInitialLoad: boolean;
-}
+export type ProjectControlsData = Pick<ProjectControlState,
+    "statusFilter" | "priorityFilter" | "typesFilter" | "categoriesFilter" |
+    "usersFilter" | "searchTermFilter" |
+    "startDateFilter" | "endDateFilter" | "createdFromFilter" | "createdToFilter" |
+    "showNoPriorityTasks" | "showUnassignedTasks" | "showTaskCounter" | "showAIChat" | "showHotTasks" | "showDeclined" |
+    "sortValue" |
+    "isInitialLoad"
+>
 
 export const INITIAL_PROJECT_CONTROLS: ProjectControlsData = {
-    statusFilter: [...TASK_STATUSES],
+    statusFilter: [...TASK_ACTIVE_STATUSES],
     priorityFilter: [...TASK_PRIORITIES],
     showNoPriorityTasks: true,
     usersFilter: [],
@@ -42,6 +29,7 @@ export const INITIAL_PROJECT_CONTROLS: ProjectControlsData = {
     showAIChat: true,
     showHotTasks: true,
     isInitialLoad: true,
+    showDeclined: false,
 };
 
 const STORAGE_KEY_PREFIX = "project_controls_";
@@ -70,13 +58,11 @@ const asUsersArray = (value: unknown): UserProfile[] =>
             isRecord(item) && typeof item.uid === "string" && item.uid.trim().length > 0)
         : [];
 
-const VALID_STATUS_FILTERS: readonly PersistedStatusFilter[] = [...TASK_STATUSES, ...ProjectStatuses];
-
 const sanitizeProjectControls = (raw: unknown): ProjectControlsData => {
     const source = isRecord(raw) ? raw : {};
     const sortValue = asString(source.sortValue, INITIAL_PROJECT_CONTROLS.sortValue);
     return {
-        statusFilter: asAllowedArray<PersistedStatusFilter>(source.statusFilter, VALID_STATUS_FILTERS, INITIAL_PROJECT_CONTROLS.statusFilter),
+        statusFilter: asAllowedArray<TaskStatus>(source.statusFilter, TASK_ACTIVE_STATUSES, INITIAL_PROJECT_CONTROLS.statusFilter),
         priorityFilter: asAllowedArray<TaskPriority>(source.priorityFilter, TASK_PRIORITIES, INITIAL_PROJECT_CONTROLS.priorityFilter),
         showNoPriorityTasks: asBoolean(source.showNoPriorityTasks, INITIAL_PROJECT_CONTROLS.showNoPriorityTasks),
         usersFilter: asUsersArray(source.usersFilter),
@@ -93,6 +79,7 @@ const sanitizeProjectControls = (raw: unknown): ProjectControlsData => {
         showAIChat: asBoolean(source.showAIChat, INITIAL_PROJECT_CONTROLS.showAIChat),
         showHotTasks: asBoolean(source.showHotTasks, INITIAL_PROJECT_CONTROLS.showHotTasks),
         isInitialLoad: asBoolean(source.isInitialLoad, INITIAL_PROJECT_CONTROLS.isInitialLoad),
+        showDeclined: asBoolean(source.showDeclined, INITIAL_PROJECT_CONTROLS.showDeclined),
     };
 };
 
@@ -171,6 +158,7 @@ export const loadHotTasksSnapshot = (projectId: string): HotTasksFiltersSnapshot
             categoriesFilter: sanitized.categoriesFilter,
             sortValue: sanitized.sortValue,
             isInitialLoad: sanitized.isInitialLoad,
+            showDeclined: sanitized.showDeclined,
         };
         return snapshot;
     } catch {
