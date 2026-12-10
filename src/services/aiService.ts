@@ -2,7 +2,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { Project } from "../types/project";
 import { UserProfile } from "../types/user";
-import { Task, TASK_CATEGORIES, TASK_TYPES } from "../types/task";
+import { Task, TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES } from "../types/task";
 import { Sender } from "../types/aiChat";
 
 const getAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY);
@@ -21,8 +21,11 @@ export const getGeminiResponse = async (
     },
     history: Message[]
 ) => {
-    const availableTypes = TASK_TYPES.filter(t => t !== 'none').join(', ');
-    const availableCategories = TASK_CATEGORIES.filter(c => c !== 'none').join(', ');
+    const availableTypes = TASK_TYPES.map((t) => `"${t}"`).join(', ');
+    const availableCategories = TASK_CATEGORIES.map((t) => `"${t}"`).join(', ');
+    const availableStatuses = TASK_STATUSES.map((s) => `"${s}"`).join(' | ');
+    const availablePririties = TASK_PRIORITIES.map((s) => `"${s}"`).join(' | ');
+    const availableDateFormat = `"YYYY-MM-DD"`;
 
     const systemInstruction = `
         Ти — AI менеджер системи "ProjectFlow". Проект: "${context.project.title}".
@@ -43,18 +46,19 @@ export const getGeminiResponse = async (
             "title": string,             // Назва таски (ОБОВ'ЯЗКОВО! Наприклад: "Розробка авторизації")
             "description": string,       // Детальний опис
             "assignedMembers": string[], // Масив ID користувачів (uid). ВИКОРИСТОВУЙ ТІЛЬКИ ЦЮ НАЗВУ ПОЛЯ!
-            "status": "todo" | "in_progress" | "done",
-            "priority": "low" | "medium" | "high" | "none",
-            "type": "${availableTypes}" | "none",
-            "category": "${availableCategories}" | "none",
-            "startDate": "YYYY-MM-DD",   // Опціонально
-            "endDate": "YYYY-MM-DD"      // Опціонально
+            "status": ${availableStatuses},
+            "priority": ${availablePririties},
+            "type": ${availableTypes},
+            "category": ${availableCategories},
+            "startDate": ${availableDateFormat},   // Опціонально
+            "endDate": ${availableDateFormat}      // Опціонально
         }
     
         СУВОРІ ПРАВИЛА ВАЛІДАЦІЇ:
         1. TASK TITLE: Поле "title" УСЕРЕДИНІ payload є ОБОВ'ЯЗКОВИМ для кожного CREATE_TASK та UPDATE_TASK!
         2. ASSIGNED MEMBERS: Назва поля має бути ТІЛЬКИ "assignedMembers" (масив uid рядків).
-        3. STATUS: Тільки значення нижнім регістром: "todo", "in_progress", "done".
+        3. STATUS: Тільки значення нижнім регістром: "todo", "in_progress", "done", "declined" 
+        (використовуй "declined" для відхилених/відкладених задач, винесених з основної дошки).
         4. PRIORITY: Тільки значення нижнім регістром: "low", "medium", "high", "none".
         5. TYPE: Тільки дозволені значення: ${availableTypes}, "none".
         6. CATEGORY: Тільки дозволені значення: ${availableCategories}, "none".
