@@ -1,4 +1,3 @@
-// src/services/aiService.ts
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { Project } from "../types/project";
 import { UserProfile } from "../types/user";
@@ -11,6 +10,43 @@ interface Message {
     role: Sender;
     parts: { text: string }[];
 }
+
+const formatLocalDateISO = (date: Date): string => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+};
+
+const getDateReferenceContext = (now: Date = new Date()) => {
+    const currentDateISO = formatLocalDateISO(now);
+    const currentTime = now.toLocaleTimeString("uk-UA", {
+        hour: "2-digit",
+        minute: "2-digit",
+    });
+    const weekdayName = now.toLocaleDateString("uk-UA", { weekday: "long" });
+
+    // Monday = 0 ... Sunday = 6
+    const dayIndexFromMonday = (now.getDay() + 6) % 7;
+
+    const currentMonday = new Date(now);
+    currentMonday.setDate(now.getDate() - dayIndexFromMonday);
+
+    const nextMonday = new Date(currentMonday);
+    nextMonday.setDate(currentMonday.getDate() + 7);
+
+    const nextFriday = new Date(nextMonday);
+    nextFriday.setDate(nextMonday.getDate() + 4);
+
+    return {
+        currentDateISO,
+        currentTime,
+        weekdayName,
+        currentWeekMondayISO: formatLocalDateISO(currentMonday),
+        nextWeekMondayISO: formatLocalDateISO(nextMonday),
+        nextWeekFridayISO: formatLocalDateISO(nextFriday),
+    };
+};
 
 export const getGeminiResponse = async (
     userMessage: string,
@@ -26,20 +62,28 @@ export const getGeminiResponse = async (
     const availableStatuses = TASK_STATUSES.map((s) => `"${s}"`).join(' | ');
     const availablePririties = TASK_PRIORITIES.map((s) => `"${s}"`).join(' | ');
     const availableDateFormat = `"YYYY-MM-DD"`;
+    const dateContext = getDateReferenceContext();
 
     const systemInstruction = `
         Ти — AI менеджер системи "ProjectFlow". Проект: "${context.project.title}".
         Опис проекту: "${context.project.description || 'Немає опису'}".
-    
+        
         ПОТОЧНИЙ КОНТЕКСТ:
         - Таски проекту: ${
-        context.tasks.length > 0
-            ? context.tasks.map(t =>
-                `[ID: ${t.id}] "${t.title}" | Status: ${t.status} | Priority: ${t.priority || 'none'} | Type: ${t.type || 'none'} | Category: ${t.category || 'none'} | Assigned: [${t.assignedMembers?.join(', ') || ''}]`
-            ).join(';\n  ')
-            : 'Немає створених тасок'
-    }
-        - Учасники команди: ${context.members.map(m => `${m.displayName} (ID: ${m.uid})`).join(', ')}
+            context.tasks.length > 0
+                ? context.tasks.map(t =>
+                    `[ID: ${t.id}] "${t.title}" | Status: ${t.status} | Priority: ${t.priority || 'none'} | Type: ${t.type || 'none'} | Category: ${t.category || 'none'} | Assigned: [${t.assignedMembers?.join(', ') || ''}]`
+                ).join(';\n  ')
+                : 'Немає створених тасок'
+        }
+
+        ЧАСОВИЙ КОНТЕКСТ (ВИКОРИСТОВУЙ ЛИШЕ ЦІ ДАНІ ДЛЯ РОЗРАХУНКУ ДАТ (наприклад якщо попросять зробити щось відносно сьогоднішнього дня тощо)):
+        - Поточна дата: ${dateContext.currentDateISO} (${dateContext.weekdayName})
+        - Поточний час: ${dateContext.currentTime}
+        - Початок поточного тижня (Пн): ${dateContext.currentWeekMondayISO}
+        - Наступний тиждень з Пн по Пт: з ${dateContext.nextWeekMondayISO} по ${dateContext.nextWeekFridayISO}
+    
+        - УЧАСНИКИ КОМАНДИ: ${context.members.map(m => `${m.displayName} (ID: ${m.uid})`).join(', ')}
     
         СТРУКТУРА ОБ'ЄКТА TASK У ВСЕРЕДИНІ PAYLOAD:
         {
