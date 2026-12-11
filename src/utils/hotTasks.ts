@@ -13,6 +13,7 @@ const pickHotTasksSnapshot = (store: ReturnType<typeof useProjectControlStore.ge
     statusFilter: store.statusFilter,
     priorityFilter: store.priorityFilter,
     showNoPriorityTasks: store.showNoPriorityTasks,
+    showDeclined: store.showDeclined,
     usersFilter: store.usersFilter,
     startDateFilter: store.startDateFilter,
     endDateFilter: store.endDateFilter,
