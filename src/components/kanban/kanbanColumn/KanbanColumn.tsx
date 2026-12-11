@@ -1,20 +1,19 @@
 import { useShallow } from "zustand/shallow";
 import { useProjectControlStore } from "../../../store/projectControlStore";
-import { Task, TaskStatus } from "../../../types/task";
 import { DroppableColumnBody } from "../drag/DroppableColumnBody";
 import { switchRightPanelView } from "../../../utils/panelManager";
 import KanbanDraggableCard from "../drag/KanbanDraggableCard";
 import KanbanCardSkeleton from "../kanbanCard/KanbanCardSkeleton";
-import styles from "./KanbanColumn.module.css";
 import { Column } from "../kanbanBoard/KanbanBoard";
-
+import styles from "./KanbanColumn.module.css";
 
 interface KanbanColumnProps {
     column: Column,
     isPending: boolean,
+    isSingleColumn: boolean,
 }
 
-const KanbanColumn = ({ column, isPending }: KanbanColumnProps) => {
+const KanbanColumn = ({ column, isPending, isSingleColumn }: KanbanColumnProps) => {
     const filters = useProjectControlStore(useShallow(state => ({
         users: state.usersFilter,
         status: state.statusFilter, priority: state.priorityFilter,
@@ -33,7 +32,10 @@ const KanbanColumn = ({ column, isPending }: KanbanColumnProps) => {
     })));
 
     return (
-        <div key={column.id} className={styles.columnWrapper}>
+        <div 
+            key={column.id} 
+            className={`${styles.columnWrapper} ${isSingleColumn ? styles.singleColumn : ""}`}
+        >
             <div className={`${styles.columnHeader} ${column.headerClass}`}> {/* column header */}
                 <span className={styles.columnTitle}>{column.title}</span>
                 {filters.showTaskCounter && (

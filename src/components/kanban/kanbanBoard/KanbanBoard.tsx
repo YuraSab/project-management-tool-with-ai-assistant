@@ -117,7 +117,7 @@ const KanbanBoard: React.FC<KanbanBoardProps> = ({ projectId }) => {
             <div className={styles.kanbanBoard}>
                 {columns.map((column) =>
                     (showDeclined || shouldShowColumn(column.id)) 
-                        ? <KanbanColumn key={column.id} column={column} isPending={isPending} />
+                        ? <KanbanColumn key={column.id} column={column} isPending={isPending} isSingleColumn={columns.length === 1}/>
                         : null
                 )}
             </div>

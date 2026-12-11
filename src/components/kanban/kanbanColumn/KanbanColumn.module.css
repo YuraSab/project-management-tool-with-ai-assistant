@@ -35,12 +35,18 @@
 }
 
 @media (max-width: 768px) {
-
     .columnWrapper {
         min-width: 85vw;
         max-width: 85vw;
         height: 100%;
         scroll-snap-align: center;
         flex-shrink: 0;
+    }
+    .singleColumn {
+        min-width: 0;
+        max-width: 100%;
+        width: 100%;
+        flex: 1 1 auto;
+        scroll-snap-align: start;
     }
 }
