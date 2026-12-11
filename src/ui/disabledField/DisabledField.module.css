@@ -23,23 +23,3 @@
     white-space: nowrap;
     margin-right: 8px;
 }
-
-@media (max-width: 400px) {
-    .displayInputLike {
-        height: 36px;
-        padding: 0 8px;
-        font-size: 13px;
-    }
-}
-
-@media (max-width: 300px) {
-    .displayInputLike {
-        height: 32px;
-        padding: 0 6px;
-        font-size: 12px;
-    }
-
-    .displayInputLike > span {
-        margin-right: 4px;
-    }
-}
