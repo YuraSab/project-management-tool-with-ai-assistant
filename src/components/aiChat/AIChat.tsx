@@ -10,35 +10,145 @@ import { useTasks } from "../../hooks/task/useTasks";
 import { getGeminiResponse } from "../../services/aiService";
 import { useProjectControlStore } from "../../store/projectControlStore";
 import { useProfileStore } from "../../store/profileStore";
-import { useAIChatStore } from "../../store/aiChatStore";
+import { INITIAL_MESSAGE, useAIChatStore } from "../../store/aiChatStore";
 import { GeminiIcon } from "../../ui";
+import { clearAIChatMessages, getAIChatMessages, saveAIChatMessages } from '../../services/aiChatService';
+import { toast } from '../../utils/toaster';
 import Messages from "./Messages";
 import styles from './AIChat.module.css';
+import Loader from '../loader/Loader';
+
+const MAX_TEXTAREA_HEIGHT = 120;
 
 const AIChat = () => {
     const profile = useProfileStore((state) => state.profile);
     const selectedProject = useProjectControlStore((state) => state.selectedProject)
-    const { messages, addMessage, clearChat } = useAIChatStore(useShallow((state) => ({
-        messages: state.messages, addMessage: state.addMessage, clearChat: state.clearChat
+    const { messages, setMessages, addMessage, clearChat, hydratedKey, setHydratedKey, } = useAIChatStore(useShallow((state) => ({
+        messages: state.messages,
+        setMessages: state.setMessages,
+        addMessage: state.addMessage, 
+        clearChat: state.clearChat,
+        hydratedKey: state.hydratedKey,
+        setHydratedKey: state.setHydratedKey,
     })));
 
-    const {data: projectTasks} = useTasks(selectedProject?.id || '', profile?.uid || '');
+    const projectId = selectedProject?.id;
+    const userId = profile?.uid;
+    const chatKey = projectId && userId ? `${projectId}_${userId}` : null;
+    const isHydrated = Boolean(chatKey && hydratedKey === chatKey);
+
+    const {data: projectTasks} = useTasks(projectId || '', userId || '');
     const {data: projectUsers} = useProjectUsers(selectedProject?.assignedMembers || []);
 
     const [inputValue, setInputValue] = useState('');
-    const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const messagesEndRef = useRef<HTMLDivElement>(null!);
+    const textareaRef = useRef<HTMLTextAreaElement>(null!);
 
     useEffect(() => {
-            messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
+
+    // ======== MESSAGE LOADING (INITIAL & CONTINUOUS) ========
+    useEffect(() => {
+        if (!projectId || !userId) return;
+        if (hydratedKey === chatKey) return;
+
+        let isCanceled = false;
+
+        (async () => {
+            try {
+                const savedMessages = await getAIChatMessages(projectId, userId);
+                if (isCanceled) return;
+                if (savedMessages && savedMessages.length > 0) {
+                    setMessages(savedMessages);
+                } else {
+                    setMessages([INITIAL_MESSAGE]);
+                }
+                setHydratedKey(chatKey);
+            } catch (error) {
+                if (isCanceled) return;
+                console.error("Failed to load AI chat history:", error);
+                toast.error("Failed to load messages");
+                
+                setMessages([INITIAL_MESSAGE]);
+                setHydratedKey(chatKey);
+            }
+        })();
+        
+        // -------- AFTER UNMOUNTING CANCELLING REQUEST --------
+        return () => {
+            isCanceled = true; 
+        }
+    }, [projectId, userId, chatKey, hydratedKey, setHydratedKey, setMessages]);
+
+    // ======== UPDATE MESSAGE DB ON LOCAL UPDATE ========
+    useEffect(() => {
+        if (!projectId || !userId || !isHydrated) return;
+
+        saveAIChatMessages(projectId, userId, messages)
+            .catch((error) => {
+                console.error("Failed to save AI chat messages:", error);
+                toast.error("Failed sending message");
+            });
+    }, [projectId, userId, setMessages, isHydrated]);
+
+    const adjustTextareaHeight = () => {
+        const textarea = textareaRef.current;
+        if (!textarea) return;
+        textarea.style.height = 'auto';
+        const isScrollable = textarea.scrollHeight > MAX_TEXTAREA_HEIGHT;
+        textarea.style.height = `${Math.min(textarea.scrollHeight, MAX_TEXTAREA_HEIGHT)}px`;
+        textarea.style.overflowY = isScrollable ? 'auto' : 'hidden';
+    };
+
+    const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        setInputValue(e.target.value);
+        adjustTextareaHeight();
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+            e.preventDefault();
+            handleSend();
+            return;
+        }
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            const el = e.currentTarget;
+            const { selectionStart, selectionEnd, value } = el;
+            const newValue = value.slice(0, selectionStart) + '\n' + value.slice(selectionEnd);
+            setInputValue(newValue);
+            requestAnimationFrame(() => {
+                el.selectionStart = el.selectionEnd = selectionStart + 1;
+                adjustTextareaHeight();
+            });
+        }
+    };
+
+    const handleClearChat = async () => {
+        clearChat();
+
+        if (!projectId || !userId) return;
+
+        try {
+            await clearAIChatMessages(projectId, userId);
+        } catch(error) {
+            console.error("Failed to clear AI chat in Firestore:", error);
+            toast.error("Failed clear chat");
+        }
+    }
 
     const handleSend = async () => {
         if (!inputValue.trim() || !selectedProject || isLoading) return;
 
         const userText = inputValue;
         setInputValue('');
+        if (textareaRef.current) {
+            textareaRef.current.style.height = 'auto';
+            textareaRef.current.style.overflowY = 'hidden';
+        }
         setIsLoading(true);
         addMessage({ role: Sender.user, text: userText });
 
@@ -92,12 +202,16 @@ const AIChat = () => {
                     <span>Gemini Assistant</span>
                 </div>
                 <div className={styles.actions}>
-                    <Trash2 size={18} className={styles.icon} onClick={clearChat}/>
+                    <Trash2 size={18} className={styles.icon} onClick={handleClearChat}/>
                     <X size={24} className={styles.icon} onClick={() => switchRightPanelView('closeAll')}/>
                 </div>
             </div>
             <div className={styles.scrollArea}>
-                <Messages/>
+                {(projectId && userId && isHydrated) 
+                    ? <Messages/>
+                    : <Loader variant="section"/>
+                }
+                
                 <div ref={messagesEndRef}/>
             </div>
             {isLoading && (
@@ -111,12 +225,13 @@ const AIChat = () => {
                 </div>
             )}
             <div className={styles.inputArea}>
-                <input
-                    type="text"
+                <textarea
+                    ref={textareaRef}
+                    rows={1}
                     placeholder={isLoading ? 'Please wait for the AI agent`s  response...' : 'Do you want to change anything?'}
                     value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                    onChange={handleInput}
+                    onKeyDown={handleKeyDown}
                     className={styles.input}
                     style={{border: `1px solid ${profile?.highlightColor}44`}}
                     disabled={isLoading}

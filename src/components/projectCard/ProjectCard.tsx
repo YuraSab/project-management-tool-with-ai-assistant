@@ -14,21 +14,20 @@ interface ProjectCardProps {
 const ProjectCard = React.memo(({project}: ProjectCardProps) => {
     const {
         currentSelectedProjectId,  setSelectedProject,
-        closePanels, clearFiltersAndSorts,
+        closePanels,
     } = useProjectControlStore(useShallow((state) => ({
         currentSelectedProjectId: state.selectedProject?.id, setSelectedProject: state.setSelectedProject,
-        closePanels: state.closePanels, clearFiltersAndSorts: state.clearFiltersAndSorts,
+        closePanels: state.closePanels,
     })));
     const highlightColor = useProfileStore((state) => state.profile?.highlightColor);
     const activeTheme = highlightColor ?? HighlightColor.Purple;
 
     const handleSelect = useCallback(() => {
         if (project.id !== currentSelectedProjectId) {
-            clearFiltersAndSorts();
             closePanels();
         }
         setSelectedProject(project);
-    }, [project, currentSelectedProjectId, clearFiltersAndSorts, closePanels, setSelectedProject]);
+    }, [project, currentSelectedProjectId, closePanels, setSelectedProject]);
 
     return (
         <NavLink

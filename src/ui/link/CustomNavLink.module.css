@@ -1,22 +1,75 @@
-.navLink {
+/* ======== TEXT VARIANT ======== */
+.textLink {
+    position: relative;
+    display: inline-block;
     font-size: 22px;
-    font-weight: bold;
+    font-weight: 700;
+    letter-spacing: 0.03em;
     text-decoration: none;
-    padding-bottom: 6px; /* padding from text to bottom border */
-    transition: all 0.2s ease;
+    padding-bottom: 8px;
     cursor: pointer;
+    transition: color 0.4s ease;
 }
 
-.hoverEffects:hover {
-    border-bottom: 2px solid #e2e8f0;
+.textLink::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--active-color, currentColor);
+    transform: scaleX(0);
+    transform-origin: left center;    
+    opacity: 0;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+.textLink:not(.active):hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+    opacity: 0.4;
+}
+
+.textLink.active::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+    opacity: 1;
+}
+
+/* ======== CONTAINER VARIANT ======== */
+.containerLink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 0 0 0 transparent;
+    transition: box-shadow 0.3s ease;
+}
+
+.containerLink:hover {
+    box-shadow: 0 0 12px 2px var(--active-color);
+}
+
+.containerLink.active {
+    box-shadow: 0 0 12px 2px var(--active-color);
 }
 
 @media (max-width: 500px) {
-    .navLink {
+    .textLink {
         font-size: 16px;
         font-weight: 600;
-        padding: 0;
-        border-radius: 20px; /* М'які кругі кути */
-        border-bottom: none !important; /* Прибираємо підкреслення */
+        padding-bottom: 5px;
+    }
+
+    .textLink::after {
+        transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.1s ease;
+    }
+
+    .containerLink {
+        transition: box-shadow 0.2s ease;
     }
 }

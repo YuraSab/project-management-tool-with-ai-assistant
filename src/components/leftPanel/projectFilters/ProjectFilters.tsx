@@ -2,13 +2,12 @@ import React, {useCallback, useEffect, useMemo, useState} from "react"
 import { useParams } from "react-router-dom"
 import { useShallow } from "zustand/react/shallow";
 import { UserProfile } from "../../../types/user";
-import { TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES, TaskCategory, TaskPriority, TaskStatus, TaskType } from "../../../types/task"
+import { SORT_OPTIONS, TASK_CATEGORIES, TASK_PRIORITIES, TASK_ACTIVE_STATUSES, TASK_TYPES, TaskCategory, TaskPriority, TaskStatus, TaskType } from "../../../types/task"
 import { toast } from "../../../utils/toaster";
 import { useProject } from "../../../hooks/project/useProject"
 import { useProjectUsers } from "../../../hooks/project/useProjectUsers"
 import { useProjectControlStore } from "../../../store/projectControlStore"
-import { Title, TextInput, DateInput, CustomSelect, CustomMultiSelector, CheckBoxStatus, NoStatusCheckBox, CustomButton, MemberSelector, SelectorBlock } from '../../../ui';
-import { sortOptions } from "../../../ui/select/CustomSelect.tsx";
+import { Title, TextInput, DateInput, CustomSelect, CustomMultiSelector, StatusCheckBox, NoStatusCheckBox, CustomButton, MemberSelector, SelectorBlock } from '../../../ui';
 import AssignMembersFilter from "../../asignMembers/AssignMembersFilter";
 import styles from "./ProjectFilters.module.css";
 
@@ -21,27 +20,35 @@ const ProjectFilters: React.FC = () => {
         statusFilter, setStatusFilter,
         startDateFilter, setStartDateFilter,
         endDateFilter, setEndDateFilter,
+        createdFromFilter, setCreatedFromFilter,
+        createdToFilter, setCreatedToFilter,
         priorityFilter, setPriorityFilter,
         sortValue, setSortValue,
         setUserFilter, setUsersFilter,
         searchTermFilter, setSearchTermFilter,
-        setIsInitialLoad,
+        setIsInitialLoad, isInitialLoad,
+        usersFilter,
         showUnassignedTasks, setShowUnassignedTasks,
         showNoPriorityTasks, setShowNoPriorityTasks,
         showTaskCounter, setShowTaskCounter,
         typesFilter, setTypesFilter,
         categoriesFilter, setCategoriesFilter,
         clearFiltersAndSorts,
-        showAIChat, setShowAIChat
+        showAIChat, setShowAIChat,
+        showHotTasks, setShowHotTasks,
+        showDeclined
     } = useProjectControlStore(useShallow((state) => ({
         statusFilter: state.statusFilter, setStatusFilter: state.setStatusFilter,
         startDateFilter: state.startDateFilter, setStartDateFilter: state.setStartDateFilter,
         endDateFilter: state.endDateFilter, setEndDateFilter: state.setEndDateFilter,
+        createdFromFilter: state.createdFromFilter, setCreatedFromFilter: state.setCreatedFromFilter,
+        createdToFilter: state.createdToFilter, setCreatedToFilter: state.setCreatedToFilter,
         priorityFilter: state.priorityFilter, setPriorityFilter: state.setPriorityFilter,
         sortValue: state.sortValue, setSortValue: state.setSortValue,
         setUserFilter: state.setUserFilter, setUsersFilter: state.setUsersFilter,
         searchTermFilter: state.searchTermFilter, setSearchTermFilter: state.setSearchTermFilter,
-        setIsInitialLoad: state.setIsInitialLoad,
+        setIsInitialLoad: state.setIsInitialLoad, isInitialLoad: state.isInitialLoad,
+        usersFilter: state.usersFilter,
         showUnassignedTasks: state.showUnassignedTasks, setShowUnassignedTasks: state.setShowUnassignedTasks,
         showNoPriorityTasks: state.showNoPriorityTasks, setShowNoPriorityTasks: state.setShowNoPriorityTasks,
         showTaskCounter: state.showTaskCounter, setShowTaskCounter: state.setShowTaskCounter,
@@ -49,6 +56,8 @@ const ProjectFilters: React.FC = () => {
         categoriesFilter: state.categoriesFilter, setCategoriesFilter: state.setCategoriesFilter,
         clearFiltersAndSorts: state.clearFiltersAndSorts,
         showAIChat: state.showAIChat, setShowAIChat: state.setShowAIChat,
+        showHotTasks: state.showHotTasks, setShowHotTasks: state.setShowHotTasks,
+        showDeclined: state.showDeclined,
     })));
     const [addMembersActive, setAddMembersActive] = useState<boolean>(false);
     const [localAssignedMembersIds, setLocalAssignedMembersIds] = useState<string[]>([]);
@@ -56,12 +65,15 @@ const ProjectFilters: React.FC = () => {
     const [taskCategoriesActive, setTaskCategoriesActive] = useState<boolean>(false);
 
     useEffect(() => {
-        if (projectMembers && projectMembers.length > 0) {
-            setLocalAssignedMembersIds(projectMembers.map(m => m.uid));
+        if (isInitialLoad && projectMembers && projectMembers.length > 0) {
             setUsersFilter(projectMembers);
             setIsInitialLoad(false);
         }
-    }, [projectMembers, setUsersFilter, setIsInitialLoad]);
+    }, [projectMembers, isInitialLoad, setUsersFilter, setIsInitialLoad]);
+
+    useEffect(() => {
+        setLocalAssignedMembersIds(usersFilter.map((member) => member.uid));
+    }, [usersFilter]);
 
     const handleMemberClick = useCallback((member: UserProfile) => {
         setUserFilter(member);
@@ -88,21 +100,25 @@ const ProjectFilters: React.FC = () => {
 
     return (
         <div className={styles.filterSortPanel}>
-            <Title text={'Status'}/>
-            <div className={styles.checkboxBlock}>
-                {TASK_STATUSES.map((status) => (
-                    <CheckBoxStatus<TaskStatus>
-                        status={status}
-                        checked={statusFilter.includes(status)}
-                        setStatusFilter={setStatusFilter}
-                        key={status}
-                    />
-                ))}
-            </div>
+            {!showDeclined && (
+                <Title text={'Status'}/>
+            )}
+            {!showDeclined && (
+                <div className={styles.checkboxBlock}>
+                    {TASK_ACTIVE_STATUSES.map((status) => (
+                        <StatusCheckBox<TaskStatus>
+                            status={status}
+                            checked={statusFilter.includes(status)}
+                            setStatusFilter={setStatusFilter}
+                            key={status}
+                        />
+                    ))}
+                </div>
+            )}
             <Title text={'Priority'}/>
             <div className={styles.checkboxBlock}>
                 {TASK_PRIORITIES.map((priority) => (
-                    <CheckBoxStatus<TaskPriority>
+                    <StatusCheckBox<TaskPriority>
                         status={priority}
                         checked={priorityFilter.includes(priority)}
                         setStatusFilter={setPriorityFilter}
@@ -136,12 +152,17 @@ const ProjectFilters: React.FC = () => {
             <DateInput value={startDateFilter} onChange={setStartDateFilter}/>
             <Title text={'To'}/>
             <DateInput value={endDateFilter} onChange={setEndDateFilter}/>
+            <Title text={'Created from'}/>
+            <DateInput value={createdFromFilter} onChange={setCreatedFromFilter}/>
+            <Title text={'Created to'}/>
+            <DateInput value={createdToFilter} onChange={setCreatedToFilter}/>
             <Title text={'Sort by'}/>
-            <CustomSelect value={sortValue} onChange={setSortValue} options={sortOptions}/>
+            <CustomSelect value={sortValue} onChange={setSortValue} options={SORT_OPTIONS}/>
             <Title text={'Search'}/>
             <TextInput name={'search'} value={searchTermFilter} onChange={setSearchTermFilter}/>
             <Title text={'Utilities'}/>
             <NoStatusCheckBox text={'Task counter'} checked={showTaskCounter} onChange={setShowTaskCounter} style={{ marginTop: 8 }}/>
+            <NoStatusCheckBox text={'Hot tasks'} checked={showHotTasks} onChange={setShowHotTasks} style={{ marginTop: 8 }}/>
             <NoStatusCheckBox text={'AI Chat'} checked={showAIChat} onChange={setShowAIChat} style={{ marginTop: 8 }}/>
             <CustomButton children={"Clear filters"} onClick={handleClearFilters} style={{ margin: '12px 0' }}/>
         </div>

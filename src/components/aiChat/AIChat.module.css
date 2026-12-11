@@ -3,6 +3,10 @@
    ========================================================================== */
 .container {
     height: calc(100vh - 130px);
+    width: 370px;
+    min-width: 340px;
+    max-width: 100%;
+    flex-shrink: 0;
     margin: 15px;
     box-sizing: border-box;
     border-radius: 16px;
@@ -232,18 +236,50 @@
     padding: 20px;
     display: flex;
     gap: 10px;
-    align-items: center;
+    align-items: flex-end;
     border-top: 1px solid var(--color-border);
 }
 
 .input {
     flex: 1;
-    padding: 10px 15px;
-    border-radius: 25px;
+    /* padding: 8px 12px; */
+    padding: 8px 4px 8px 8px;
+    border-radius: 16px;
     outline: none;
     background: transparent;
     color: var(--color-text-primary);
     border: 1px solid var(--color-border);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.4;
+    min-height: 40px;
+    max-height: 120px;
+    resize: none;
+    overflow-y: auto;
+    box-sizing: border-box;
+    scrollbar-width: thin; /* For Firefox */
+    /* scrollbar-color: rgba(255, 255, 255, 0.25) transparent; */
+    scrollbar-color: var(--color-text-secondary) transparent;
+}
+
+/* CUSTOM SCROLL BAR */
+.input::-webkit-scrollbar {
+    width: 4px;
+}
+
+.input::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 4px 0; /* Відступи зверху і знизу, щоб не впирався в заокруглення */
+}
+
+.input::-webkit-scrollbar-thumb {
+    background: var(--color-text-secondary);
+    opacity: 0.5;
+    border-radius: 4px;
+}
+
+.input::-webkit-scrollbar-thumb:hover {
+    background: var(--color-text-primary);
 }
 
 .input:focus {
@@ -308,7 +344,10 @@
    ========================================================================== */
 @media (max-width: 1024px) {
     .container {
+        width: 100%;
+        min-width: 0;
         height: 100vh;
+        height: 100dvh;
         margin: 0;
         border-radius: 0;
     }

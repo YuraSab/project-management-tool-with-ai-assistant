@@ -9,6 +9,7 @@ import { useUpdateUser } from "../../hooks/users/useUpdateUser";
 import { useProfileStore } from "../../store/profileStore";
 import { Title, FormTextInput, DisabledField, CustomButton, CustomForm, CustomUserIcon, CustomColorIcon } from '../../ui';
 import styles from './Profile.module.css';
+import Loader from '../../components/loader/Loader';
 
 const Profile = () => {
     const logout = useLogout();
@@ -52,7 +53,7 @@ const Profile = () => {
         editProfile(updatedProfileData);
     }, [uid, displayName, theme, iconColor, highlightColor, updateUser, editProfile, hasChangedForm, profile]);
 
-    if (!profile) return null; // todo loader
+    if (!profile) return <Loader label={"Loading profile..."} variant='section'/>;
 
     return (
         <CustomForm onSubmit={handleUpdateProfile} className={styles.mainBlock} disabled={isPending}>

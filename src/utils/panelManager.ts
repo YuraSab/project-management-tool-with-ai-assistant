@@ -1,6 +1,7 @@
 import { Task } from "../types/task";
 import { useProjectControlStore } from "../store/projectControlStore";
 import { useAIChatStore } from "../store/aiChatStore";
+import { isSinglePanelViewport } from "./isSinglePanelViewport";
 
 export type PanelView = "addTask" | "editTask" | "aiChat" | "closeAll";
 
@@ -38,4 +39,7 @@ export const switchRightPanelView = (view: PanelView, task?: Task | null) => {
             chatStore.setIsAIChatOpened(false);
             break;
     }
+
+    if (isSinglePanelViewport() && view !== "closeAll") 
+        projectStore.setIsLeftPanelActive(false); 
 };

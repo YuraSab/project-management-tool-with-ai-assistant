@@ -1,9 +1,8 @@
 import { create } from "zustand";
-import { SortOption,  Task,  TASK_CATEGORIES,  TASK_PRIORITIES,  TASK_STATUSES,  TASK_TYPES,  TaskCategory,  TaskPriority,  TaskStatus,  TaskType } from "../types/task";
-import { Project, ProjectStatus } from "../types/project";
+import { SortOption,  Task,  TASK_CATEGORIES,  TASK_PRIORITIES,  TASK_ACTIVE_STATUSES,  TASK_TYPES,  TaskCategory,  TaskPriority,  TaskStatus,  TaskType } from "../types/task";
+import { Project } from "../types/project";
 import { UserProfile } from "../types/user.ts";
-
-export type TestAndProjectStatuses = TaskStatus | ProjectStatus;
+import { INITIAL_PROJECT_CONTROLS, loadProjectControls as readProjectControls, saveProjectControls, ProjectControlsData } from "../utils/projectControls";
 
 const toggleItem = <T>(array: T[], value: T): T[] =>
     array.includes(value) ? array.filter((el) => el !== value) : [...array, value];
@@ -13,7 +12,7 @@ const toggleUser = (users: UserProfile[], user: UserProfile): UserProfile[] =>
         ? users.filter((el) => el.uid !== user.uid)
         : [...users, user];
 
-interface ProjectControlState {
+export interface ProjectControlState {
     // ---- PROJECT ----
     selectedProject: Project | null;
     setSelectedProject: (project: Project | null) => void;
@@ -32,9 +31,11 @@ interface ProjectControlState {
     isProjectSettingsActive: boolean;
     setIsProjectSettingsActive: () => void;
     closePanels: () => void;
+    showDeclined: boolean;
+    setShowDeclined: (value: boolean) => void;
     // ---- FILTERS ----
-    statusFilter: TestAndProjectStatuses[];
-    setStatusFilter: (value: TestAndProjectStatuses) => void;
+    statusFilter: TaskStatus[];
+    setStatusFilter: (value: TaskStatus) => void;
     priorityFilter: TaskPriority[];
     setPriorityFilter: (value: TaskPriority) => void;
     showNoPriorityTasks: boolean;
@@ -46,6 +47,10 @@ interface ProjectControlState {
     setStartDateFilter: (value: string) => void;
     endDateFilter: string;
     setEndDateFilter: (value: string) => void;
+    createdFromFilter: string;
+    setCreatedFromFilter: (value: string) => void;
+    createdToFilter: string;
+    setCreatedToFilter: (value: string) => void;
     searchTermFilter: string;
     setSearchTermFilter: (value: string) => void;
     showUnassignedTasks: boolean;
@@ -66,6 +71,11 @@ interface ProjectControlState {
     setShowTaskCounter: (value: boolean) => void;
     showAIChat: boolean;
     setShowAIChat: (value: boolean) => void;
+    showHotTasks: boolean;
+    setShowHotTasks: (value: boolean) => void;
+    // ---- PERSISTENCE ----
+    activeProjectId: string | null;
+    loadProjectControls: (projectId: string) => void;
 }
 
 export const useProjectControlStore = create<ProjectControlState>((set) => ({
@@ -93,8 +103,10 @@ export const useProjectControlStore = create<ProjectControlState>((set) => ({
         isAddTaskActive: false,
         isEditTaskActive: false,
     }),
+    showDeclined: false,
+    setShowDeclined: (value) => set({ showDeclined: value }),
     // ---- FILTERS ----
-    statusFilter: [...TASK_STATUSES],
+    statusFilter: [...TASK_ACTIVE_STATUSES],
     setStatusFilter: (value) => set((state) => ({ statusFilter: toggleItem(state.statusFilter, value) })),
     priorityFilter: [...TASK_PRIORITIES],
     setPriorityFilter: (value) => set((state) => ({ priorityFilter: toggleItem(state.priorityFilter, value) })),
@@ -107,6 +119,10 @@ export const useProjectControlStore = create<ProjectControlState>((set) => ({
     setStartDateFilter: (value) => set({ startDateFilter: value }),
     endDateFilter: "",
     setEndDateFilter: (value) => set({ endDateFilter: value }),
+    createdFromFilter: "",
+    setCreatedFromFilter: (value) => set({ createdFromFilter: value }),
+    createdToFilter: "",
+    setCreatedToFilter: (value) => set({ createdToFilter: value }),
     searchTermFilter: '',
     setSearchTermFilter: (value) => set({ searchTermFilter: value }),
     showUnassignedTasks: true,
@@ -120,16 +136,23 @@ export const useProjectControlStore = create<ProjectControlState>((set) => ({
     setSortValue: (value) => set({ sortValue: value }),
     // ---- FILTERS AND SORTS ----
     clearFiltersAndSorts: () => set({
-        statusFilter: [...TASK_STATUSES],
-        priorityFilter: [...TASK_PRIORITIES],
-        startDateFilter: "",
-        endDateFilter: "",
-        sortValue: "none",
-        searchTermFilter: '',
-        showUnassignedTasks: true,
-        showNoPriorityTasks: true,
-        typesFilter: [...TASK_TYPES],
-        categoriesFilter: [...TASK_CATEGORIES],
+        statusFilter: [...INITIAL_PROJECT_CONTROLS.statusFilter],
+        priorityFilter: [...INITIAL_PROJECT_CONTROLS.priorityFilter],
+        showNoPriorityTasks: INITIAL_PROJECT_CONTROLS.showNoPriorityTasks,
+        usersFilter: [...INITIAL_PROJECT_CONTROLS.usersFilter],
+        startDateFilter: INITIAL_PROJECT_CONTROLS.startDateFilter,
+        endDateFilter: INITIAL_PROJECT_CONTROLS.endDateFilter,
+        createdFromFilter: INITIAL_PROJECT_CONTROLS.createdFromFilter,
+        createdToFilter: INITIAL_PROJECT_CONTROLS.createdToFilter,
+        sortValue: INITIAL_PROJECT_CONTROLS.sortValue,
+        searchTermFilter: INITIAL_PROJECT_CONTROLS.searchTermFilter,
+        showUnassignedTasks: INITIAL_PROJECT_CONTROLS.showUnassignedTasks,
+        typesFilter: [...INITIAL_PROJECT_CONTROLS.typesFilter],
+        categoriesFilter: [...INITIAL_PROJECT_CONTROLS.categoriesFilter],
+        showTaskCounter: INITIAL_PROJECT_CONTROLS.showTaskCounter,
+        showAIChat: INITIAL_PROJECT_CONTROLS.showAIChat,
+        showHotTasks: INITIAL_PROJECT_CONTROLS.showHotTasks,
+        isInitialLoad: INITIAL_PROJECT_CONTROLS.isInitialLoad,
     }),
     // ---- UTILITY ----
     isInitialLoad: true,
@@ -138,4 +161,44 @@ export const useProjectControlStore = create<ProjectControlState>((set) => ({
     setShowTaskCounter: (value) => set({ showTaskCounter: value }),
     showAIChat: true,
     setShowAIChat: (value) => set({ showAIChat: value }),
+    showHotTasks: true,
+    setShowHotTasks: (value) => set({ showHotTasks: value }),
+    // ---- PERSISTENCE ----
+    activeProjectId: null,
+    loadProjectControls: (projectId) => {
+        const controls = readProjectControls(projectId);
+        set({ ...controls, activeProjectId: projectId });
+    },
 }));
+
+const pickProjectControls = (state: ProjectControlState): ProjectControlsData => ({
+    statusFilter: state.statusFilter,
+    priorityFilter: state.priorityFilter,
+    showNoPriorityTasks: state.showNoPriorityTasks,
+    usersFilter: state.usersFilter,
+    startDateFilter: state.startDateFilter,
+    endDateFilter: state.endDateFilter,
+    createdFromFilter: state.createdFromFilter,
+    createdToFilter: state.createdToFilter,
+    searchTermFilter: state.searchTermFilter,
+    showUnassignedTasks: state.showUnassignedTasks,
+    typesFilter: state.typesFilter,
+    categoriesFilter: state.categoriesFilter,
+    sortValue: state.sortValue,
+    showTaskCounter: state.showTaskCounter,
+    showAIChat: state.showAIChat,
+    showHotTasks: state.showHotTasks,
+    isInitialLoad: state.isInitialLoad,
+    showDeclined: state.showDeclined,
+});
+
+const PERSISTED_CONTROL_KEYS = Object.keys(INITIAL_PROJECT_CONTROLS) as (keyof ProjectControlsData)[];
+
+useProjectControlStore.subscribe((state, prevState) => {
+    const projectId = state.activeProjectId;
+    if (!projectId || prevState.activeProjectId !== projectId) return;
+    const hasChanges = PERSISTED_CONTROL_KEYS.some((key) => state[key] !== prevState[key]);
+    if (hasChanges) {
+        saveProjectControls(projectId, pickProjectControls(state));
+    }
+});

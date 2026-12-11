@@ -13,7 +13,7 @@ export { default as CustomSelect } from "./select/CustomSelect";
 export { default as CustomMultiSelector } from "./customMultiSelector/CustomMultiSelector";
 export { default as SelectorBlock } from "./selectorBlock/SelectorBlock";
 export { default as MemberSelector } from "./memberSelector/MemberSelector";
-export { default as CheckBoxStatus } from "./checkbox/CheckBoxStatus";
+export { default as StatusCheckBox } from "./checkbox/StatusCheckBox";
 export { default as NoStatusCheckBox } from "./checkbox/NoStatusCheckBox";
 export { default as CustomButton } from "./button/CustomButton";
 // ---- WRAPPERS ----

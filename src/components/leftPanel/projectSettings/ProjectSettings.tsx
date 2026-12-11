@@ -11,6 +11,7 @@ import { useProfileStore } from "../../../store/profileStore";
 import { Title, FormTextInput, FormDateInput, DisabledField, FormTextarea, FormSelect, CustomButton, MemberSelector } from '../../../ui';
 import AssignMembers from "../../asignMembers/AssignMembers";
 import styles from "./ProjectSettings.module.css";
+import { BASE_URL } from "../../../utils/url";
 
 type FormData = Pick<Project, 'title' | 'description' | 'status'> & { startDate: string, endDate: string };
 
@@ -96,6 +97,8 @@ const ProjectSettings: React.FC = () => {
         <div className={`${styles.settingsPanel} ${profile?.theme === Theme.Black ? styles.dark : styles.light}`} >
             <Title text={'ID:'}/>
             <DisabledField children={project?.id ?? ''} copyText={project?.id} toastValue={'Copied project ID'}/>
+            <Title text={'Link:'}/>
+            <DisabledField children={`${BASE_URL}/projects/${project?.id}`} copyText={`${BASE_URL}/projects/${project?.id}`} toastValue={'Copied project link'}/>
             <Title text={'Name:'}/>
             <FormTextInput name={"title"} value={formData.title} onChange={handleChange} placeholder={"title"}/>
             <Title text={'Description:'}/>

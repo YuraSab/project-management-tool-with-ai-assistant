@@ -1,4 +1,5 @@
 .copyIcon {
+    flex-shrink: 0;
     cursor: pointer;
     transition: transform 0.2s ease-out;
 }

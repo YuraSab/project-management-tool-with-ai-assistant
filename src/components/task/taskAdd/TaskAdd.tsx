@@ -89,7 +89,7 @@ const TaskAdd = React.memo(() => {
         <CustomForm
             onSubmit={handleSubmit}
             disabled={isPending}
-            style={{ height: "calc(100vh - 130px)" }}
+            className={styles.form}
             isDrawer={true}
         >
             <RightPanelHeader taskTitle={"Add task"}/>

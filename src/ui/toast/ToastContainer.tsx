@@ -1,8 +1,10 @@
-import React, {useCallback, useEffect, useState} from "react";
+import {useCallback, useEffect, useState} from "react";
 import { createPortal } from "react-dom";
 import { nanoid } from "nanoid";
+import { X } from "lucide-react";
 import { _subscribeToast, ToastType } from "../../utils/toaster";
 import styles from './ToastContainer.module.css';
+import { useProfileStore } from "../../store/profileStore";
 
 interface ToastItem {
     id: string,
@@ -14,11 +16,13 @@ interface ToastItem {
 const TOAST_CONFIG: Record<ToastType, { backgroundColor: string; icon: string }> = {
     success: { backgroundColor: '#10B981', icon: '✓' },
     error: { backgroundColor: '#EF4444', icon: '✕' },
-    info: { backgroundColor: '#3B82F6', icon: '🛈' },
+    info: { backgroundColor: '#3B82F6', icon: 'ⓘ' },
     warning: { backgroundColor: '#F59E0B', icon: '⚠' }
 };
 
 export const ToastContainer = () => {
+    const theme = useProfileStore((state) => state.profile?.theme);
+
     const [toasts, setToasts] = useState<ToastItem[]>([]);
 
     const dismissToast = useCallback((id: string) => {
@@ -49,7 +53,7 @@ export const ToastContainer = () => {
     }, [dismissToast]);
 
     return createPortal (
-        <div className={styles.toastContainer}>
+        <div className={styles.toastContainer} data-theme={theme}>
             {toasts.map((toast) => {
                 const config = TOAST_CONFIG[toast.type];
                 const cardClassName = `${styles.toastCard} ${toast.isExiting ? styles.slideOut : ''}`;
@@ -60,8 +64,19 @@ export const ToastContainer = () => {
                         style={{backgroundColor: config.backgroundColor}}
                         onClick={() => dismissToast(toast.id)} // also smooth on click
                     >
-                        <span>{config.icon}</span>
-                        <span>{toast.message}</span>
+                        <span className={styles.toastIcon}>{config.icon}</span>
+                        <span className={styles.toastMessage}>{toast.message}</span>
+                        <button
+                            type="button"
+                            aria-label="Close toast"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                dismissToast(toast.id);
+                            }}
+                            className={styles.toastCloseButton}
+                        >
+                            <X size={16} strokeWidth={2.5} />
+                        </button>
                     </div>
                 );
             })}

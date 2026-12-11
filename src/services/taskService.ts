@@ -1,4 +1,4 @@
-import { collection, getDocs, query, where, doc, updateDoc, addDoc, deleteDoc } from "firebase/firestore";
+import { collection, getDocs, query, where, doc, updateDoc, addDoc, deleteDoc, getDoc } from "firebase/firestore";
 import { db } from "../firebase";
 import { Task } from "../types/task";
 
@@ -16,6 +16,24 @@ export const getTasks = async (projectId: string): Promise<Task[]> => {
         id: doc.id,
         ...doc.data()
     })) as Task[];
+};
+
+export const getTask = async (taskId: string): Promise<Task | null> => {
+    if ( !taskId ) return null;
+
+    try {
+        const taskRef = doc(db, 'tasks', taskId);
+        const taskSnap = await getDoc(taskRef);
+        if (!taskSnap.exists()) return null;
+
+        return {
+            id: taskSnap.id,
+            ...taskSnap.data()
+        } as Task;
+    } catch (error) {
+        console.error("Failed to fetch task:", error);
+        return null;
+    }
 };
 
 export const createTask = async (task: CreateTaskPayload): Promise<Task> => {

@@ -7,6 +7,7 @@ import { useProfileStore } from "../../store/profileStore";
 import { CustomUserIcon, CopyIcon } from '../../ui';
 import SearchMember from "../../components/searchMember/SearchMember";
 import styles from "./People.module.css";
+import Loader from "../../components/loader/Loader";
 
 const People = () => {
     const { profile, editProfile } = useProfileStore(useShallow((state) => ({
@@ -39,7 +40,7 @@ const People = () => {
             <div className={styles.contactsSection}>
                 <h2 className={styles.sectionTitle}>My Contacts</h2>
                 {isPending ? (
-                    <p>Loading contacts...</p> // todo loader / skeleton
+                    <Loader label="Loading contacts..." variant="section"/>
                 ) : (
                     <ul>
                         {reservedMembers && reservedMembers.length > 0 ? (

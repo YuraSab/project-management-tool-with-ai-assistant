@@ -1,4 +1,7 @@
 .customInput {
+    width: 100%;
+    box-sizing: border-box;
+    display: block;
     margin-top: 4px;
     padding: 8px;
     border-radius: 8px;

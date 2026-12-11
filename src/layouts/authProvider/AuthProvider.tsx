@@ -3,6 +3,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "../../firebase";
 import { useAuthStore } from "../../store/authStore";
 import { useShallow } from "zustand/react/shallow";
+import Loader from "../../components/loader/Loader";
 
 interface AuthProviderProps {
     children: ReactNode
@@ -34,7 +35,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
 
     if (isUserLoading)
-        return <div>Loading...</div>; // todo - add real loader
+        return <Loader label="Page loading..."/>;
 
     return children;
 };

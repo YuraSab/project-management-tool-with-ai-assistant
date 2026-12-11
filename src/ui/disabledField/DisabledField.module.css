@@ -13,31 +13,13 @@
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     box-sizing: border-box;
     min-width: 0;
+    contain: inline-size;
 }
 
 .displayInputLike > span {
+    flex: 1;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     margin-right: 8px;
-}
-
-@media (max-width: 400px) {
-    .displayInputLike {
-        height: 36px;
-        padding: 0 8px;
-        font-size: 13px;
-    }
-}
-
-@media (max-width: 300px) {
-    .displayInputLike {
-        height: 32px;
-        padding: 0 6px;
-        font-size: 12px;
-    }
-
-    .displayInputLike > span {
-        margin-right: 4px;
-    }
 }

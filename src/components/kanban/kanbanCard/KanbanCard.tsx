@@ -4,6 +4,8 @@ import { useProjectControlStore } from "../../../store/projectControlStore";
 import UserIconCollection from "../../usersIconsCollection/UsersIconsCollection";
 import styles from "./Kanban.module.css";
 import React from "react";
+import { formatDateForInput } from "../../../utils/dateFormat";
+import { Calendar } from "lucide-react";
 
 interface KanbanCardProps {
     task: Task,
@@ -22,13 +24,23 @@ const KanbanCard = ({ task, handleOnTaskClick }: KanbanCardProps) => {
         >
             <h3 className={`text-lg font-semibold ${styles.title}`}>{task.title}</h3>            
             <p className={`text-sm text-gray-600 ${styles.description}`}>{task.description}</p>
-            {assignedMembersProfiles && (
-                <UserIconCollection
-                    users={assignedMembersProfiles}
-                    size={(isLeftPanelActive && isRightPanelActive) ? 24 : 28}
-                    fontSize={(isLeftPanelActive && isRightPanelActive) ? 16 : 18}
-                />
-            )}
+            <div className={styles.cardFooter}>
+                {task.endDate && (
+                    <div className={styles.cardDeadline}>
+                        <Calendar size={14} />
+                        <span>{formatDateForInput(task.endDate)}</span>
+                    </div>
+                )}
+                {assignedMembersProfiles && (
+                    <div className={styles.cardUsers}>
+                        <UserIconCollection
+                            users={assignedMembersProfiles}
+                            size={(isLeftPanelActive && isRightPanelActive) ? 24 : 28}
+                            fontSize={(isLeftPanelActive && isRightPanelActive) ? 16 : 18}
+                        />
+                    </div>
+                )}
+            </div>
         </div>
     );
 };

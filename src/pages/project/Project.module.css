@@ -14,6 +14,18 @@
     display: none;
 }
 
+.fabGroup .hotTasksButton {
+    background-color: var(--color-card);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border);
+}
+
+.fabGroup .hotTasksButton.hotTasksActive {
+    color: var(--color-orange);
+    border-color: var(--color-orange);
+    box-shadow: 0 0 0 1px var(--color-orange), 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
 .fabGroup {
     position: fixed;
     bottom: 36px;
@@ -25,14 +37,21 @@
     z-index: 999;
 }
 
-@media (min-width: 1024px) {
+.fabGroup.panelOpen {
+    right: 376px;
+}
+.fabGroup.panelOpen.aiChatOpen {
+    right: 436px;
+}
+
+/* @media (min-width: 1024px) {
     .fabGroup.panelOpen {
         right: 376px;
     }
     .fabGroup.panelOpen.aiChatOpen {
         right: 436px;
     }
-}
+} */
 
 @media (max-width: 1024px) {
     .backdrop {
@@ -42,6 +61,7 @@
         left: 0;
         width: 100vw;
         height: 100vh;
+        height: 100dvh;
         background-color: rgba(0, 0, 0, 0.6);
         backdrop-filter: blur(2px);
         z-index: 1000;
@@ -52,12 +72,23 @@
     .projectSettingsIcon{
         display: flex;
     }
+    .fabGroup {
+        right: 30px;
+        bottom: 30px;
+        gap: 10px;
+    }
+    .fabGroup.panelOpen {
+        right: 30px;
+    }
+    .fabGroup.panelOpen.aiChatOpen {
+        right: 30px;
+    }
 }
 
-@media (max-width: 550px) {
+@media (max-width: 768px) {
     .fabGroup{
-        gap: 10px;
-        right: 15px;
+        gap: 8px;
+        right: 10px;
     }
 }
 

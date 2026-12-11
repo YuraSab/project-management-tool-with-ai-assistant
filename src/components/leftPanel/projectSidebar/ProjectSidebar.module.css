@@ -5,6 +5,7 @@
     padding: 35px 15px 5px;
     border-right: 2px solid var(--color-dividor);
     height: calc(100vh - 100px);
+    height: calc(100dvh - 100px);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -52,8 +53,12 @@
     .main {
         position: fixed;
         top: 0;
+        bottom: 0;
         left: 0;
         height: 100vh;
+        height: 100dvh;
+        padding-top: calc(35px + env(safe-area-inset-top));
+        padding-bottom: calc(5px + env(safe-area-inset-bottom));
         z-index: 1001; /* Over Kanban and FAB */
         box-shadow: 4px 0 16px rgba(0, 0, 0, 0.4);
     }
