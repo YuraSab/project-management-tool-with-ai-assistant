@@ -37,14 +37,21 @@
     z-index: 999;
 }
 
-@media (min-width: 1024px) {
+.fabGroup.panelOpen {
+    right: 376px;
+}
+.fabGroup.panelOpen.aiChatOpen {
+    right: 436px;
+}
+
+/* @media (min-width: 1024px) {
     .fabGroup.panelOpen {
         right: 376px;
     }
     .fabGroup.panelOpen.aiChatOpen {
         right: 436px;
     }
-}
+} */
 
 @media (max-width: 1024px) {
     .backdrop {
@@ -64,6 +71,24 @@
     }
     .projectSettingsIcon{
         display: flex;
+    }
+    .fabGroup {
+        right: 30px;
+        bottom: 30px;
+        gap: 10px;
+    }
+    .fabGroup.panelOpen {
+        right: 30px;
+    }
+    .fabGroup.panelOpen.aiChatOpen {
+        right: 30px;
+    }
+}
+
+@media (max-width: 768px) {
+    .fabGroup{
+        gap: 8px;
+        right: 10px;
     }
 }
 

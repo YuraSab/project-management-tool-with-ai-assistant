@@ -19,6 +19,7 @@ import KanbanBoard from "../../components/kanban/kanbanBoard/KanbanBoard.tsx";
 import Error from "../../components/error/Error";
 import styles from './Project.module.css';
 import Loader from "../../components/loader/Loader.tsx";
+import { isSinglePanelViewport } from "../../utils/isSinglePanelViewport.ts";
 
 const Project = () => {
     const { projectId } = useParams();
@@ -72,6 +73,11 @@ const Project = () => {
     const shouldLoadTaskByUrl = !!taskIdFromUrl && !isLoadingProject && canAccess;
     const { data: taskByUrl, isFetched: isFetchedTaskByUrl, isError: isTaskByUrlError } = useTask(taskIdFromUrl ?? "", { enabled: shouldLoadTaskByUrl });
 
+    const hanldeBurgerMenuClick = () => {
+        if (isSinglePanelViewport()) switchRightPanelView("closeAll");
+        setIsLeftPanelActive(true);
+    }
+    
     useEffect(() => {
         setSelectedProject(currentProject || null);
     }, [currentProject, setSelectedProject]);
@@ -114,13 +120,12 @@ const Project = () => {
             {(isLeftPanelActive || isRightPanelActive) && (
                 <div className={styles.backdrop} onClick={closePanels}></div>
             )}
-            {(isLeftPanelActive && !isLoadingProject ) ? (
-                <LeftPanelProject/>
-            ) : (
-                <div onClick={() => setIsLeftPanelActive(true)} className={styles.burgerMenu}>
-                    <AlignJustify size={28}/>
-                </div>
-            )}
+            {isLeftPanelActive && !isLoadingProject
+                ? <LeftPanelProject/>
+                : <div onClick={hanldeBurgerMenuClick} className={styles.burgerMenu}>
+                      <AlignJustify size={28}/>
+                  </div>
+            }
             <KanbanBoard projectId={projectId || ''}/>
             {isRightPanelActive && <RightPanelProject/>}
             <div className={`${styles.fabGroup} ${isRightPanelActive ? styles.panelOpen : ''} ${isAIChatOpened ? styles.aiChatOpen : ''}`}>
