@@ -16,7 +16,7 @@ interface ToastItem {
 const TOAST_CONFIG: Record<ToastType, { backgroundColor: string; icon: string }> = {
     success: { backgroundColor: '#10B981', icon: '✓' },
     error: { backgroundColor: '#EF4444', icon: '✕' },
-    info: { backgroundColor: '#3B82F6', icon: '🛈' },
+    info: { backgroundColor: '#3B82F6', icon: 'ⓘ' },
     warning: { backgroundColor: '#F59E0B', icon: '⚠' }
 };
 
