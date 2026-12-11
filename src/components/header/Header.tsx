@@ -13,10 +13,7 @@ const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     return (
-        <header
-            className={styles.main}
-            style={{ borderColor: getColor(highlightColor) }}
-        >
+        <header className={styles.main} style={{ borderColor: getColor(highlightColor) }}>
             <button
                 className={styles.burgerBtn}
                 onClick={() => setIsMenuOpen((prev) => !prev)}
@@ -26,10 +23,18 @@ const Header = () => {
             </button>
             {isMenuOpen && <div className={styles.backdrop} onClick={() => setIsMenuOpen(false)}></div>}
             <nav className={`${styles.navigation} ${isMenuOpen ? styles.navigationOpen : ''}`}>
-                <CustomNavLink to="/projects" onClick={() => setIsMenuOpen(false)}>Projects</CustomNavLink>
-                <CustomNavLink to="/people" onClick={() => setIsMenuOpen(false)}>People</CustomNavLink>
+                <CustomNavLink to="/projects" onClick={() => setIsMenuOpen(false)}>
+                    Projects
+                </CustomNavLink>
+                <CustomNavLink to="/people" onClick={() => setIsMenuOpen(false)}>
+                    People
+                </CustomNavLink>
             </nav>
-            <CustomNavLink to={'/profile'} onClick={() => setIsMenuOpen(false)}>
+            <CustomNavLink 
+                to="/profile"
+                variant="container"
+                onClick={() => setIsMenuOpen(false)}
+            >
                 <CustomUserIcon
                     title={profile ? profile.displayName : "User"}
                     backgroundColor={iconColor}
