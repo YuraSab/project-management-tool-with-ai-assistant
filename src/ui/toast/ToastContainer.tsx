@@ -21,11 +21,9 @@ const TOAST_CONFIG: Record<ToastType, { backgroundColor: string; icon: string }>
 };
 
 export const ToastContainer = () => {
-    const [toasts, setToasts] = useState<ToastItem[]>([]);
-
     const theme = useProfileStore((state) => state.profile?.theme);
-    console.log("theme", theme);
-    // const currentTheme = theme;
+
+    const [toasts, setToasts] = useState<ToastItem[]>([]);
 
     const dismissToast = useCallback((id: string) => {
         // 1. First, set the exit status for disappear animation (style).

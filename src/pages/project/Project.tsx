@@ -1,7 +1,7 @@
 import { useEffect, useMemo} from "react";
 import { useParams } from "react-router-dom";
 import { useShallow } from "zustand/react/shallow";
-import { AlignJustify, Flame, Minus, Plus, Settings } from "lucide-react";
+import { AlignJustify, Flame, Kanban, ListX, Plus, Settings } from "lucide-react";
 import { switchRightPanelView } from "../../utils/panelManager";
 import { applyHotTasksFilter, isHotTasksFilterActive } from "../../utils/hotTasks";
 import { useProject } from "../../hooks/project/useProject";
@@ -127,13 +127,14 @@ const Project = () => {
                 <FAB style={{ position: "static" }} onClick={() => setIsLeftPanelActive(true)} className={styles.projectSettingsIcon}>
                     <Settings size={32} color={theme}/>
                 </FAB>
-                <FAB style={{ position: "static" }} onClick={() => switchRightPanelView(isAddTaskActive ? 'closeAll' : 'addTask')}>
-                    <Plus size={36} color={theme}/>
-                </FAB>
-                <FAB style={{ position: "static" }} onClick={() => setShowDeclined(!showDeclined)}>
+                <FAB 
+                    style={{ position: "static", backgroundColor: showDeclined ? "#10b981" : "#64748B" }} 
+                    onClick={() => setShowDeclined(!showDeclined)}
+                    title={showDeclined ? "Back to board" : "Declined tasks"} aria-label={showDeclined ? "Main tasks" : "Declined tasks"}
+                >
                     {showDeclined
-                        ? <Plus size={36} color={theme}/> // icon for switching to active
-                        : <Minus size={36} color={theme}/> // icon for switching to declined
+                        ? <Kanban size={30} color={theme}/> // icon for switching to active
+                        : <ListX size={30} color={theme}/> // icon for switching to declined
                     }
                 </FAB>
                 {showHotTasks && (
@@ -145,6 +146,9 @@ const Project = () => {
                         <Flame size={30}/>
                     </FAB>
                 )}
+                <FAB style={{ position: "static" }} onClick={() => switchRightPanelView(isAddTaskActive ? 'closeAll' : 'addTask')}>
+                    <Plus size={36} color={theme}/>
+                </FAB>
                 {showAIChat && (
                     <FAB style={{ position: "static" }} onClick={() => switchRightPanelView(isAIChatOpened ? 'closeAll' : 'aiChat')} format={'hollow'}>
                         <GeminiIcon size={32}/>
