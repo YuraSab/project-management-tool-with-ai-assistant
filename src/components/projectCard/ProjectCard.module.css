@@ -41,6 +41,24 @@
     background-color: var(--local-light-bg);
 }
 
+.element.dark {
+    background-color: #16181f;
+    border: rgba(148, 163, 184, 0.22);
+    box-shadow: none;
+}
+
+.element.dark h3 {
+    color: #f3f4f6;
+}
+
+.element.dark p {
+    color: #9ca3af;
+}
+
+.element.dark:hover {
+    background-color: color-mix(in srgb, var(--local-hover-color) 18%, #16181f);
+}
+
 .purple {
     --local-light-bg: var(--color-purple-light);
     --local-hover-color: var(--color-purple);
