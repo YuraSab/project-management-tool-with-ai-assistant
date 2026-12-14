@@ -12,6 +12,8 @@ import { Title, FormTextInput, FormDateInput, DisabledField, FormTextarea, FormS
 import AssignMembers from "../../asignMembers/AssignMembers";
 import styles from "./ProjectSettings.module.css";
 import { BASE_URL } from "../../../utils/url";
+import { isOverlayPanelViewport } from "../../../utils/isOverlayPanelViewport";
+import { useProjectControlStore } from "../../../store/projectControlStore";
 
 type FormData = Pick<Project, 'title' | 'description' | 'status'> & { startDate: string, endDate: string };
 
@@ -28,6 +30,8 @@ const ProjectSettings: React.FC = () => {
     const navigate = useNavigate();
 
     const profile = useProfileStore((state) => state.profile);
+    const closePanels = useProjectControlStore((state) => state.closePanels);
+
     const { data: project} = useProject(projectId || '');
     const { data: reservedMembers} = useProjectUsers(profile?.reservedMembers || []);
     const { data: projectMembers} = useProjectUsers(project?.assignedMembers || []);
@@ -84,6 +88,8 @@ const ProjectSettings: React.FC = () => {
             endDate: formData.endDate ? new Date(formData.endDate) : null,
         });
         setAddMembersActive(false);
+        if (isOverlayPanelViewport())
+            closePanels();
     };
 
     const handleDeleteProject  = async () => {

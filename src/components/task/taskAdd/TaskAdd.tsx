@@ -8,6 +8,8 @@ import { useCreateTask } from "../../../hooks/task/useCreateTask";
 import { useProfileStore } from "../../../store/profileStore";
 import { CustomForm, Title, FormTextInput, FormDateInput, FormTextarea, FormSelect, CustomButton, MemberSelector } from '../../../ui';
 import { toast } from "../../../utils/toaster.ts";
+import { isOverlayPanelViewport } from "../../../utils/isOverlayPanelViewport.ts";
+import { useProjectControlStore } from "../../../store/projectControlStore.ts";
 import RightPanelHeader from "../../rightPanel/rightPanelHeader/RightPanelHeader";
 import AssignMembers from "../../asignMembers/AssignMembers";
 import styles from "./TaskAdd.module.css";
@@ -28,6 +30,8 @@ const TaskAdd = React.memo(() => {
     const topRef = useRef<HTMLDivElement>(null);
 
     const profileId = useProfileStore((state) => state.profile?.uid);
+    const closePanels = useProjectControlStore((state) => state.closePanels);
+
     const { data: project} = useProject(projectId || "");
     const { data: projectMembers} = useProjectUsers(project?.assignedMembers || []);
     const { mutate: createTask, isPending } = useCreateTask();
@@ -81,7 +85,10 @@ const TaskAdd = React.memo(() => {
                 setFormData(INITIAL_TASK);
                 setAssignedMembersMap(new Map());
                 setAddMembersActive(false);
-                topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                if (isOverlayPanelViewport()) 
+                    closePanels()
+                else 
+                    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
             },
         });
     };

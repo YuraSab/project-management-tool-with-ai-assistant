@@ -13,11 +13,11 @@ import { useProject } from "../../../hooks/project/useProject";
 import { useProfileStore } from "../../../store/profileStore";
 import { useProjectControlStore } from "../../../store/projectControlStore";
 import { CustomForm, Title, FormTextInput, FormDateInput, FormTextarea, FormSelect, CustomButton, MemberSelector, CustomUserIcon, DisabledField } from '../../../ui';
+import { BASE_URL } from "../../../utils/url.ts";
+import { isOverlayPanelViewport } from "../../../utils/isOverlayPanelViewport.ts";
 import RightPanelHeader from "../../rightPanel/rightPanelHeader/RightPanelHeader";
 import AssignMembers from "../../asignMembers/AssignMembers";
-import { BASE_URL } from "../../../utils/url.ts";
 import styles from "./TaskEdit.module.css";
-
 
 type FormData = Omit<Task, "id" | "projectId" | "creatorId" | "assignedMembers" | 'startDate' | 'endDate'> & {
     startDate: string, endDate: string, type: TaskType, category: TaskCategory
@@ -34,6 +34,7 @@ const TaskEdit = () => {
 
     const ownId = useProfileStore((state) => state.profile?.uid);
     const selectedTask = useProjectControlStore((state) => state.selectedTask);
+    const closePanels = useProjectControlStore((state) => state.closePanels);
 
     const {data: project} = useProject(projectId || "");
     const {data: projectMembers} = useProjectUsers(project?.assignedMembers || []);
@@ -83,6 +84,8 @@ const TaskEdit = () => {
         };
         updateTask(taskData);
         setAddMembersActive(false);
+        if (isOverlayPanelViewport())
+            closePanels();
     }, [formData, localAssignedMembersMap, selectedTask, updateTask]);
 
     const handleDelete = useCallback(() => {
