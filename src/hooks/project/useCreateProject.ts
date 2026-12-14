@@ -7,8 +7,9 @@ export const useCreateProject = () => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: (data: Omit<Project, 'id'>) => createProject(data),
-        onSuccess: () => {
+        onSuccess: (newProject) => {
             toast.success('Project created!');
+            queryClient.setQueryData(['project', newProject.id], newProject);
             return queryClient.invalidateQueries({ queryKey: ['projects'] });
         },
         onError: () => toast.error('Failed to create project!')
