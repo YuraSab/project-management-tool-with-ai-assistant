@@ -13,13 +13,13 @@ import { FAB, GeminiIcon } from '../../ui';
 import { toast } from "../../utils/toaster.ts";
 import { useTask } from "../../hooks/task/useTask.ts";
 import { useUrlQueryParam } from "../../hooks/route/useUrlQueryParam.ts";
+import { isSinglePanelViewport } from "../../utils/isSinglePanelViewport.ts";
 import LeftPanelProject from "../../components/leftPanel/projectSidebar/ProjectSidebar";
 import RightPanelProject from "../../components/rightPanel/rightPanelProject/RightPanelProject";
 import KanbanBoard from "../../components/kanban/kanbanBoard/KanbanBoard.tsx";
 import Error from "../../components/error/Error";
-import styles from './Project.module.css';
 import Loader from "../../components/loader/Loader.tsx";
-import { isSinglePanelViewport } from "../../utils/isSinglePanelViewport.ts";
+import styles from './Project.module.css';
 
 const Project = () => {
     const { projectId } = useParams();

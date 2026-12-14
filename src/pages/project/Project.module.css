@@ -1,5 +1,8 @@
 .main {
     display: flex;
+    height: calc(100vh - 100px);
+    height: calc(100dvh - 100px);
+    overflow: hidden;
 }
 
 .burgerMenu {
@@ -44,15 +47,6 @@
     right: 436px;
 }
 
-/* @media (min-width: 1024px) {
-    .fabGroup.panelOpen {
-        right: 376px;
-    }
-    .fabGroup.panelOpen.aiChatOpen {
-        right: 436px;
-    }
-} */
-
 @media (max-width: 1024px) {
     .backdrop {
         display: block;
@@ -61,7 +55,7 @@
         left: 0;
         width: 100vw;
         height: 100vh;
-        height: 100dvh;
+        min-height: 100dvh;
         background-color: rgba(0, 0, 0, 0.6);
         backdrop-filter: blur(2px);
         z-index: 1000;
@@ -89,6 +83,19 @@
     .fabGroup{
         gap: 8px;
         right: 10px;
+    }
+    .fabGroup.panelOpen {
+        right: 10px;
+    }
+    .fabGroup.panelOpen.aiChatOpen {
+        right: 10px;
+    }
+}
+
+@media (max-width: 500px) {
+    .main {
+        height: calc(100vh - 54px);
+        height: calc(100dvh - 54px);
     }
 }
 

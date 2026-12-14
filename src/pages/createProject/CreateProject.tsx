@@ -9,6 +9,7 @@ import { useProfileStore } from "../../store/profileStore";
 import { Title, CustomForm, FormTextInput, FormDateInput, FormTextarea, FormSelect, CustomButton, MemberSelector } from '../../ui';
 import AssignMembers from "../../components/asignMembers/AssignMembers";
 import styles from './CreateProject.module.css';
+import { useProjectControlStore } from "../../store/projectControlStore";
 
 type FormData = Pick<Project, 'title' | 'description' | 'status'> & { startDate: string, endDate: string };
 
@@ -23,6 +24,10 @@ const INITIAL_FORM_DATA: FormData = {
 const CreateProject = () => {
     const navigate = useNavigate();
     const profile = useProfileStore((state) => state.profile);
+    
+    const setSelectedProject = useProjectControlStore((state) => state.setSelectedProject);
+    const closePanels = useProjectControlStore((state) => state.closePanels);
+    
     const { data: reservedMembers} = useProjectUsers(profile?.reservedMembers || []);
     const { mutate: createProject, isPending} = useCreateProject();
 
@@ -61,7 +66,11 @@ const CreateProject = () => {
             startDate: formData.startDate ? new Date(formData.startDate) : null,
             endDate: formData.endDate ? new Date(formData.endDate) : null,
         }, {
-            onSuccess: () => navigate("/projects")
+            onSuccess: (createdProject) => {
+                closePanels();
+                setSelectedProject(createdProject);
+                navigate(`/projects/${createdProject.id}`);
+            }
         });
     };
 

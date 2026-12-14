@@ -88,6 +88,7 @@
     border-radius: 15px;
     font-size: 14px;
     line-height: 1.4;
+    white-space: pre-line;
     word-wrap: break-word;
     background-color: var(--disabled-background);
     color: var(--color-text-primary);

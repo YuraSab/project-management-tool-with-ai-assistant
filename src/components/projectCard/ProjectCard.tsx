@@ -1,7 +1,7 @@
 import React, {useCallback } from "react";
 import { NavLink } from "react-router-dom";
 import { useShallow } from "zustand/react/shallow";
-import { HighlightColor } from "../../types/user";
+import { HighlightColor, Theme } from "../../types/user";
 import { Project } from "../../types/project";
 import { useProfileStore } from "../../store/profileStore";
 import { useProjectControlStore } from "../../store/projectControlStore";
@@ -13,28 +13,38 @@ interface ProjectCardProps {
 
 const ProjectCard = React.memo(({project}: ProjectCardProps) => {
     const {
-        currentSelectedProjectId,  setSelectedProject,
+        selectedProjectId,  setSelectedProject,
         closePanels,
     } = useProjectControlStore(useShallow((state) => ({
-        currentSelectedProjectId: state.selectedProject?.id, setSelectedProject: state.setSelectedProject,
+        selectedProjectId: state.selectedProject?.id, 
+        setSelectedProject: state.setSelectedProject,
         closePanels: state.closePanels,
     })));
     const highlightColor = useProfileStore((state) => state.profile?.highlightColor);
-    const activeTheme = highlightColor ?? HighlightColor.Purple;
+    const theme = useProfileStore((state) => state.profile?.theme);
 
+    const activeHighlight = highlightColor ?? HighlightColor.Purple;
+    const isDark = theme === Theme.Black;
+    
     const handleSelect = useCallback(() => {
-        if (project.id !== currentSelectedProjectId) {
+        if (project.id !== selectedProjectId) {
             closePanels();
         }
         setSelectedProject(project);
-    }, [project, currentSelectedProjectId, closePanels, setSelectedProject]);
+    }, [project, selectedProjectId, closePanels, setSelectedProject]);
 
     return (
         <NavLink
             to={`/projects/${project.id}`}
             onClick={handleSelect}
-            className={({ isActive }) =>
-                `${styles.element} ${styles[activeTheme]} ${isActive ? styles.active : ''}`
+            className={({ isActive }) => 
+                [
+                    styles.element,
+                    styles[activeHighlight],
+                    isActive ? styles.active : "",
+                    isDark ? styles.dark : ""
+                ]
+                .filter(Boolean).join(" ")
             }
         >
             <h3>{project.title}</h3>
