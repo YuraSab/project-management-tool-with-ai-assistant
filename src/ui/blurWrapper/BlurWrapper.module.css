@@ -3,6 +3,7 @@
     top: 0;
     left: 0;
     height: 100vh;
+    min-height: 100dvh;
     width: 100vw;
     background-color: rgba(211, 211, 211, 0.5);
     display: flex;
@@ -15,6 +16,7 @@
     background-color: white;
     width: 90vw;
     height: 90vh;
+    min-height: 100dvh;
     overflow: auto;
     border-radius: 12px;
     padding: 40px 40px;
