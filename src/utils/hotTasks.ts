@@ -70,6 +70,7 @@ export const applyHotTasksFilter = (): void => {
     const todayEnd = new Date().setHours(23, 59, 59, 999);
 
     useProjectControlStore.setState({
+        statusFilter: ["todo", "in_progress"],
         endDateFilter: formatDateForInput(todayEnd),
         sortValue: "Priority dec",
         showUnassignedTasks: false,
