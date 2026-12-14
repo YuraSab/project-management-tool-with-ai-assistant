@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { UserProfile } from "../../../types/user";
 import { Task, TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES, TaskCategory, TaskPriority, TaskStatus, TaskType } from "../../../types/task";
@@ -7,10 +7,10 @@ import { useProject } from "../../../hooks/project/useProject";
 import { useCreateTask } from "../../../hooks/task/useCreateTask";
 import { useProfileStore } from "../../../store/profileStore";
 import { CustomForm, Title, FormTextInput, FormDateInput, FormTextarea, FormSelect, CustomButton, MemberSelector } from '../../../ui';
+import { toast } from "../../../utils/toaster.ts";
 import RightPanelHeader from "../../rightPanel/rightPanelHeader/RightPanelHeader";
 import AssignMembers from "../../asignMembers/AssignMembers";
 import styles from "./TaskAdd.module.css";
-import { toast } from "../../../utils/toaster.ts";
 
 type FormData = Pick<Task, 'title'| 'description'| 'status' | 'priority'> & {
     startDate: string, endDate: string, type: TaskType, category: TaskCategory
@@ -25,6 +25,7 @@ const INITIAL_TASK: FormData = {
 
 const TaskAdd = React.memo(() => {
     const { projectId } = useParams();
+    const topRef = useRef<HTMLDivElement>(null);
 
     const profileId = useProfileStore((state) => state.profile?.uid);
     const { data: project} = useProject(projectId || "");
@@ -71,8 +72,7 @@ const TaskAdd = React.memo(() => {
             assignedMembers: assignedMembersIds,
             startDate: formData.startDate ? new Date(formData.startDate) : null,
             endDate: formData.endDate ? new Date(formData.endDate) : null,
-            createdAt: new Date(),
-            updatedAt: new Date(),
+            createdAt: new Date(), updatedAt: new Date(),
             type: formData.type ? formData.type : 'none',
             category: formData.category ? formData.category : 'none',
         };
@@ -81,6 +81,7 @@ const TaskAdd = React.memo(() => {
                 setFormData(INITIAL_TASK);
                 setAssignedMembersMap(new Map());
                 setAddMembersActive(false);
+                topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
             },
         });
     };
@@ -94,6 +95,7 @@ const TaskAdd = React.memo(() => {
         >
             <RightPanelHeader taskTitle={"Add task"}/>
             <div className={styles.rightPanelChild}>
+                <div ref={topRef}/>
                 <Title text={'Title:'}/>
                 <FormTextInput name="title" value={formData.title} onChange={handleChange} required/>
                 <Title text={'Description:'}/>
