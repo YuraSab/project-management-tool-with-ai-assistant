@@ -12,7 +12,7 @@ import { useDeleteTask } from "../../../hooks/task/useDeleteTask";
 import { useProject } from "../../../hooks/project/useProject";
 import { useProfileStore } from "../../../store/profileStore";
 import { useProjectControlStore } from "../../../store/projectControlStore";
-import { CustomForm, Title, FormTextInput, FormDateInput, FormTextarea, FormSelect, StatusSelect, CustomButton, MemberSelector, CustomUserIcon, DisabledField } from '../../../ui';
+import { CustomForm, Title, FormTextInput, FormDateInput, FormTextarea, StatusSelect, CustomButton, MemberSelector, CustomUserIcon, DisabledField, CustomSelect } from '../../../ui';
 import { BASE_URL } from "../../../utils/url.ts";
 import { isOverlayPanelViewport } from "../../../utils/isOverlayPanelViewport.ts";
 import RightPanelHeader from "../../rightPanel/rightPanelHeader/RightPanelHeader";
@@ -134,9 +134,9 @@ const TaskEdit = () => {
                     <CustomUserIcon title={taskCreator ? taskCreator.displayName : "User"} backgroundColor={taskCreator?.iconColor}/>
                 </>)}
                 <Title text={'Type'}/>
-                <FormSelect<TaskType> name="type" value={formData.type} onChange={handleChange} options={TASK_TYPES}/>
+                <CustomSelect<TaskType> value={formData.type} onChange={(type) => setFormData((prev) => ({...prev, type }))} options={TASK_TYPES}/>
                 <Title text={'Category'}/>
-                <FormSelect<TaskCategory> name="category" value={formData.category} onChange={handleChange}  options={TASK_CATEGORIES}/>
+                <CustomSelect<TaskCategory> value={formData.category} onChange={(category) => setFormData((prev) => ({...prev, category }))} options={TASK_CATEGORIES}/>
                 <Title text={'Status'}/>
                 <StatusSelect<TaskStatus> name={"status"} value={formData.status} options={TASK_STATUSES} onChange={(status) => setFormData((prev) => ({...prev, status}))}/>
                 <Title text={'Priority'}/>

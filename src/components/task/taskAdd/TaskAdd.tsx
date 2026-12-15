@@ -6,7 +6,7 @@ import { useProjectUsers } from "../../../hooks/project/useProjectUsers";
 import { useProject } from "../../../hooks/project/useProject";
 import { useCreateTask } from "../../../hooks/task/useCreateTask";
 import { useProfileStore } from "../../../store/profileStore";
-import { CustomForm, Title, FormTextInput, FormDateInput, FormTextarea, FormSelect, StatusSelect, CustomButton, MemberSelector } from '../../../ui';
+import { CustomForm, Title, FormTextInput, FormDateInput, FormTextarea, StatusSelect, CustomButton, MemberSelector, CustomSelect } from '../../../ui';
 import { toast } from "../../../utils/toaster.ts";
 import { isOverlayPanelViewport } from "../../../utils/isOverlayPanelViewport.ts";
 import { useProjectControlStore } from "../../../store/projectControlStore.ts";
@@ -121,9 +121,9 @@ const TaskAdd = React.memo(() => {
                 <Title text={'Priority:'}/>
                 <StatusSelect<TaskPriority> name="priority" value={formData.priority ?? 'none'} options={TASK_PRIORITIES} onChange={(priority) => setFormData((prev) => ({ ...prev, priority }))}/>
                 <Title text={'Type'}/>
-                <FormSelect<TaskType> name="type" value={formData.type} onChange={handleChange} options={TASK_TYPES}/>
+                <CustomSelect<TaskType> value={formData.type} onChange={(type) => setFormData((prev) => ({ ...prev, type }))} options={TASK_TYPES}/>
                 <Title text={'Category'}/>
-                <FormSelect<TaskCategory> name="category" value={formData.category} onChange={handleChange} options={TASK_CATEGORIES}/>
+                <CustomSelect<TaskCategory> value={formData.category} onChange={(category) => setFormData((prev) => ({ ...prev, category }))} options={TASK_CATEGORIES}/>
                 <Title text={'Start date:'}/>
                 <FormDateInput name={"startDate"} value={formData.startDate} onChange={handleChange}/>
                 <Title text={'End date:'}/>
