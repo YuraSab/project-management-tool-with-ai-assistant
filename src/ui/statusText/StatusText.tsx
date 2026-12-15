@@ -27,7 +27,7 @@ const statusClasses: { [key in TaskStatus | ProjectStatus | TaskPriority]: strin
     in_progress: styles.yellow,
     completed: styles.green,
     done: styles.green,
-    declined: styles.declined,
+    declined: styles.darkgray,
     low: styles.green,
     medium: styles.yellow,
     high: styles.red,

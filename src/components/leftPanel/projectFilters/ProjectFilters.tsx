@@ -126,7 +126,7 @@ const ProjectFilters: React.FC = () => {
                     />
                 ))}
             </div>
-            <NoStatusCheckBox text={'No priority'} checked={showNoPriorityTasks} onChange={setShowNoPriorityTasks} style={{ marginTop: 14 }}/>
+            <NoStatusCheckBox text={'No priority'} checked={showNoPriorityTasks} onChange={setShowNoPriorityTasks} style={{ paddingTop: 2 }}/>
             <Title text={'Assigned members'}/>
             <AssignMembersFilter
                 projectAssignedMembers={projectMembers || []}
@@ -137,7 +137,7 @@ const ProjectFilters: React.FC = () => {
             {addMembersActive && (
                 <MemberSelector membersMap={projectMembersMap} selectedMembersIds={localAssignedMembersIds || []} clickAction={handleMemberClick}/>
             )}
-            <NoStatusCheckBox text={'Unassigned'} checked={showUnassignedTasks} onChange={setShowUnassignedTasks} style={{ marginTop: 14 }}/>
+            <NoStatusCheckBox text={'Unassigned'} checked={showUnassignedTasks} onChange={setShowUnassignedTasks}/>
             <Title text={'Types'}/>
             <SelectorBlock children={'Types'} onSelectorActive={() => setTaskTypesActive((prev) => !prev)}/>
             {taskTypesActive && (
@@ -161,9 +161,9 @@ const ProjectFilters: React.FC = () => {
             <Title text={'Search'}/>
             <TextInput name={'search'} value={searchTermFilter} onChange={setSearchTermFilter}/>
             <Title text={'Utilities'}/>
-            <NoStatusCheckBox text={'Task counter'} checked={showTaskCounter} onChange={setShowTaskCounter} style={{ marginTop: 8 }}/>
-            <NoStatusCheckBox text={'Hot tasks'} checked={showHotTasks} onChange={setShowHotTasks} style={{ marginTop: 8 }}/>
-            <NoStatusCheckBox text={'AI Chat'} checked={showAIChat} onChange={setShowAIChat} style={{ marginTop: 8 }}/>
+            <NoStatusCheckBox text={'Task counter'} checked={showTaskCounter} onChange={setShowTaskCounter}/>
+            <NoStatusCheckBox text={'Hot tasks'} checked={showHotTasks} onChange={setShowHotTasks}/>
+            <NoStatusCheckBox text={'AI Chat'} checked={showAIChat} onChange={setShowAIChat}/>
             <CustomButton children={"Clear filters"} onClick={handleClearFilters} style={{ margin: '12px 0' }}/>
         </div>
     );

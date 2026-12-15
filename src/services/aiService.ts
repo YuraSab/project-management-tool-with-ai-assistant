@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenerativeAI, Part } from "@google/generative-ai";
 import { Project } from "../types/project";
 import { UserProfile } from "../types/user";
 import { Task, TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES } from "../types/task";
@@ -6,10 +6,25 @@ import { Sender } from "../types/aiChat";
 
 const getAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY);
 
-interface Message {
+export interface GeminiHistoryMessage {
     role: Sender;
     parts: { text: string }[];
 }
+
+export interface GeminiRequestContext {
+    project: Project;
+    tasks: Task[];
+    members: UserProfile[];
+}
+
+export interface VoiceAudioPayload {
+    /** Normalized base MIME type without codec suffix, e.g. "audio/webm". */
+    mimeType: string;
+    /** Base64-encoded audio (no `data:` prefix). */
+    data: string;
+}
+
+type GeminiHistory = GeminiHistoryMessage[];
 
 const formatLocalDateISO = (date: Date): string => {
     const year = date.getFullYear();
@@ -48,15 +63,7 @@ const getDateReferenceContext = (now: Date = new Date()) => {
     };
 };
 
-export const getGeminiResponse = async (
-    userMessage: string,
-    context: {
-        project: Project;
-        tasks: Task[];
-        members: UserProfile[];
-    },
-    history: Message[]
-) => {
+const buildSystemInstruction = (context: GeminiRequestContext): string => {
     const availableTypes = TASK_TYPES.map((t) => `"${t}"`).join(', ');
     const availableCategories = TASK_CATEGORIES.map((t) => `"${t}"`).join(', ');
     const availableStatuses = TASK_STATUSES.map((s) => `"${s}"`).join(' | ');
@@ -64,7 +71,7 @@ export const getGeminiResponse = async (
     const availableDateFormat = `"YYYY-MM-DD"`;
     const dateContext = getDateReferenceContext();
 
-    const systemInstruction = `
+    return `
         Ти — AI менеджер системи "ProjectFlow". Проект: "${context.project.title}".
         Опис проекту: "${context.project.description || 'Немає опису'}".
         
@@ -153,16 +160,49 @@ export const getGeminiResponse = async (
         СЦЕНАРІЙ 3: ЗВИЧАЙНА РОЗМОВА
         Просто відповідай текстом.
     `;
+};
 
+const sendToGemini = async (
+    parts: Part[],
+    context: GeminiRequestContext,
+    history: GeminiHistory
+): Promise<string> => {
     const model = getAI.getGenerativeModel({
         model: "gemini-3-flash-preview",
-        systemInstruction: systemInstruction,
+        systemInstruction: buildSystemInstruction(context),
     });
 
     const chat = model.startChat({
         history: history,
     });
 
-    const result = await chat.sendMessage(userMessage);
+    const result = await chat.sendMessage(parts);
     return result.response.text();
 };
+
+export const getGeminiResponse = (
+    userMessage: string,
+    context: GeminiRequestContext,
+    history: GeminiHistory
+): Promise<string> =>
+    sendToGemini([{ text: userMessage }], context, history);
+
+const VOICE_MESSAGE_PROMPT = `The user sent a voice message instead of typed text. The audio may be in English or Ukrainian. Listen to it carefully and interpret it as a command or question for this project-management assistant.
+
+Recognize project-management vocabulary such as: task names, board columns ("Todo", "In Progress", "Done", "Declined"), deadlines, task types ("feature", "fix", "bug", etc.), assignees, priorities, and team member names (for example "Yurii").
+
+Then respond exactly as you would to the equivalent typed message, following all the formatting rules above (ACTION: / SUMMARY: lines when needed). If the audio is unclear, silent, or contains no actionable request, briefly ask the user to repeat or clarify their request. Do not mention that the input was audio.`;
+
+export const getGeminiVoiceResponse = (
+    audio: VoiceAudioPayload,
+    context: GeminiRequestContext,
+    history: GeminiHistory
+): Promise<string> =>
+    sendToGemini(
+        [
+            { text: VOICE_MESSAGE_PROMPT },
+            { inlineData: { mimeType: audio.mimeType, data: audio.data } },
+        ],
+        context,
+        history
+    );

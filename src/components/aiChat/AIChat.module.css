@@ -196,13 +196,13 @@
 }
 
 .cancelBtn {
-    background-color: var(--disabled-background);
-    color: var(--color-text-primary);
-    border: 1px solid var(--color-border);
+    background-color: var(--color-red);
+    color: var(--color-white);
 }
 
 .cancelBtn:hover {
-    opacity: 0.8;
+    background-color: var(--color-red-dark);
+    transform: translateY(-1px);
 }
 
 /* ==========================================================================
@@ -290,6 +290,9 @@
 .sendBtn {
     width: 40px;
     height: 40px;
+    flex-shrink: 0;
+    padding: 0;
+    box-sizing: border-box;
     border-radius: 50%;
     border: none;
     background-color: var(--local-color, var(--color-purple));
@@ -298,11 +301,60 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: transform 0.2s;
+    transition: transform 0.2s, background-color 0.2s, opacity 0.2s;
 }
 
 .sendBtn:hover {
     transform: scale(1.05);
+}
+
+.sendBtn:disabled {
+    cursor: not-allowed;
+}
+
+.micBtn {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    padding: 0;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--local-color, var(--color-purple));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+
+.micBtn:hover {
+    background-color: var(--disabled-background);
+    border-color: var(--local-color, var(--color-purple));
+    transform: scale(1.05);
+}
+
+.micBtn:disabled {
+    cursor: not-allowed;
+}
+
+.micBtnRecording {
+    background-color: var(--local-color, var(--color-purple));
+    border-color: transparent;
+    color: var(--color-white);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--local-color, var(--color-purple)) 18%, transparent);
+    animation: micBreathe 1.5s ease-in-out infinite;
+}
+
+.micBtnRecording:hover {
+    background-color: var(--local-color, var(--color-purple));
+    transform: none;
+}
+
+@keyframes micBreathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
 }
 
 .aiTypingBlock {
@@ -351,5 +403,12 @@
         height: 100dvh;
         margin: 0;
         border-radius: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .inputArea {
+        padding: 12px;
+        gap: 8px;
     }
 }

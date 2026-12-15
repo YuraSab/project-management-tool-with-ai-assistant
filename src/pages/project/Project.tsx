@@ -1,4 +1,4 @@
-import { useEffect, useMemo} from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useShallow } from "zustand/react/shallow";
 import { AlignJustify, Flame, Kanban, ListX, Plus, Settings } from "lucide-react";
@@ -9,9 +9,10 @@ import { useAuthStore } from "../../store/authStore";
 import { useProfileStore } from "../../store/profileStore";
 import { useProjectControlStore } from "../../store/projectControlStore";
 import { useAIChatStore } from "../../store/aiChatStore";
-import { FAB, GeminiIcon } from '../../ui';
+import { FAB, GeminiIcon, Hint } from '../../ui';
 import { toast } from "../../utils/toaster.ts";
 import { useTask } from "../../hooks/task/useTask.ts";
+import { useTasks } from "../../hooks/task/useTasks.ts";
 import { useUrlQueryParam } from "../../hooks/route/useUrlQueryParam.ts";
 import { isSinglePanelViewport } from "../../utils/isSinglePanelViewport.ts";
 import LeftPanelProject from "../../components/leftPanel/projectSidebar/ProjectSidebar";
@@ -64,6 +65,8 @@ const Project = () => {
     const isHotTasksActive = isHotTasksFilterActive(hotTasksFilterState);
 
     const { data: currentProject, isPending: isLoadingProject, isError } = useProject(projectId || "");
+    const { data: projectTasks } = useTasks(projectId || '', user?.uid || '');
+    const [dismissedHintProjectId, setDismissedHintProjectId] = useState<string | null>(null);
     
     const canAccess = useMemo(() => {
         if (!user || !currentProject) return false;
@@ -77,6 +80,14 @@ const Project = () => {
         if (isSinglePanelViewport()) switchRightPanelView("closeAll");
         setIsLeftPanelActive(true);
     }
+
+    const hasNoTasks = Array.isArray(projectTasks) && projectTasks.length === 0;
+    const showEmptyProjectHint = hasNoTasks && dismissedHintProjectId !== projectId;
+
+    const handleHintClick = () => {
+        setDismissedHintProjectId(projectId ?? null);
+        switchRightPanelView('aiChat');
+    };
     
     useEffect(() => {
         setSelectedProject(currentProject || null);
@@ -127,6 +138,14 @@ const Project = () => {
                   </div>
             }
             <KanbanBoard projectId={projectId || ''}/>
+            {showEmptyProjectHint && (
+                <Hint
+                    className={styles.emptyProjectHint}
+                    text="Generate tasks with AI"
+                    onClick={handleHintClick}
+                    onClose={() => setDismissedHintProjectId(projectId ?? null)}
+                />
+            )}
             {isRightPanelActive && <RightPanelProject/>}
             <div className={`${styles.fabGroup} ${isRightPanelActive ? styles.panelOpen : ''} ${isAIChatOpened ? styles.aiChatOpen : ''}`}>
                 <FAB style={{ position: "static" }} onClick={() => setIsLeftPanelActive(true)} className={styles.projectSettingsIcon}>

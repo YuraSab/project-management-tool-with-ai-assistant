@@ -58,6 +58,11 @@
     --color-black-dark: #334155;
     --color-black-light: #e2e8f0;
     --color-black-disabled: #0f172a;
+    /* 🔴 10. RED */
+    --color-red: #dc2626;
+    --color-red-dark: #b91c1c;
+    --color-red-light: #fee2e2;
+    --color-red-disabled: #7f1d1d;
 }
 
 .light {

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Send, Trash2, X } from "lucide-react";
+import { Mic, Send, Trash2, X } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { Sender } from "../../types/aiChat";
 import { HighlightColor, Theme } from "../../types/user";
@@ -7,7 +7,8 @@ import { parseAIResponse } from "../../utils/parseAIActions";
 import { switchRightPanelView } from "../../utils/panelManager";
 import { useProjectUsers } from "../../hooks/project/useProjectUsers";
 import { useTasks } from "../../hooks/task/useTasks";
-import { getGeminiResponse } from "../../services/aiService";
+import { getGeminiResponse, getGeminiVoiceResponse, GeminiHistoryMessage, GeminiRequestContext } from "../../services/aiService";
+import { useVoiceRecording } from "../../hooks/aiChat/useVoiceRecording";
 import { useProjectControlStore } from "../../store/projectControlStore";
 import { useProfileStore } from "../../store/profileStore";
 import { INITIAL_MESSAGE, useAIChatStore } from "../../store/aiChatStore";
@@ -19,6 +20,37 @@ import styles from './AIChat.module.css';
 import Loader from '../loader/Loader';
 
 const MAX_TEXTAREA_HEIGHT = 120;
+const VOICE_MESSAGE_LABEL = '🎤 Voice message';
+
+const getMicrophoneErrorMessage = (error: unknown): string => {
+    const name = error instanceof DOMException
+        ? error.name
+        : (error as { name?: string } | null)?.name;
+
+    switch (name) {
+        case 'NotAllowedError':
+        case 'PermissionDeniedError':
+            return 'Microphone access was denied. Please allow microphone permissions and try again.';
+        case 'NotFoundError':
+        case 'DevicesNotFoundError':
+            return 'No microphone was found. Please connect a microphone and try again.';
+        case 'NotReadableError':
+        case 'TrackStartError':
+            return 'The microphone is already in use by another application.';
+        case 'OverconstrainedError':
+            return 'No compatible microphone was found.';
+        default:
+            return 'Could not start voice recording. Please try again.';
+    }
+};
+
+const getAIErrorMessage = (error: unknown): string => {
+    const status = (error as { status?: number } | null)?.status;
+    if (status === 429) {
+        return 'The AI service is rate-limited right now. Please wait a moment and try again.';
+    }
+    return 'Sorry, an error occurred while accessing the service.';
+};
 
 const AIChat = () => {
     const profile = useProfileStore((state) => state.profile);
@@ -43,12 +75,29 @@ const AIChat = () => {
     const [inputValue, setInputValue] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
+    const { isSupported: isVoiceSupported, isRecording, startRecording, stopRecording, cancelRecording } = useVoiceRecording();
+    const isSendingVoiceRef = useRef(false);
+
     const messagesEndRef = useRef<HTMLDivElement>(null!);
     const textareaRef = useRef<HTMLTextAreaElement>(null!);
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
+
+    // ======== CANCEL RECORDING WITH ESCAPE ========
+    useEffect(() => {
+        if (!isRecording) return;
+
+        const handleEscape = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                cancelRecording();
+            }
+        };
+
+        window.addEventListener('keydown', handleEscape);
+        return () => window.removeEventListener('keydown', handleEscape);
+    }, [isRecording, cancelRecording]);
 
     // ======== MESSAGE LOADING (INITIAL & CONTINUOUS) ========
     useEffect(() => {
@@ -140,33 +189,31 @@ const AIChat = () => {
         }
     }
 
-    const handleSend = async () => {
-        if (!inputValue.trim() || !selectedProject || isLoading) return;
+    const buildGeminiContext = (): GeminiRequestContext => ({
+        project: selectedProject!,
+        tasks: projectTasks || [],
+        members: projectUsers || [],
+    });
 
-        const userText = inputValue;
-        setInputValue('');
-        if (textareaRef.current) {
-            textareaRef.current.style.height = 'auto';
-            textareaRef.current.style.overflowY = 'hidden';
-        }
+    const buildGeminiHistory = (): GeminiHistoryMessage[] =>
+        messages
+            .filter((m, index) => !(index === 0 && m.role === Sender.model))
+            .map(m => ({
+                role: m.role,
+                parts: [{ text: m.text }]
+            }));
+
+    const requestAIReply = async (
+        displayText: string,
+        request: (context: GeminiRequestContext, history: GeminiHistoryMessage[]) => Promise<string>
+    ) => {
+        if (!selectedProject || isLoading) return;
+
         setIsLoading(true);
-        addMessage({ role: Sender.user, text: userText });
+        addMessage({ role: Sender.user, text: displayText });
 
         try {
-            const historyForGemini = messages
-                .filter((m, index) => !(index === 0 && m.role === Sender.model))
-                .map(m => ({
-                    role: m.role,
-                    parts: [{ text: m.text }]
-                }));
-
-            const context = {
-                project: selectedProject,
-                tasks: projectTasks || [],
-                members: projectUsers || []
-            };
-
-            const aiRawResponse = await getGeminiResponse(userText, context, historyForGemini);
+            const aiRawResponse = await request(buildGeminiContext(), buildGeminiHistory());
             const { cleanText, actions, summary } = parseAIResponse(aiRawResponse);
 
             addMessage({
@@ -179,10 +226,51 @@ const AIChat = () => {
             console.error("AI Error:", error);
             addMessage({
                 role: Sender.model,
-                text: "Sorry, an error occurred while accessing the service."
+                text: getAIErrorMessage(error)
             });
         } finally {
             setIsLoading(false);
+        }
+    };
+
+    const handleSend = async () => {
+        const userText = inputValue;
+        if (!userText.trim() || !selectedProject || isLoading) return;
+
+        setInputValue('');
+        if (textareaRef.current) {
+            textareaRef.current.style.height = 'auto';
+            textareaRef.current.style.overflowY = 'hidden';
+        }
+
+        await requestAIReply(userText, (context, history) => getGeminiResponse(userText, context, history));
+    };
+
+    const handleStartRecording = async () => {
+        if (isLoading || isRecording) return;
+        try {
+            await startRecording();
+        } catch (error) {
+            console.error("Microphone Error:", error);
+            toast.error(getMicrophoneErrorMessage(error));
+        }
+    };
+
+    const handleSendVoice = async () => {
+        if (!isRecording || isLoading || isSendingVoiceRef.current) return;
+
+        isSendingVoiceRef.current = true;
+        try {
+            const audio = await stopRecording();
+            // Ultra-short/empty recordings are treated as accidental clicks:
+            // discard silently without calling Gemini or showing an error.
+            if (!audio) return;
+
+            await requestAIReply(VOICE_MESSAGE_LABEL, (context, history) =>
+                getGeminiVoiceResponse(audio, context, history)
+            );
+        } finally {
+            isSendingVoiceRef.current = false;
         }
     };
 
@@ -234,19 +322,42 @@ const AIChat = () => {
                     onKeyDown={handleKeyDown}
                     className={styles.input}
                     style={{border: `1px solid ${profile?.highlightColor}44`}}
-                    disabled={isLoading}
+                    disabled={isLoading || isRecording}
                 />
-                <button
-                    className={styles.sendBtn}
-                    onClick={handleSend}
-                    style={{
-                        backgroundColor: profile?.highlightColor,
-                        opacity: (isLoading || !inputValue.trim()) ? 0.6 : 1
-                    }}
-                    disabled={isLoading || !inputValue.trim()}
-                >
-                    <Send size={20} color="#fff"/>
-                </button>
+                {isRecording ? (
+                    <button
+                        type="button"
+                        className={`${styles.micBtn} ${styles.micBtnRecording}`}
+                        onClick={handleSendVoice}
+                        title="Stop recording and send voice message"
+                        style={{ opacity: isLoading ? 0.6 : 1 }}
+                        disabled={isLoading}
+                    >
+                        <Mic size={20}/>
+                    </button>
+                ) : inputValue.trim() ? (
+                    <button
+                        type="button"
+                        className={styles.sendBtn}
+                        onClick={handleSend}
+                        title="Send message"
+                        style={{ opacity: isLoading ? 0.6 : 1 }}
+                        disabled={isLoading}
+                    >
+                        <Send size={20} color="#fff"/>
+                    </button>
+                ) : (
+                    <button
+                        type="button"
+                        className={styles.micBtn}
+                        onClick={handleStartRecording}
+                        title={isVoiceSupported ? 'Record voice message' : 'Voice input is not supported in this browser'}
+                        style={{ opacity: (isLoading || !isVoiceSupported) ? 0.6 : 1 }}
+                        disabled={isLoading || !isVoiceSupported}
+                    >
+                        <Mic size={20}/>
+                    </button>
+                )}
             </div>
         </div>
     );

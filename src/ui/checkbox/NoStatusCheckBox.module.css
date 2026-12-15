@@ -1,10 +1,13 @@
 .wrapper {
-    margin-top: 4px;
+    margin-top: 6px;
     user-select: none;
+    display: flex;
+    align-items: center;
 }
 
 .checkbox {
     margin-right: 4px;
+    cursor: pointer;
 }
 
 .badge {
