@@ -9,6 +9,7 @@ export { default as FormDateInput } from "./input/FormDateInput";
 export { default as DisabledField } from "./disabledField/DisabledField";
 export { default as FormTextarea } from "./textArea/FormTextarea";
 export { default as FormSelect } from "./select/FormSelect";
+export { default as StatusSelect } from "./statusSelect/StatusSelect";
 export { default as CustomSelect } from "./select/CustomSelect";
 export { default as CustomMultiSelector } from "./customMultiSelector/CustomMultiSelector";
 export { default as SelectorBlock } from "./selectorBlock/SelectorBlock";

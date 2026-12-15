@@ -1,0 +1,91 @@
+.wrapper {
+    position: relative;
+    width: 100%;
+    margin-top: 4px;
+}
+
+.trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 32px 8px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg);
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/*rid of browser frames on hover */
+.trigger:hover {
+    outline: transparent none !important;
+    box-shadow: none !important;
+}
+
+/*rid of browser frames on focus*/
+.trigger:focus,
+.trigger:focus-visible {
+    outline: none !important;
+    border-color: var(--color-text-secondary);
+    color: var(--color-text-primary);
+}
+
+.triggerOpen,
+.triggerOpen:hover,
+.triggerOpen:focus,
+.triggerOpen:focus-visible {
+    border-color: var(--color-text-secondary);
+}
+
+.trigger:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.chevron {
+    color: var(--color-text-secondary);
+    flex-shrink: 0;
+}
+
+.dropdown {
+    position: fixed;
+    z-index: 1000;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.06);
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.option:hover {
+    background-color: var(--disabled-background);
+}
+
+.option[aria-selected="true"] {
+    background-color: var(--disabled-background);
+}
+
+.check {
+    color: var(--color-text-secondary);
+    flex-shrink: 0;
+}
