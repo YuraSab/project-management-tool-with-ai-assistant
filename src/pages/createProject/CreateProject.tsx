@@ -6,7 +6,7 @@ import { toast } from "../../utils/toaster";
 import { useProjectUsers } from "../../hooks/project/useProjectUsers";
 import { useCreateProject } from "../../hooks/project/useCreateProject";
 import { useProfileStore } from "../../store/profileStore";
-import { Title, CustomForm, FormTextInput, FormDateInput, FormTextarea, FormSelect, CustomButton, MemberSelector } from '../../ui';
+import { Title, CustomForm, FormTextInput, FormDateInput, FormTextarea, StatusSelect, CustomButton, MemberSelector } from '../../ui';
 import AssignMembers from "../../components/asignMembers/AssignMembers";
 import styles from './CreateProject.module.css';
 import { useProjectControlStore } from "../../store/projectControlStore";
@@ -93,9 +93,9 @@ const CreateProject = () => {
                 <MemberSelector membersMap={reservedMembersMap} selectedMembersIds={assignedMembersIds} clickAction={handleToggleMember} />
             )}
             <Title text={'Status'}/>
-            <FormSelect<ProjectStatus>
-                name={"status"} options={[...ProjectStatuses]}
-                value={formData.status} onChange={handleChange}
+            <StatusSelect<ProjectStatus>
+                name={"status"} options={ProjectStatuses}
+                value={formData.status} onChange={(status) => setFormData((prev) => ({ ...prev, status }))}
             />
             <div className={styles.buttonBlock}>
                 <CustomButton type={'submit'} disabled={isPending}>

@@ -5,9 +5,9 @@
 }
 
 .trigger {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
     width: 100%;
     box-sizing: border-box;
@@ -49,8 +49,12 @@
 }
 
 .chevron {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
     color: var(--color-text-secondary);
-    flex-shrink: 0;
+    pointer-events: none;
 }
 
 .dropdown {

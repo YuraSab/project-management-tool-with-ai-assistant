@@ -84,7 +84,7 @@ const StatusSelect = <T extends StatusType,>({ value, onChange, options, disable
                 aria-expanded={isOpen}
             >
                 <StatusText status={value} />
-                <ChevronDown size={16} className={styles.chevron} aria-hidden="true" />
+                <ChevronDown size={14} className={styles.chevron} aria-hidden="true" />
             </button>
             {isOpen && position && (
                 <ul

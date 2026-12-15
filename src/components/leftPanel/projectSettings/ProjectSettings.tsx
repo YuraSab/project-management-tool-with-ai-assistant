@@ -8,7 +8,7 @@ import { useProjectUsers } from "../../../hooks/project/useProjectUsers";
 import { useProjectUpdate } from "../../../hooks/project/useProjectUpdate";
 import { useProjectDelete } from "../../../hooks/project/useProjectDelete";
 import { useProfileStore } from "../../../store/profileStore";
-import { Title, FormTextInput, FormDateInput, DisabledField, FormTextarea, FormSelect, CustomButton, MemberSelector } from '../../../ui';
+import { Title, FormTextInput, FormDateInput, DisabledField, FormTextarea, StatusSelect, CustomButton, MemberSelector } from '../../../ui';
 import AssignMembers from "../../asignMembers/AssignMembers";
 import styles from "./ProjectSettings.module.css";
 import { BASE_URL } from "../../../utils/url";
@@ -114,7 +114,7 @@ const ProjectSettings: React.FC = () => {
             <Title text={'End date:'}/>
             <FormDateInput name={"endDate"} value={formData.endDate} onChange={handleChange}/>
             <Title text={'Status:'}/>
-            <FormSelect<ProjectStatus> name={"status"} value={formData.status} onChange={handleChange} options={[ProjectStatus.Planned, ProjectStatus.InProgress, ProjectStatus.Completed]}/>
+            <StatusSelect<ProjectStatus> name={"status"} value={formData.status} options={[ProjectStatus.Planned, ProjectStatus.InProgress, ProjectStatus.Completed]} onChange={(status) => setFormData((prev) => ({ ...prev, status }))}/>
             <Title text={'Members:'}/>
             <AssignMembers
                 assignedMembers={localAssignedMembers}
