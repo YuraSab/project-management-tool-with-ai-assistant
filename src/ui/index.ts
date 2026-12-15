@@ -31,3 +31,4 @@ export { default as CustomNavLink } from "./link/CustomNavLink";
 export { default as StatusText } from "./statusText/StatusText";
 export { default as NoStatusText } from "./noStatusText/NoStatusText";
 export { default as ToastContainer } from "./toast/ToastContainer";
+export { default as Hint } from "./hint/Hint";
