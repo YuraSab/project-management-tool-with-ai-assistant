@@ -75,7 +75,7 @@ const AIChat = () => {
     const [inputValue, setInputValue] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
-    const { isSupported: isVoiceSupported, isRecording, startRecording, stopRecording } = useVoiceRecording();
+    const { isSupported: isVoiceSupported, isRecording, startRecording, stopRecording, cancelRecording } = useVoiceRecording();
     const isSendingVoiceRef = useRef(false);
 
     const messagesEndRef = useRef<HTMLDivElement>(null!);
@@ -84,6 +84,20 @@ const AIChat = () => {
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
+
+    // ======== CANCEL RECORDING WITH ESCAPE ========
+    useEffect(() => {
+        if (!isRecording) return;
+
+        const handleEscape = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                cancelRecording();
+            }
+        };
+
+        window.addEventListener('keydown', handleEscape);
+        return () => window.removeEventListener('keydown', handleEscape);
+    }, [isRecording, cancelRecording]);
 
     // ======== MESSAGE LOADING (INITIAL & CONTINUOUS) ========
     useEffect(() => {
@@ -248,10 +262,9 @@ const AIChat = () => {
         isSendingVoiceRef.current = true;
         try {
             const audio = await stopRecording();
-            if (!audio) {
-                toast.error('Recording was too short or empty. Please try again.');
-                return;
-            }
+            // Ultra-short/empty recordings are treated as accidental clicks:
+            // discard silently without calling Gemini or showing an error.
+            if (!audio) return;
 
             await requestAIReply(VOICE_MESSAGE_LABEL, (context, history) =>
                 getGeminiVoiceResponse(audio, context, history)
@@ -328,10 +341,7 @@ const AIChat = () => {
                         className={styles.sendBtn}
                         onClick={handleSend}
                         title="Send message"
-                        style={{
-                            backgroundColor: profile?.highlightColor,
-                            opacity: isLoading ? 0.6 : 1
-                        }}
+                        style={{ opacity: isLoading ? 0.6 : 1 }}
                         disabled={isLoading}
                     >
                         <Send size={20} color="#fff"/>

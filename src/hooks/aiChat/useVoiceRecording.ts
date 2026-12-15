@@ -18,7 +18,7 @@ const MIME_TYPE_CANDIDATES = [
 
 const FALLBACK_MIME_TYPE = 'audio/webm';
 const MAX_RECORDING_MS = 60_000;
-const MIN_RECORDING_MS = 800;
+const MIN_RECORDING_MS = 600;
 const MIN_AUDIO_BYTES = 300;
 
 const pickMimeType = (): string | undefined => {
