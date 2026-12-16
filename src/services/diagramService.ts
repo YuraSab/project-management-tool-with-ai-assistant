@@ -1,20 +1,57 @@
-import { doc, getDoc, updateDoc } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDocs, setDoc, writeBatch } from "firebase/firestore";
 import { db } from "../firebase";
 import { DiagramConfig } from "../types/projectAnalytics";
 
-interface ProjectDiagramsData {
-    diagrams?: DiagramConfig[];
-}
+// Project Analytics diagrams are stored as individual documents in the
+// project-scoped subcollection: projects/{projectId}/analyticsDiagrams/{diagramId}
+// (Firestore paths must alternate collection/document — a nested
+// "analytics/diagrams" pair would be an invalid document path.)
+// Personal ordering/visibility overrides live in localStorage
+// (see src/utils/diagramPreferences.ts).
 
-export const getProjectDiagrams = async (projectId: string): Promise<DiagramConfig[] | null> => {
-    if (!projectId) return null;
-    const projectSnap = await getDoc(doc(db, "projects", projectId));
-    if (!projectSnap.exists()) return null;
-    const data = projectSnap.data() as ProjectDiagramsData;
-    return Array.isArray(data.diagrams) ? data.diagrams : null;
+const diagramsCollection = (projectId: string) =>
+    collection(db, "projects", projectId, "analyticsDiagrams");
+
+const diagramDoc = (projectId: string, diagramId: string) =>
+    doc(db, "projects", projectId, "analyticsDiagrams", diagramId);
+
+// Firestore rejects `undefined` field values — normalize payloads before writing.
+const sanitizeForFirestore = (diagram: DiagramConfig): DiagramConfig =>
+    JSON.parse(JSON.stringify(diagram)) as DiagramConfig;
+
+export const getProjectDiagrams = async (projectId: string): Promise<DiagramConfig[]> => {
+    if (!projectId) return [];
+    const snap = await getDocs(diagramsCollection(projectId));
+    return snap.docs
+        .map(d => ({ ...(d.data() as Omit<DiagramConfig, "id">), id: d.id }) as DiagramConfig)
+        .sort((a, b) => a.createdAt - b.createdAt);
 };
 
+export const createProjectDiagram = async (projectId: string, diagram: DiagramConfig): Promise<void> => {
+    await setDoc(diagramDoc(projectId, diagram.id), sanitizeForFirestore(diagram));
+};
+
+export const updateProjectDiagram = async (projectId: string, diagram: DiagramConfig): Promise<void> => {
+    await setDoc(diagramDoc(projectId, diagram.id), sanitizeForFirestore(diagram));
+};
+
+export const deleteProjectDiagram = async (projectId: string, diagramId: string): Promise<void> => {
+    await deleteDoc(diagramDoc(projectId, diagramId));
+};
+
+// Bulk write used only for initial seeding: upserts every diagram and removes
+// any stored documents that are no longer part of the provided list.
 export const saveProjectDiagrams = async (projectId: string, diagrams: DiagramConfig[]): Promise<void> => {
     if (!projectId) return;
-    await updateDoc(doc(db, "projects", projectId), { diagrams });
+    const col = diagramsCollection(projectId);
+    const snap = await getDocs(col);
+    const keepIds = new Set(diagrams.map(d => d.id));
+    const batch = writeBatch(db);
+    snap.docs.forEach(d => {
+        if (!keepIds.has(d.id)) batch.delete(d.ref);
+    });
+    diagrams.forEach(d => {
+        batch.set(doc(col, d.id), sanitizeForFirestore(d));
+    });
+    await batch.commit();
 };

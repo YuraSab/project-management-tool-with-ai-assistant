@@ -38,7 +38,7 @@ export interface DiagramConfig {
 }
 
 export interface DiagramUserPreferences {
-    orderedIds: string[];
+    order: string[];
     hiddenIds: string[];
 }
 

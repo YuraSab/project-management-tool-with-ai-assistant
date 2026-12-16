@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { LayoutDashboard, Plus, Settings2 } from "lucide-react";
 import {
     createDefaultDiagrams, createDiagramId, DEFAULT_DIAGRAM_FILTERS,
@@ -11,8 +11,9 @@ import { useProjectControlStore } from "../../store/projectControlStore";
 import { useAIChatStore } from "../../store/aiChatStore";
 import { FAB } from "../../ui";
 import Loader from "../loader/Loader";
-import { getProjectDiagrams, saveProjectDiagrams } from "../../services/diagramService";
-import { loadDiagramPreferences, saveDiagramPreferences } from "../../utils/diagramPreferences";
+import { createProjectDiagram, deleteProjectDiagram, getProjectDiagrams, saveProjectDiagrams, updateProjectDiagram } from "../../services/diagramService";
+import { getDiagramPreferences, saveDiagramPreferences } from "../../utils/diagramPreferences";
+import { toast } from "../../utils/toaster.ts";
 import DiagramCard from "./DiagramCard";
 import DiagramSettingsModal from "./DiagramSettingsModal";
 import DiagramsPanel from "./DiagramsPanel";
@@ -26,11 +27,12 @@ interface ProjectAnalyticsProps {
     onBack: () => void;
 }
 
-const EMPTY_PREFS: DiagramUserPreferences = { orderedIds: [], hiddenIds: [] };
+const EMPTY_PREFS: DiagramUserPreferences = { order: [], hiddenIds: [] };
 
 const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: ProjectAnalyticsProps) => {
     const [diagrams, setDiagrams] = useState<DiagramConfig[] | null>(null);
     const [prefs, setPrefs] = useState<DiagramUserPreferences>(EMPTY_PREFS);
+    const [prefsHydrated, setPrefsHydrated] = useState(false);
     const [editingDiagramId, setEditingDiagramId] = useState<string | null>(null);
     const [newDiagram, setNewDiagram] = useState<DiagramConfig | null>(null);
     const [isPanelOpen, setIsPanelOpen] = useState(false);
@@ -38,7 +40,6 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
     const theme = useProfileStore((state) => state.profile?.theme);
     const isRightPanelActive = useProjectControlStore((state) => state.isRightPanelActive);
     const isAIChatOpened = useAIChatStore((state) => state.isAIChatOpened);
-    const lastSavedRef = useRef("");
 
     // ======== LOAD DIAGRAMS (FIRESTORE) + LAYOUT PREFS (LOCALSTORAGE) ========
     useEffect(() => {
@@ -46,50 +47,42 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
         (async () => {
             try {
                 const saved = await getProjectDiagrams(projectId);
-                const base = saved && saved.length > 0 ? saved : createDefaultDiagrams();
+                const base = saved.length > 0 ? saved : createDefaultDiagrams();
                 if (cancelled) return;
-                lastSavedRef.current = JSON.stringify(base);
                 setDiagrams(base);
-                setPrefs(loadDiagramPreferences(userId, projectId) ?? EMPTY_PREFS);
-                if (!saved || saved.length === 0) {
-                    void saveProjectDiagrams(projectId, base).catch(() => undefined);
+                setPrefs(getDiagramPreferences(userId, projectId) ?? EMPTY_PREFS);
+                if (saved.length === 0) {
+                    void saveProjectDiagrams(projectId, base).catch(() => {
+                        toast.error("Failed to save default diagrams");
+                    });
                 }
             } catch {
-                if (!cancelled) setDiagrams(createDefaultDiagrams());
+                if (cancelled) return;
+                toast.error("Failed to load project diagrams");
+                setDiagrams(createDefaultDiagrams());
+                setPrefs(getDiagramPreferences(userId, projectId) ?? EMPTY_PREFS);
+            } finally {
+                if (!cancelled) setPrefsHydrated(true);
             }
         })();
         return () => { cancelled = true; };
     }, [projectId, userId]);
 
-    // ======== PERSIST DIAGRAM CONFIGS TO FIRESTORE (DEBOUNCED) ========
-    useEffect(() => {
-        if (!diagrams) return;
-        const serialized = JSON.stringify(diagrams);
-        if (serialized === lastSavedRef.current) return;
-        lastSavedRef.current = serialized;
-        const timer = setTimeout(() => {
-            void saveProjectDiagrams(projectId, diagrams).catch(() => undefined);
-        }, 600);
-        return () => clearTimeout(timer);
-    }, [diagrams, projectId]);
-
     // ======== PERSIST LAYOUT PREFS TO LOCALSTORAGE ========
-    const prefsLoadedRef = useRef(false);
+    // Only writes after prefs have been hydrated from storage, so the initial
+    // EMPTY_PREFS state can never clobber saved order/visibility on mount.
     useEffect(() => {
-        if (!prefsLoadedRef.current) {
-            prefsLoadedRef.current = true;
-            return;
-        }
+        if (!prefsHydrated) return;
         saveDiagramPreferences(userId, projectId, prefs);
-    }, [prefs, userId, projectId]);
+    }, [prefs, prefsHydrated, userId, projectId]);
 
     const orderedDiagrams = useMemo(() => {
         if (!diagrams) return [];
-        const orderIndex = new Map(prefs.orderedIds.map((id, index) => [id, index]));
+        const orderIndex = new Map(prefs.order.map((id, index) => [id, index]));
         return [...diagrams].sort((a, b) =>
             (orderIndex.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (orderIndex.get(b.id) ?? Number.MAX_SAFE_INTEGER)
         );
-    }, [diagrams, prefs.orderedIds]);
+    }, [diagrams, prefs.order]);
 
     const hiddenSet = useMemo(() => new Set(prefs.hiddenIds), [prefs.hiddenIds]);
     const visibleDiagrams = useMemo(
@@ -107,6 +100,10 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
     };
 
     const handleSaveDiagram = (updated: DiagramConfig) => {
+        const persist = isCreateMode ? createProjectDiagram : updateProjectDiagram;
+        void persist(projectId, updated).catch(() => {
+            toast.error(isCreateMode ? "Failed to add diagram" : "Failed to save diagram");
+        });
         if (isCreateMode) {
             setDiagrams(prev => (prev ? [...prev, updated] : [updated]));
         } else {
@@ -116,10 +113,13 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
     };
 
     const handleDeleteDiagram = (id: string) => {
+        void deleteProjectDiagram(projectId, id).catch(() => {
+            toast.error("Failed to delete diagram");
+        });
         setDiagrams(prev => prev?.filter(d => d.id !== id) ?? null);
         setPrefs(prev => ({
             ...prev,
-            orderedIds: prev.orderedIds.filter(oid => oid !== id),
+            order: prev.order.filter(oid => oid !== id),
             hiddenIds: prev.hiddenIds.filter(hid => hid !== id),
         }));
         closeModal();
@@ -138,8 +138,8 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
         });
     };
 
-    const handleReorder = (orderedIds: string[]) => {
-        setPrefs(prev => ({ ...prev, orderedIds }));
+    const handleReorder = (order: string[]) => {
+        setPrefs(prev => ({ ...prev, order }));
     };
 
     const handleToggleVisibility = (id: string) => {
