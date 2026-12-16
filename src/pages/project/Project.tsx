@@ -140,7 +140,7 @@ const Project = () => {
                   </div>
             }
             {showAnalytics
-                ? <ProjectAnalytics tasks={projectTasks ?? []} memberIds={currentProject?.assignedMembers ?? []}/>
+                ? <ProjectAnalytics tasks={projectTasks ?? []} memberIds={currentProject?.assignedMembers ?? []} onBack={() => setShowAnalytics(false)}/>
                 : <KanbanBoard projectId={projectId || ''}/>
             }
             {showEmptyProjectHint && (
@@ -152,6 +152,7 @@ const Project = () => {
                 />
             )}
             {isRightPanelActive && <RightPanelProject/>}
+            {!showAnalytics && (
             <div className={`${styles.fabGroup} ${isRightPanelActive ? styles.panelOpen : ''} ${isAIChatOpened ? styles.aiChatOpen : ''}`}>
                 <FAB
                     style={{ position: "static" }}
@@ -195,6 +196,7 @@ const Project = () => {
                     </FAB>
                 )}
             </div>
+            )}
         </div>
     );
 };

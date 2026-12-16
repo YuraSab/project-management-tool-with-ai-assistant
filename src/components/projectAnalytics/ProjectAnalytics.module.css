@@ -14,6 +14,25 @@
     display: none;
 }
 
+.fabGroup {
+    position: fixed;
+    bottom: 36px;
+    right: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+    z-index: 999;
+}
+
+.fabGroup.panelOpen {
+    right: 376px;
+}
+
+.fabGroup.panelOpen.aiChatOpen {
+    right: 436px;
+}
+
 .grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -30,10 +49,27 @@
     .grid {
         grid-template-columns: 1fr;
     }
+    .fabGroup {
+        right: 30px;
+        bottom: 30px;
+        gap: 10px;
+    }
+    .fabGroup.panelOpen,
+    .fabGroup.panelOpen.aiChatOpen {
+        right: 30px;
+    }
 }
 
 @media (max-width: 768px) {
     .container {
         padding: 14px 12px;
+    }
+    .fabGroup {
+        right: 10px;
+        gap: 8px;
+    }
+    .fabGroup.panelOpen,
+    .fabGroup.panelOpen.aiChatOpen {
+        right: 10px;
     }
 }

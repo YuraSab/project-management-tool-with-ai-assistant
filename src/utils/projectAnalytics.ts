@@ -18,22 +18,25 @@ export const getFilteredTasksForDiagram = (tasks: Task[], filters: DiagramFilter
     const deadlineToTime = endOfDayTime(filters.deadlineTo);
     const createdFromTime = getTime(filters.createdFrom);
     const createdToTime = endOfDayTime(filters.createdTo);
-    const noMemberRestriction = filters.memberIds.length === 0 && !filters.includeUnassigned;
 
-    return tasks.filter(task =>
+    return tasks.filter(task => {
+        const isUnassigned = (task.assignedMembers?.length ?? 0) === 0;
+        const memberMatch = filters.memberIds.length === 0
+            ? (isUnassigned ? filters.includeUnassigned : true)
+            : ((isUnassigned && filters.includeUnassigned) ||
+                filters.memberIds.some(id => task.assignedMembers?.includes(id)));
+        return (
         (filters.statuses.length === 0 || filters.statuses.includes(task.status)) &&
         (filters.priorities.length === 0 || filters.priorities.includes(task.priority ?? "none")) &&
         (filters.types.length === 0 || filters.types.includes(task.type ?? "none")) &&
         (filters.categories.length === 0 || filters.categories.includes(task.category ?? "none")) &&
-        (noMemberRestriction || (
-            ((task.assignedMembers?.length ?? 0) === 0 && filters.includeUnassigned) ||
-            filters.memberIds.some(id => task.assignedMembers?.includes(id))
-        )) &&
+        memberMatch &&
         (deadlineFromTime === 0 || (!!task.endDate && getTime(task.endDate) >= deadlineFromTime)) &&
         (deadlineToTime === 0 || (!!task.endDate && getTime(task.endDate) <= deadlineToTime)) &&
         (createdFromTime === 0 || (!!task.createdAt && getTime(task.createdAt) >= createdFromTime)) &&
         (createdToTime === 0 || (!!task.createdAt && getTime(task.createdAt) <= createdToTime))
-    ) || [];
+        );
+    }) || [];
 };
 
 const CHART_COLORS = [
@@ -43,21 +46,21 @@ const CHART_COLORS = [
 
 const colorFor = (index: number): string => CHART_COLORS[index % CHART_COLORS.length];
 
-const STATUS_LABELS: Record<TaskStatus, string> = {
+export const STATUS_LABELS: Record<TaskStatus, string> = {
     todo: "To Do",
     in_progress: "In Progress",
     done: "Done",
     declined: "Declined",
 };
 
-const PRIORITY_LABELS: Record<TaskPriority, string> = {
+export const PRIORITY_LABELS: Record<TaskPriority, string> = {
     high: "High",
     medium: "Medium",
     low: "Low",
     none: "No Priority",
 };
 
-const capitalize = (value: string): string =>
+export const capitalizeLabel = (value: string): string =>
     value === "none" ? "None" : value.charAt(0).toUpperCase() + value.slice(1);
 
 interface DeadlineCounts {
@@ -157,9 +160,9 @@ export const aggregateDiagramData = (
         case "priority":
             return aggregateByField(tasks, t => t.priority ?? "none", key => PRIORITY_LABELS[key], TASK_PRIORITIES);
         case "type":
-            return aggregateByField(tasks, t => t.type ?? "none", capitalize, TASK_TYPES);
+            return aggregateByField(tasks, t => t.type ?? "none", capitalizeLabel, TASK_TYPES);
         case "category":
-            return aggregateByField(tasks, t => t.category ?? "none", capitalize, TASK_CATEGORIES);
+            return aggregateByField(tasks, t => t.category ?? "none", capitalizeLabel, TASK_CATEGORIES);
         case "member":
             return aggregateByMember(tasks, members).map((g, i) => ({
                 key: g.key,

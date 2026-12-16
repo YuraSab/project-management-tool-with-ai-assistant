@@ -1,0 +1,270 @@
+.overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1200;
+    padding: 16px;
+}
+
+.modal {
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    box-shadow: var(--block-shadow);
+    width: min(600px, 100%);
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: var(--border-default);
+}
+
+.title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.closeButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+}
+
+.closeButton:hover {
+    background-color: var(--disabled-background);
+    color: var(--color-text-primary);
+}
+
+.body {
+    padding: 12px 16px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.body::-webkit-scrollbar {
+    display: none;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 12px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.datesGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+}
+
+.badgeRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: center;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.chip {
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    background-color: var(--disabled-background);
+    border: var(--border-default);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.chip:hover {
+    border-color: var(--accent, var(--color-blue));
+    color: var(--color-text-primary);
+}
+
+.chipActive,
+.chipActive:hover {
+    background-color: var(--accent, var(--color-blue));
+    border-color: var(--accent, var(--color-blue));
+    color: #ffffff;
+}
+
+.memberChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px 3px 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    background-color: var(--disabled-background);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.memberChip:hover {
+    border-color: var(--accent, var(--color-blue));
+    color: var(--color-text-primary);
+}
+
+.memberChipActive,
+.memberChipActive:hover {
+    background-color: var(--disabled-background);
+    border-color: var(--accent, var(--color-blue));
+    color: var(--accent, var(--color-blue));
+}
+
+.memberChipLabel {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.emptyMembers {
+    font-size: 12px;
+    color: var(--color-text-tertiary, var(--color-text-secondary));
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dateActions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.fillButton {
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent, var(--color-blue));
+    background: transparent;
+    border: 1px solid var(--accent, var(--color-blue));
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.fillButton:hover:not(:disabled) {
+    background-color: var(--color-blue-light);
+}
+
+.fillButton:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    border-top: var(--border-default);
+    flex-wrap: wrap;
+}
+
+.footerLeft {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.footerButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 18px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.resetButton {
+    color: var(--color-text-primary);
+    background-color: var(--color-card);
+    border: var(--border-default);
+}
+
+.resetButton:hover {
+    background-color: var(--disabled-background);
+}
+
+.deleteButton {
+    color: #ffffff;
+    background-color: #D10000;
+    border: 1px solid #D10000;
+}
+
+.deleteButton:hover {
+    background-color: #b00000;
+    border-color: #b00000;
+}
+
+.deleteConfirm {
+    background-color: #7a0000;
+    border-color: #7a0000;
+}
+
+@media (max-width: 600px) {
+    .row,
+    .datesGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .footerLeft {
+        flex-wrap: wrap;
+    }
+}

@@ -1,4 +1,7 @@
-import { TaskCategory, TaskPriority, TaskStatus, TaskType } from "./task";
+import {
+    TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES,
+    TaskCategory, TaskPriority, TaskStatus, TaskType,
+} from "./task";
 
 export type DiagramChartType = "bar" | "pie" | "donut" | "line";
 
@@ -63,17 +66,31 @@ export const EMPTY_DIAGRAM_FILTERS: DiagramFilters = {
     categories: [],
 };
 
+export const DEFAULT_DIAGRAM_FILTERS: DiagramFilters = {
+    ...EMPTY_DIAGRAM_FILTERS,
+    includeUnassigned: true,
+    statuses: [...TASK_STATUSES],
+    priorities: [...TASK_PRIORITIES, "none"],
+    types: [...TASK_TYPES],
+    categories: [...TASK_CATEGORIES],
+};
+
+export const createDiagramId = (): string =>
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `diagram-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
 const seed = (
     name: string,
     chartType: DiagramChartType,
     metric: DiagramMetric,
     createdAt: number
 ): DiagramConfig => ({
-    id: `diagram-${metric}`,
+    id: createDiagramId(),
     name,
     chartType,
     metric,
-    filters: { ...EMPTY_DIAGRAM_FILTERS, statuses: [], priorities: [], types: [], categories: [], memberIds: [] },
+    filters: { ...DEFAULT_DIAGRAM_FILTERS, memberIds: [] },
     defaultVisible: true,
     createdAt,
 });
