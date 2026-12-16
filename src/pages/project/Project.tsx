@@ -40,7 +40,8 @@ const Project = () => {
         closePanels,
         showAIChat,
         showHotTasks,
-        showDeclined, setShowDeclined, 
+        showDeclined, setShowDeclined,
+        showAnalytics, setShowAnalytics,
         loadProjectControls
     } = useProjectControlStore(useShallow((state) => ({
         setSelectedProject: state.setSelectedProject, 
@@ -53,6 +54,7 @@ const Project = () => {
         showAIChat: state.showAIChat,
         showHotTasks: state.showHotTasks,
         showDeclined: state.showDeclined, setShowDeclined: state.setShowDeclined,
+        showAnalytics: state.showAnalytics, setShowAnalytics: state.setShowAnalytics,
         loadProjectControls: state.loadProjectControls
     })));
 
@@ -68,7 +70,6 @@ const Project = () => {
     const { data: currentProject, isPending: isLoadingProject, isError } = useProject(projectId || "");
     const { data: projectTasks } = useTasks(projectId || '', user?.uid || '');
     const [dismissedHintProjectId, setDismissedHintProjectId] = useState<string | null>(null);
-    const [showAnalytics, setShowAnalytics] = useState(false);
     
     const canAccess = useMemo(() => {
         if (!user || !currentProject) return false;
@@ -187,14 +188,14 @@ const Project = () => {
                         <Flame size={30}/>
                     </FAB>
                 )}
-                <FAB style={{ position: "static" }} onClick={() => switchRightPanelView(isAddTaskActive ? 'closeAll' : 'addTask')}>
-                    <Plus size={36} color={theme}/>
-                </FAB>
                 {showAIChat && (
                     <FAB style={{ position: "static" }} onClick={() => switchRightPanelView(isAIChatOpened ? 'closeAll' : 'aiChat')} format={'hollow'}>
                         <GeminiIcon size={32}/>
                     </FAB>
                 )}
+                <FAB style={{ position: "static" }} onClick={() => switchRightPanelView(isAddTaskActive ? 'closeAll' : 'addTask')}>
+                    <Plus size={36} color={theme}/>
+                </FAB>
             </div>
             )}
         </div>
