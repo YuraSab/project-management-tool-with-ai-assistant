@@ -91,6 +91,11 @@ const Project = () => {
         setDismissedHintProjectId(projectId ?? null);
         switchRightPanelView('aiChat');
     };
+
+    const handleAnalyticsClick = () => {
+        setShowAnalytics(!showAnalytics);
+        closePanels();
+    }
     
     useEffect(() => {
         setSelectedProject(currentProject || null);
@@ -157,7 +162,7 @@ const Project = () => {
             <div className={`${styles.fabGroup} ${isRightPanelActive ? styles.panelOpen : ''} ${isAIChatOpened ? styles.aiChatOpen : ''}`}>
                 <FAB
                     style={{ position: "static" }}
-                    onClick={() => setShowAnalytics(!showAnalytics)}
+                    onClick={handleAnalyticsClick}
                     title={showAnalytics ? "Back to board" : "Project charts"}
                     aria-label={showAnalytics ? "Back to board" : "Project charts"}
                 >
