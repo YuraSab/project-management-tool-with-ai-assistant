@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useShallow } from "zustand/react/shallow";
-import { AlignJustify, Flame, Kanban, ListX, Plus, Settings } from "lucide-react";
+import { AlignJustify, ChartColumn, Flame, Kanban, LayoutDashboard, ListX, Plus, Settings } from "lucide-react";
 import { switchRightPanelView } from "../../utils/panelManager";
 import { applyHotTasksFilter, isHotTasksFilterActive } from "../../utils/hotTasks";
 import { useProject } from "../../hooks/project/useProject";
@@ -18,6 +18,7 @@ import { isSinglePanelViewport } from "../../utils/isSinglePanelViewport.ts";
 import LeftPanelProject from "../../components/leftPanel/projectSidebar/ProjectSidebar";
 import RightPanelProject from "../../components/rightPanel/rightPanelProject/RightPanelProject";
 import KanbanBoard from "../../components/kanban/kanbanBoard/KanbanBoard.tsx";
+import ProjectAnalytics from "../../components/projectAnalytics/ProjectAnalytics";
 import Error from "../../components/error/Error";
 import Loader from "../../components/loader/Loader.tsx";
 import styles from './Project.module.css';
@@ -67,6 +68,7 @@ const Project = () => {
     const { data: currentProject, isPending: isLoadingProject, isError } = useProject(projectId || "");
     const { data: projectTasks } = useTasks(projectId || '', user?.uid || '');
     const [dismissedHintProjectId, setDismissedHintProjectId] = useState<string | null>(null);
+    const [showAnalytics, setShowAnalytics] = useState(false);
     
     const canAccess = useMemo(() => {
         if (!user || !currentProject) return false;
@@ -137,7 +139,10 @@ const Project = () => {
                       <AlignJustify size={28}/>
                   </div>
             }
-            <KanbanBoard projectId={projectId || ''}/>
+            {showAnalytics
+                ? <ProjectAnalytics tasks={projectTasks ?? []} memberIds={currentProject?.assignedMembers ?? []}/>
+                : <KanbanBoard projectId={projectId || ''}/>
+            }
             {showEmptyProjectHint && (
                 <Hint
                     className={styles.emptyProjectHint}
@@ -148,6 +153,17 @@ const Project = () => {
             )}
             {isRightPanelActive && <RightPanelProject/>}
             <div className={`${styles.fabGroup} ${isRightPanelActive ? styles.panelOpen : ''} ${isAIChatOpened ? styles.aiChatOpen : ''}`}>
+                <FAB
+                    style={{ position: "static" }}
+                    onClick={() => setShowAnalytics(!showAnalytics)}
+                    title={showAnalytics ? "Back to board" : "Project charts"}
+                    aria-label={showAnalytics ? "Back to board" : "Project charts"}
+                >
+                    {showAnalytics
+                        ? <LayoutDashboard size={30} color={theme}/>
+                        : <ChartColumn size={30} color={theme}/>
+                    }
+                </FAB>
                 <FAB style={{ position: "static" }} onClick={() => setIsLeftPanelActive(true)} className={styles.projectSettingsIcon}>
                     <Settings size={32} color={theme}/>
                 </FAB>
