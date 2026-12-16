@@ -133,14 +133,14 @@ const Project = () => {
             {(isLeftPanelActive || isRightPanelActive) && (
                 <div className={styles.backdrop} onClick={closePanels}></div>
             )}
-            {isLeftPanelActive && !isLoadingProject
+            {!showAnalytics && (isLeftPanelActive
                 ? <LeftPanelProject/>
                 : <div onClick={hanldeBurgerMenuClick} className={styles.burgerMenu}>
                       <AlignJustify size={28}/>
                   </div>
-            }
+            )}
             {showAnalytics
-                ? <ProjectAnalytics tasks={projectTasks ?? []} memberIds={currentProject?.assignedMembers ?? []} onBack={() => setShowAnalytics(false)}/>
+                ? <ProjectAnalytics projectId={projectId || ''} userId={user?.uid ?? ''} tasks={projectTasks ?? []} memberIds={currentProject?.assignedMembers ?? []} onBack={() => setShowAnalytics(false)}/>
                 : <KanbanBoard projectId={projectId || ''}/>
             }
             {showEmptyProjectHint && (
