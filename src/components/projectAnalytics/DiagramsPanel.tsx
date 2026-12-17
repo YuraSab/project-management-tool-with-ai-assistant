@@ -20,7 +20,6 @@ const METRIC_LABELS: Record<DiagramMetric, string> = {
     type: "Type",
     priority: "Priority",
     deadlines_overall: "Deadlines",
-    deadlines_by_member: "Deadlines by Member",
 };
 
 const DiagramsPanel = ({ diagrams, hiddenIds, onReorder, onToggleVisibility, onClose }: DiagramsPanelProps) => {

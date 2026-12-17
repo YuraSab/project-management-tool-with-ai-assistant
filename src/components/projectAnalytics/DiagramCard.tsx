@@ -22,7 +22,6 @@ const METRIC_LABELS: Record<DiagramMetric, string> = {
     type: "Type",
     priority: "Priority",
     deadlines_overall: "Deadlines",
-    deadlines_by_member: "Deadlines by Member",
 };
 
 const CHART_TYPE_LABELS: Record<DiagramConfig["chartType"], string> = {
@@ -55,7 +54,11 @@ const summarizeFilters = (filters: DiagramFilters, memberUids: string[]): { rang
         (isNarrowed(filters.types, TASK_TYPES) ? 1 : 0) +
         (isNarrowed(filters.categories, TASK_CATEGORIES) ? 1 : 0) +
         (isNarrowed(filters.memberIds, memberUids) ? 1 : 0) +
-        (filters.includeUnassigned ? 0 : 1);
+        (filters.includeUnassigned ? 0 : 1) +
+        (filters.includeNoType === false ? 1 : 0) +
+        (filters.includeNoCategory === false ? 1 : 0) +
+        (filters.includeNoPriority === false ? 1 : 0) +
+        (filters.includeNoDeadline === false ? 1 : 0);
     return { ranges, extraCount };
 };
 
@@ -134,7 +137,6 @@ const DiagramCard = ({ diagram, tasks, members, onOpenSettings }: DiagramCardPro
                 <DiagramChartRenderer
                     chartType={diagram.chartType}
                     data={data}
-                    stacked={diagram.metric === "deadlines_by_member"}
                 />
             </div>
             {isExpanded && (
@@ -178,7 +180,6 @@ const DiagramCard = ({ diagram, tasks, members, onOpenSettings }: DiagramCardPro
                             <DiagramChartRenderer
                                 chartType={diagram.chartType}
                                 data={data}
-                                stacked={diagram.metric === "deadlines_by_member"}
                                 expanded
                             />
                         </div>

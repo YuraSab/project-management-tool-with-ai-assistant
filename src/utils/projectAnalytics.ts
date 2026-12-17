@@ -25,11 +25,27 @@ export const getFilteredTasksForDiagram = (tasks: Task[], filters: DiagramFilter
             ? (isUnassigned ? filters.includeUnassigned : true)
             : ((isUnassigned && filters.includeUnassigned) ||
                 filters.memberIds.some(id => task.assignedMembers?.includes(id)));
+        const priority = task.priority || "none";
+        const type = task.type || "none";
+        const category = task.category || "none";
+        // Tasks with unset/"none" values are governed solely by the includeNo*
+        // flags (absent flags in older saved configs default to included).
+        const priorityMatch = priority === "none"
+            ? filters.includeNoPriority !== false
+            : (filters.priorities.length === 0 || filters.priorities.includes(priority));
+        const typeMatch = type === "none"
+            ? filters.includeNoType !== false
+            : (filters.types.length === 0 || filters.types.includes(type));
+        const categoryMatch = category === "none"
+            ? filters.includeNoCategory !== false
+            : (filters.categories.length === 0 || filters.categories.includes(category));
+        const deadlineMatch = !!task.endDate || filters.includeNoDeadline !== false;
         return (
         (filters.statuses.length === 0 || filters.statuses.includes(task.status)) &&
-        (filters.priorities.length === 0 || filters.priorities.includes(task.priority ?? "none")) &&
-        (filters.types.length === 0 || filters.types.includes(task.type ?? "none")) &&
-        (filters.categories.length === 0 || filters.categories.includes(task.category ?? "none")) &&
+        priorityMatch &&
+        typeMatch &&
+        categoryMatch &&
+        deadlineMatch &&
         memberMatch &&
         (deadlineFromTime === 0 || (!!task.endDate && getTime(task.endDate) >= deadlineFromTime)) &&
         (deadlineToTime === 0 || (!!task.endDate && getTime(task.endDate) <= deadlineToTime)) &&
@@ -63,14 +79,19 @@ export const PRIORITY_LABELS: Record<TaskPriority, string> = {
 export const capitalizeLabel = (value: string): string =>
     value === "none" ? "None" : value.charAt(0).toUpperCase() + value.slice(1);
 
+// TASK_PRIORITIES omits "none" — charts need it as an explicit bucket.
+const ALL_PRIORITIES: TaskPriority[] = [...TASK_PRIORITIES, "none"];
+
 interface DeadlineCounts {
     onTime: number;
     late: number;
     overdue: number;
     inProgress: number;
+    declined: number;
+    noDeadline: number;
 }
 
-const emptyDeadlineCounts = (): DeadlineCounts => ({ onTime: 0, late: 0, overdue: 0, inProgress: 0 });
+const emptyDeadlineCounts = (): DeadlineCounts => ({ onTime: 0, late: 0, overdue: 0, inProgress: 0, declined: 0, noDeadline: 0 });
 
 const endOfDayMs = (date: Task["endDate"]): number => {
     const d = new Date(getTime(date));
@@ -81,12 +102,17 @@ const endOfDayMs = (date: Task["endDate"]): number => {
 const countDeadlines = (tasks: Task[], nowMs: number): DeadlineCounts => {
     const counts = emptyDeadlineCounts();
     tasks.forEach(task => {
-        if (!task.endDate) return;
+        if (!task.endDate) {
+            counts.noDeadline += 1;
+            return;
+        }
         const deadlineEnd = endOfDayMs(task.endDate);
-        if (task.status === "done") {
+        if (task.status === "declined") {
+            counts.declined += 1;
+        } else if (task.status === "done") {
             if (!task.updatedAt || getTime(task.updatedAt) <= deadlineEnd) counts.onTime += 1;
             else counts.late += 1;
-        } else if (task.status !== "declined") {
+        } else {
             if (deadlineEnd < nowMs) counts.overdue += 1;
             else counts.inProgress += 1;
         }
@@ -94,13 +120,15 @@ const countDeadlines = (tasks: Task[], nowMs: number): DeadlineCounts => {
     return counts;
 };
 
-const toChartPoint = (key: string, label: string, index: number, counts?: DeadlineCounts): ChartDataPoint => ({
-    key,
-    label,
-    value: counts ? counts.onTime + counts.late + counts.overdue + counts.inProgress : 0,
-    color: colorFor(index),
-    ...(counts ?? {}),
-});
+// Deadline status colors used for chart points and legend dots.
+const DEADLINE_COLORS = {
+    onTime: "#22c55e",
+    late: "#f59e0b",
+    overdue: "#ef4444",
+    inProgress: "#0ea5e9",
+    declined: "#64748b",
+    noDeadline: "#94a3b8",
+} as const;
 
 const aggregateByField = <K extends string>(
     tasks: Task[],
@@ -158,11 +186,11 @@ export const aggregateDiagramData = (
         case "status":
             return aggregateByField(tasks, t => t.status, key => STATUS_LABELS[key], TASK_STATUSES);
         case "priority":
-            return aggregateByField(tasks, t => t.priority ?? "none", key => PRIORITY_LABELS[key], TASK_PRIORITIES);
+            return aggregateByField(tasks, t => t.priority || "none", key => PRIORITY_LABELS[key], ALL_PRIORITIES);
         case "type":
-            return aggregateByField(tasks, t => t.type ?? "none", capitalizeLabel, TASK_TYPES);
+            return aggregateByField(tasks, t => t.type || "none", capitalizeLabel, TASK_TYPES);
         case "category":
-            return aggregateByField(tasks, t => t.category ?? "none", capitalizeLabel, TASK_CATEGORIES);
+            return aggregateByField(tasks, t => t.category || "none", capitalizeLabel, TASK_CATEGORIES);
         case "member":
             return aggregateByMember(tasks, members).map((g, i) => ({
                 key: g.key,
@@ -173,16 +201,13 @@ export const aggregateDiagramData = (
         case "deadlines_overall": {
             const counts = countDeadlines(tasks, nowMs);
             return [
-                { key: "on_time", label: "On Time", value: counts.onTime, color: colorFor(0), onTime: counts.onTime, late: 0, overdue: 0, inProgress: 0 },
-                { key: "completed_late", label: "Completed Late", value: counts.late, color: colorFor(1), onTime: 0, late: counts.late, overdue: 0, inProgress: 0 },
-                { key: "overdue", label: "Overdue", value: counts.overdue, color: colorFor(2), onTime: 0, late: 0, overdue: counts.overdue, inProgress: 0 },
-                { key: "in_progress", label: "In Progress (Within Deadline)", value: counts.inProgress, color: colorFor(3), onTime: 0, late: 0, overdue: 0, inProgress: counts.inProgress },
+                { key: "on_time", label: "On Time", value: counts.onTime, color: DEADLINE_COLORS.onTime, onTime: counts.onTime, late: 0, overdue: 0, inProgress: 0, declined: 0, noDeadline: 0 },
+                { key: "completed_late", label: "Late", value: counts.late, color: DEADLINE_COLORS.late, onTime: 0, late: counts.late, overdue: 0, inProgress: 0, declined: 0, noDeadline: 0 },
+                { key: "overdue", label: "Overdue", value: counts.overdue, color: DEADLINE_COLORS.overdue, onTime: 0, late: 0, overdue: counts.overdue, inProgress: 0, declined: 0, noDeadline: 0 },
+                { key: "in_progress", label: "Within Deadline", value: counts.inProgress, color: DEADLINE_COLORS.inProgress, onTime: 0, late: 0, overdue: 0, inProgress: counts.inProgress, declined: 0, noDeadline: 0 },
+                { key: "declined", label: "Declined", value: counts.declined, color: DEADLINE_COLORS.declined, onTime: 0, late: 0, overdue: 0, inProgress: 0, declined: counts.declined, noDeadline: 0 },
+                { key: "no_deadline", label: "No deadline", value: counts.noDeadline, color: DEADLINE_COLORS.noDeadline, onTime: 0, late: 0, overdue: 0, inProgress: 0, declined: 0, noDeadline: counts.noDeadline },
             ].filter(p => p.value > 0);
         }
-        case "deadlines_by_member":
-            return aggregateByMember(tasks, members).map((g, i) => {
-                const counts = countDeadlines(g.tasks, nowMs);
-                return toChartPoint(g.key, g.label, i, counts);
-            });
     }
 };

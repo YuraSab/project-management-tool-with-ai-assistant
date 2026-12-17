@@ -30,7 +30,7 @@ interface DiagramSettingsModalProps {
 
 const CHART_TYPE_OPTIONS: readonly DiagramChartType[] = ["bar", "pie", "donut", "line"];
 const METRIC_OPTIONS: readonly DiagramMetric[] = [
-    "status", "member", "category", "type", "priority", "deadlines_overall", "deadlines_by_member",
+    "status", "member", "category", "type", "priority", "deadlines_overall",
 ];
 
 const toggleValue = <T,>(list: T[], value: T): T[] =>
@@ -310,6 +310,32 @@ const DiagramSettingsModal = ({ diagram, mode, tasks, members, onSave, onDelete,
                             labelOf={capitalizeLabel}
                             onToggle={(value) => updateFilters({ categories: toggleValue(effectiveSelection(draft.filters.categories, TASK_CATEGORIES), value) })}
                         />
+
+                        <div className={styles.field}>
+                            <Title text="Empty values:" />
+                            <div className={styles.badgeRow}>
+                                <NoStatusCheckBox
+                                    text="No type"
+                                    checked={draft.filters.includeNoType !== false}
+                                    onChange={(checked) => updateFilters({ includeNoType: checked })}
+                                />
+                                <NoStatusCheckBox
+                                    text="No category"
+                                    checked={draft.filters.includeNoCategory !== false}
+                                    onChange={(checked) => updateFilters({ includeNoCategory: checked })}
+                                />
+                                <NoStatusCheckBox
+                                    text="No priority"
+                                    checked={draft.filters.includeNoPriority !== false}
+                                    onChange={(checked) => updateFilters({ includeNoPriority: checked })}
+                                />
+                                <NoStatusCheckBox
+                                    text="No deadline"
+                                    checked={draft.filters.includeNoDeadline !== false}
+                                    onChange={(checked) => updateFilters({ includeNoDeadline: checked })}
+                                />
+                            </div>
+                        </div>
                     </div>
                 </div>
 

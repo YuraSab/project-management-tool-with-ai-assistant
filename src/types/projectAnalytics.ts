@@ -11,8 +11,7 @@ export type DiagramMetric =
     | "category"
     | "type"
     | "priority"
-    | "deadlines_overall"
-    | "deadlines_by_member";
+    | "deadlines_overall";
 
 export interface DiagramFilters {
     deadlineFrom: string; // YYYY-MM-DD, filters by task.endDate
@@ -25,6 +24,12 @@ export interface DiagramFilters {
     includeUnassigned: boolean;
     types: TaskType[];
     categories: TaskCategory[];
+    // Include tasks whose type/category/priority is unset or "none".
+    // Missing flags in older saved configs are treated as `true`.
+    includeNoType: boolean;
+    includeNoCategory: boolean;
+    includeNoPriority: boolean;
+    includeNoDeadline: boolean;
 }
 
 export interface DiagramConfig {
@@ -51,6 +56,7 @@ export interface ChartDataPoint {
     late?: number;
     overdue?: number;
     inProgress?: number;
+    declined?: number;
 }
 
 export const EMPTY_DIAGRAM_FILTERS: DiagramFilters = {
@@ -64,6 +70,10 @@ export const EMPTY_DIAGRAM_FILTERS: DiagramFilters = {
     includeUnassigned: false,
     types: [],
     categories: [],
+    includeNoType: true,
+    includeNoCategory: true,
+    includeNoPriority: true,
+    includeNoDeadline: true,
 };
 
 export const DEFAULT_DIAGRAM_FILTERS: DiagramFilters = {

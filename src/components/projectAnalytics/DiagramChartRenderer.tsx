@@ -9,7 +9,6 @@ import styles from "./DiagramChartRenderer.module.css";
 interface DiagramChartRendererProps {
     chartType: DiagramChartType;
     data: ChartDataPoint[];
-    stacked?: boolean;
     expanded?: boolean;
 }
 
@@ -26,13 +25,6 @@ interface ChartTooltipProps {
     payload?: TooltipPayloadItem[];
     label?: string | number;
 }
-
-const DEADLINE_SERIES = [
-    { dataKey: "onTime", name: "On Time", color: "#22c55e" },
-    { dataKey: "late", name: "Completed Late", color: "#f59e0b" },
-    { dataKey: "overdue", name: "Overdue", color: "#ef4444" },
-    { dataKey: "inProgress", name: "In Progress", color: "#0ea5e9" },
-] as const;
 
 const cssVar = (name: string, fallback: string): string => {
     if (typeof document === "undefined") return fallback;
@@ -86,7 +78,7 @@ const ChartTooltip = ({ active, payload, label }: ChartTooltipProps) => {
     );
 };
 
-const DiagramChartRenderer = ({ chartType, data, stacked = false, expanded = false }: DiagramChartRendererProps) => {
+const DiagramChartRenderer = ({ chartType, data, expanded = false }: DiagramChartRendererProps) => {
     const isNarrowViewport = useMediaQuery("(max-width: 768px)");
     const hideXTicks = isNarrowViewport;
 
@@ -175,35 +167,6 @@ const DiagramChartRenderer = ({ chartType, data, stacked = false, expanded = fal
                                 isAnimationActive={false}
                             />
                         </LineChart>
-                    </ResponsiveContainer>
-                </div>
-                <ChartLegend data={data} />
-            </div>
-        );
-    }
-
-    if (stacked) {
-        return (
-            <div className={`${styles.chart} ${expanded ? styles.expanded : ""}`.trim()}>
-                <div className={styles.chartPlot}>
-                    <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
-                            {cartesianGrid}
-                            {xAxis}
-                            {yAxis}
-                            {tooltip}
-                            {DEADLINE_SERIES.map(series => (
-                                <Bar
-                                    key={series.dataKey}
-                                    dataKey={series.dataKey}
-                                    name={series.name}
-                                    stackId="deadlines"
-                                    fill={series.color}
-                                    radius={[3, 3, 0, 0]}
-                                    isAnimationActive={false}
-                                />
-                            ))}
-                        </BarChart>
                     </ResponsiveContainer>
                 </div>
                 <ChartLegend data={data} />
