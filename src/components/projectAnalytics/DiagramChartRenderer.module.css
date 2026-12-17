@@ -28,6 +28,58 @@
     height: 100%;
 }
 
+.chart.expanded,
+.pieLayout.expanded {
+    height: 100%;
+    min-height: 0;
+}
+
+.pieLayout.expanded .pieChart {
+    flex: 1;
+    height: 100%;
+    min-height: 200px;
+}
+
+/* ======== EXPANDED (ZOOM OVERLAY) TYPOGRAPHY ======== */
+
+.expanded .legend {
+    font-size: 14px;
+    gap: 8px 18px;
+    padding: 4px 16px 0;
+}
+
+.expanded .legendItem {
+    gap: 8px;
+}
+
+.expanded .legendDot {
+    width: 12px;
+    height: 12px;
+}
+
+.expanded .legend.pieLegend {
+    width: 200px;
+    gap: 10px;
+}
+
+.expanded .tooltip {
+    font-size: 14px;
+    padding: 10px 14px;
+}
+
+.expanded .tooltipDot {
+    width: 10px;
+    height: 10px;
+}
+
+.expanded .tooltipTitle {
+    margin-bottom: 8px;
+}
+
+.expanded .tooltipRow {
+    margin-top: 6px;
+}
+
 .chart:focus,
 .chart:focus-visible,
 .chart :focus,

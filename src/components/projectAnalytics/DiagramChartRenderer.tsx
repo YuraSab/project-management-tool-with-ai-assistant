@@ -10,6 +10,7 @@ interface DiagramChartRendererProps {
     chartType: DiagramChartType;
     data: ChartDataPoint[];
     stacked?: boolean;
+    expanded?: boolean;
 }
 
 interface TooltipPayloadItem {
@@ -85,7 +86,7 @@ const ChartTooltip = ({ active, payload, label }: ChartTooltipProps) => {
     );
 };
 
-const DiagramChartRenderer = ({ chartType, data, stacked = false }: DiagramChartRendererProps) => {
+const DiagramChartRenderer = ({ chartType, data, stacked = false, expanded = false }: DiagramChartRendererProps) => {
     const isNarrowViewport = useMediaQuery("(max-width: 768px)");
     const hideXTicks = isNarrowViewport;
 
@@ -96,7 +97,7 @@ const DiagramChartRenderer = ({ chartType, data, stacked = false }: DiagramChart
     const textColor = cssVar("--color-text-primary", "#000000");
     const gridColor = cssVar("--color-border", "#e5e7eb");
     const accentColor = cssVar("--color-blue", "#3b82f6");
-    const axisTick = { fontSize: 13, fill: textColor, fontWeight: 600 };
+    const axisTick = { fontSize: expanded ? 16 : 13, fill: textColor, fontWeight: 600 };
 
     const cartesianGrid = (
         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} strokeOpacity={0.5} vertical={false} />
@@ -108,11 +109,11 @@ const DiagramChartRenderer = ({ chartType, data, stacked = false }: DiagramChart
             tickLine={false}
             axisLine={false}
             interval="preserveStartEnd"
-            height={hideXTicks ? 8 : 52}
+            height={hideXTicks ? 8 : expanded ? 64 : 52}
         />
     );
     const yAxis = (
-        <YAxis allowDecimals={false} tick={axisTick} tickLine={false} axisLine={false} width={48} />
+        <YAxis allowDecimals={false} tick={axisTick} tickLine={false} axisLine={false} width={expanded ? 56 : 48} />
     );
     const tooltip = (
         <Tooltip
@@ -126,7 +127,7 @@ const DiagramChartRenderer = ({ chartType, data, stacked = false }: DiagramChart
 
     if (chartType === "pie" || chartType === "donut") {
         return (
-            <div className={styles.pieLayout}>
+            <div className={`${styles.pieLayout} ${expanded ? styles.expanded : ""}`.trim()}>
                 <div className={styles.pieChart}>
                     <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
@@ -155,7 +156,7 @@ const DiagramChartRenderer = ({ chartType, data, stacked = false }: DiagramChart
 
     if (chartType === "line") {
         return (
-            <div className={styles.chart}>
+            <div className={`${styles.chart} ${expanded ? styles.expanded : ""}`.trim()}>
                 <div className={styles.chartPlot}>
                     <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
@@ -183,7 +184,7 @@ const DiagramChartRenderer = ({ chartType, data, stacked = false }: DiagramChart
 
     if (stacked) {
         return (
-            <div className={styles.chart}>
+            <div className={`${styles.chart} ${expanded ? styles.expanded : ""}`.trim()}>
                 <div className={styles.chartPlot}>
                     <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
@@ -211,7 +212,7 @@ const DiagramChartRenderer = ({ chartType, data, stacked = false }: DiagramChart
     }
 
     return (
-        <div className={styles.chart}>
+        <div className={`${styles.chart} ${expanded ? styles.expanded : ""}`.trim()}>
             <div className={styles.chartPlot}>
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
