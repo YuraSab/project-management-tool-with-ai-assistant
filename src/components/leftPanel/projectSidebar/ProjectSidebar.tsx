@@ -1,8 +1,10 @@
 import React, { lazy, Suspense } from "react";
-import { AlignJustify, Settings } from "lucide-react";
+import { Settings } from "lucide-react";
 import { Role } from "../../../types/user";
 import { useProjectControlStore } from "../../../store/projectControlStore";
 import { useProfileStore } from "../../../store/profileStore";
+import BurgerMenu from "../../burgerMenu/BurgerMenu";
+import ActiveIconWrapper from "../../activeIcon/ActiveIconWrapper";
 import styles from "./ProjectSidebar.module.css";
 
 const LeftPanelInfoBlock = lazy(() => import("../projectFilters/ProjectFilters"));
@@ -17,21 +19,11 @@ const ProjectSidebar: React.FC = () => {
     return (
         <aside className={styles.main} style={{backgroundColor: profile?.theme}}>
             <nav className={styles.navigation}>
-                <button
-                    className={styles.iconBtn}
-                    onClick={() => setIsLeftPanelActive(false)}
-                    type={"button"}
-                >
-                    <AlignJustify size={28}/>
-                </button>
+                <BurgerMenu onClick={() => setIsLeftPanelActive(false)} ariaLabel="Close left panel"/>
                 {profile?.role !== Role.Member && (
-                    <button
-                        className={styles.iconBtn}
-                        onClick={setIsProjectSettingsActive}
-                        type={"button"}
-                    >
+                    <ActiveIconWrapper onClick={setIsProjectSettingsActive} ariaLabel={isProjectSettingsActive ? "Open project filters" : "Open project edit"}>
                         <Settings size={28}/>
-                    </button>
+                    </ActiveIconWrapper>
                 )}
             </nav>
             <div className={`${styles.contentArea} hideScrollbar`}>

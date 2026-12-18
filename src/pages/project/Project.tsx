@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useShallow } from "zustand/react/shallow";
-import { AlignJustify, ChartColumn, Flame, Kanban, LayoutDashboard, ListX, Plus, Settings } from "lucide-react";
+import { ChartColumn, Flame, Kanban, LayoutDashboard, ListX, Plus, Settings } from "lucide-react";
 import { switchRightPanelView } from "../../utils/panelManager";
 import { applyHotTasksFilter, isHotTasksFilterActive } from "../../utils/hotTasks";
 import { useProject } from "../../hooks/project/useProject";
@@ -21,6 +21,7 @@ import KanbanBoard from "../../components/kanban/kanbanBoard/KanbanBoard.tsx";
 import ProjectAnalytics from "../../components/projectAnalytics/ProjectAnalytics";
 import Error from "../../components/error/Error";
 import Loader from "../../components/loader/Loader.tsx";
+import BurgerMenu from "../../components/burgerMenu/BurgerMenu.tsx";
 import styles from './Project.module.css';
 
 const Project = () => {
@@ -65,11 +66,9 @@ const Project = () => {
         isInitialLoad: state.isInitialLoad,
         showUnassignedTasks: state.showUnassignedTasks
     })));
-    const isHotTasksActive = isHotTasksFilterActive(hotTasksFilterState);
 
     const { data: currentProject, isPending: isLoadingProject, isError } = useProject(projectId || "");
     const { data: projectTasks } = useTasks(projectId || '', user?.uid || '');
-    const [dismissedHintProjectId, setDismissedHintProjectId] = useState<string | null>(null);
     
     const canAccess = useMemo(() => {
         if (!user || !currentProject) return false;
@@ -79,7 +78,9 @@ const Project = () => {
     const shouldLoadTaskByUrl = !!taskIdFromUrl && !isLoadingProject && canAccess;
     const { data: taskByUrl, isFetched: isFetchedTaskByUrl, isError: isTaskByUrlError } = useTask(taskIdFromUrl ?? "", { enabled: shouldLoadTaskByUrl });
 
-    const hanldeBurgerMenuClick = () => {
+    const [dismissedHintProjectId, setDismissedHintProjectId] = useState<string | null>(null);
+
+    const handleBurgerMenuClick = () => {
         if (isSinglePanelViewport()) switchRightPanelView("closeAll");
         setIsLeftPanelActive(true);
     }
@@ -141,9 +142,7 @@ const Project = () => {
             )}
             {!showAnalytics && (isLeftPanelActive
                 ? <LeftPanelProject/>
-                : <div onClick={hanldeBurgerMenuClick} className={styles.burgerMenu}>
-                      <AlignJustify size={28}/>
-                  </div>
+                : <BurgerMenu onClick={handleBurgerMenuClick} className={styles.burgerMenu} ariaLabel="Open project panel"/>
             )}
             {showAnalytics
                 ? <ProjectAnalytics projectId={projectId || ''} userId={user?.uid ?? ''} tasks={projectTasks ?? []} memberIds={currentProject?.assignedMembers ?? []} onBack={() => setShowAnalytics(false)}/>
@@ -188,7 +187,7 @@ const Project = () => {
                     <FAB
                         style={{ position: "static" }}
                         onClick={applyHotTasksFilter}
-                        className={`${styles.hotTasksButton} ${isHotTasksActive ? styles.hotTasksActive : ''}`}
+                        className={`${styles.hotTasksButton} ${isHotTasksFilterActive(hotTasksFilterState) ? styles.hotTasksActive : ''}`}
                     >
                         <Flame size={30}/>
                     </FAB>
