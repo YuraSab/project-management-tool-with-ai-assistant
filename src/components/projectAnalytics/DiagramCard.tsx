@@ -65,10 +65,12 @@ const summarizeFilters = (filters: DiagramFilters, memberUids: string[]): { rang
 const DiagramCard = ({ diagram, tasks, members, onOpenSettings }: DiagramCardProps) => {
     const [isExpanded, setIsExpanded] = useState(false);
     const highlightColor = useProfileStore((state) => state.profile?.highlightColor);
+    
     const cardStyle = highlightColor
         ? ({ "--accent": `var(--color-${highlightColor})` } as CSSProperties)
         : undefined;
-    const { data, totalTasks } = useMemo(() => {
+    
+        const { data, totalTasks } = useMemo(() => {
         const filtered = getFilteredTasksForDiagram(tasks, diagram.filters);
         const points: ChartDataPoint[] = aggregateDiagramData(filtered, members, diagram.metric);
         return { data: points, totalTasks: filtered.length };

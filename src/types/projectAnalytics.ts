@@ -1,17 +1,14 @@
-import {
-    TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES,
-    TaskCategory, TaskPriority, TaskStatus, TaskType,
-} from "./task";
+import { TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES, TaskCategory, TaskPriority, TaskStatus, TaskType } from "./task";
 
 export type DiagramChartType = "bar" | "pie" | "donut" | "line";
 
 export type DiagramMetric =
-    | "status"
-    | "member"
-    | "category"
-    | "type"
-    | "priority"
-    | "deadlines_overall";
+    "status" | 
+    "member" | 
+    "category" | 
+    "type" | 
+    "priority" | 
+    "deadlines_overall";
 
 export interface DiagramFilters {
     deadlineFrom: string; // YYYY-MM-DD, filters by task.endDate
@@ -25,7 +22,6 @@ export interface DiagramFilters {
     types: TaskType[];
     categories: TaskCategory[];
     // Include tasks whose type/category/priority is unset or "none".
-    // Missing flags in older saved configs are treated as `true`.
     includeNoType: boolean;
     includeNoCategory: boolean;
     includeNoPriority: boolean;

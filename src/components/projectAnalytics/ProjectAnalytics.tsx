@@ -1,22 +1,19 @@
 import { memo, useEffect, useMemo, useState } from "react";
 import { LayoutDashboard, Plus, Settings2 } from "lucide-react";
-import {
-    createDefaultDiagrams, createDiagramId, DEFAULT_DIAGRAM_FILTERS,
-    DiagramConfig, DiagramUserPreferences,
-} from "../../types/projectAnalytics";
+import { createDefaultDiagrams, createDiagramId, DEFAULT_DIAGRAM_FILTERS, DiagramConfig, DiagramUserPreferences } from "../../types/projectAnalytics";
 import { Task } from "../../types/task";
 import { useProjectUsers } from "../../hooks/project/useProjectUsers";
 import { useProfileStore } from "../../store/profileStore";
 import { useProjectControlStore } from "../../store/projectControlStore";
 import { useAIChatStore } from "../../store/aiChatStore";
 import { FAB } from "../../ui";
-import Loader from "../loader/Loader";
 import { createProjectDiagram, deleteProjectDiagram, getProjectDiagrams, saveProjectDiagrams, updateProjectDiagram } from "../../services/diagramService";
 import { getDiagramPreferences, saveDiagramPreferences } from "../../utils/diagramPreferences";
 import { toast } from "../../utils/toaster.ts";
 import DiagramCard from "./DiagramCard";
 import DiagramSettingsModal from "./DiagramSettingsModal";
 import DiagramsPanel from "./DiagramsPanel";
+import Loader from "../loader/Loader";
 import styles from "./ProjectAnalytics.module.css";
 
 interface ProjectAnalyticsProps {
@@ -36,10 +33,12 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
     const [editingDiagramId, setEditingDiagramId] = useState<string | null>(null);
     const [newDiagram, setNewDiagram] = useState<DiagramConfig | null>(null);
     const [isPanelOpen, setIsPanelOpen] = useState(false);
-    const { data: projectUsers } = useProjectUsers(memberIds);
+
     const theme = useProfileStore((state) => state.profile?.theme);
     const isRightPanelActive = useProjectControlStore((state) => state.isRightPanelActive);
     const isAIChatOpened = useAIChatStore((state) => state.isAIChatOpened);
+
+    const { data: projectUsers } = useProjectUsers(memberIds);
 
     // ======== LOAD DIAGRAMS (FIRESTORE) + LAYOUT PREFS (LOCALSTORAGE) ========
     useEffect(() => {
@@ -49,11 +48,12 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                 const saved = await getProjectDiagrams(projectId);
                 const base = saved.length > 0 ? saved : createDefaultDiagrams();
                 if (cancelled) return;
+                
                 setDiagrams(base);
                 setPrefs(getDiagramPreferences(userId, projectId) ?? EMPTY_PREFS);
                 if (saved.length === 0) {
                     void saveProjectDiagrams(projectId, base).catch(() => {
-                        toast.error("Failed to save default diagrams");
+                        toast.error("Failed to save default diagrams")
                     });
                 }
             } catch {
@@ -86,9 +86,8 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
 
     const hiddenSet = useMemo(() => new Set(prefs.hiddenIds), [prefs.hiddenIds]);
     const visibleDiagrams = useMemo(
-        () => orderedDiagrams.filter(d => d.defaultVisible && !hiddenSet.has(d.id)),
-        [orderedDiagrams, hiddenSet]
-    );
+        () => orderedDiagrams.filter(d => d.defaultVisible && !hiddenSet.has(d.id))
+    , [orderedDiagrams, hiddenSet]);
 
     const editingDiagram = diagrams?.find(d => d.id === editingDiagramId) ?? null;
     const modalDiagram = editingDiagram ?? newDiagram;
@@ -112,19 +111,6 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
         closeModal();
     };
 
-    const handleDeleteDiagram = (id: string) => {
-        void deleteProjectDiagram(projectId, id).catch(() => {
-            toast.error("Failed to delete diagram");
-        });
-        setDiagrams(prev => prev?.filter(d => d.id !== id) ?? null);
-        setPrefs(prev => ({
-            ...prev,
-            order: prev.order.filter(oid => oid !== id),
-            hiddenIds: prev.hiddenIds.filter(hid => hid !== id),
-        }));
-        closeModal();
-    };
-
     const handleAddDiagram = () => {
         setEditingDiagramId(null);
         setNewDiagram({
@@ -136,6 +122,19 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
             defaultVisible: true,
             createdAt: Date.now(),
         });
+    };
+
+    const handleDeleteDiagram = (id: string) => {
+        void deleteProjectDiagram(projectId, id).catch(() => {
+            toast.error("Failed to delete diagram");
+        });
+        setDiagrams(prev => prev?.filter(d => d.id !== id) ?? null);
+        setPrefs(prev => ({
+            ...prev,
+            order: prev.order.filter(oid => oid !== id),
+            hiddenIds: prev.hiddenIds.filter(hid => hid !== id),
+        }));
+        closeModal();
     };
 
     const handleReorder = (order: string[]) => {
@@ -152,13 +151,7 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
         });
     };
 
-    if (!diagrams) {
-        return (
-            <div className={styles.container}>
-                <Loader label="Loading diagrams..." variant="section" />
-            </div>
-        );
-    }
+    if (!diagrams) return <Loader label="Loading diagrams..." variant="section" />;
 
     return (
         <div className={styles.container}>

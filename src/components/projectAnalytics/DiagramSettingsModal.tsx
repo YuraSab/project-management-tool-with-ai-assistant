@@ -1,20 +1,11 @@
 import { CSSProperties, useEffect, useState } from "react";
 import { Trash2, X } from "lucide-react";
-import {
-    DiagramChartType, DiagramConfig, DiagramFilters, DiagramMetric,
-    DEFAULT_DIAGRAM_FILTERS,
-} from "../../types/projectAnalytics";
-import {
-    TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES,
-    Task, TaskCategory, TaskPriority, TaskStatus, TaskType,
-} from "../../types/task";
+import { DiagramChartType, DiagramConfig, DiagramFilters, DiagramMetric, DEFAULT_DIAGRAM_FILTERS } from "../../types/projectAnalytics";
+import { TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES, Task, TaskCategory, TaskPriority, TaskStatus, TaskType } from "../../types/task";
 import { UserProfile, HighlightColor } from "../../types/user";
 import { useProfileStore } from "../../store/profileStore";
 import { formatDateForInput, getTime } from "../../utils/dateFormat";
-import {
-    CustomButton, CustomSelect, CustomUserIcon, DateInput, NoStatusCheckBox,
-    StatusCheckBox, TextInput, Title,
-} from "../../ui";
+import { CustomButton, CustomSelect, CustomUserIcon, DateInput, NoStatusCheckBox, StatusCheckBox, TextInput, Title } from "../../ui";
 import { capitalizeLabel } from "../../utils/projectAnalytics";
 import styles from "./DiagramSettingsModal.module.css";
 
