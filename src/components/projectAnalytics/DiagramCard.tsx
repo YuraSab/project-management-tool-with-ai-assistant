@@ -60,7 +60,11 @@ const DiagramCard = ({ diagram, tasks, members, onOpenSettings }: DiagramCardPro
         return { data: points, totalTasks: filtered.length };
     }, [tasks, members, diagram.filters, diagram.metric]);
 
-    const { ranges, extraCount } = summarizeFilters(diagram.filters, members.map(m => m.uid));
+    const memberUids = useMemo(() => members.map(m => m.uid), [members]);
+    const { ranges, extraCount } = useMemo(
+        () => summarizeFilters(diagram.filters, memberUids),
+        [diagram.filters, memberUids]
+    );
 
     return (
         <article className={styles.card} style={cardStyle}>

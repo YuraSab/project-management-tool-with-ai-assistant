@@ -102,8 +102,10 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
 
     const handleSaveDiagram = (updated: DiagramConfig) => {
         const persist = isCreateMode ? createProjectDiagram : updateProjectDiagram;
+        const snapshot = diagrams;
         void persist(projectId, updated).catch(() => {
             toast.error(isCreateMode ? "Failed to add diagram" : "Failed to save diagram");
+            setDiagrams(snapshot);
         });
         if (isCreateMode) {
             setDiagrams(prev => (prev ? [...prev, updated] : [updated]));
@@ -120,15 +122,26 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
             name: "New Diagram",
             chartType: "bar",
             metric: "status",
-            filters: { ...DEFAULT_DIAGRAM_FILTERS },
+            filters: {
+                ...DEFAULT_DIAGRAM_FILTERS,
+                statuses: [...DEFAULT_DIAGRAM_FILTERS.statuses],
+                priorities: [...DEFAULT_DIAGRAM_FILTERS.priorities],
+                types: [...DEFAULT_DIAGRAM_FILTERS.types],
+                categories: [...DEFAULT_DIAGRAM_FILTERS.categories],
+                memberIds: [...DEFAULT_DIAGRAM_FILTERS.memberIds],
+            },
             defaultVisible: true,
             createdAt: Date.now(),
         });
     };
 
     const handleDeleteDiagram = (id: string) => {
+        const diagramsSnapshot = diagrams;
+        const prefsSnapshot = prefs;
         void deleteProjectDiagram(projectId, id).catch(() => {
             toast.error("Failed to delete diagram");
+            setDiagrams(diagramsSnapshot);
+            setPrefs(prefsSnapshot);
         });
         setDiagrams(prev => prev?.filter(d => d.id !== id) ?? null);
         setPrefs(prev => ({
@@ -174,7 +187,7 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
             )}
             {modalDiagram && (
                 <DiagramSettingsModal
-                    key={modalDiagram.id}
+                    key={`${isCreateMode ? "create" : "edit"}:${modalDiagram.id}`}
                     diagram={modalDiagram}
                     mode={isCreateMode ? "create" : "edit"}
                     tasks={tasks}

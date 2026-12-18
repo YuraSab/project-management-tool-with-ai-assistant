@@ -1,4 +1,4 @@
-import { CSSProperties } from "react";
+import { CSSProperties, useMemo } from "react";
 import { DragDropContext, Draggable, Droppable, DropResult } from "@hello-pangea/dnd";
 import { Eye, EyeOff, GripVertical, X } from "lucide-react";
 import { DiagramConfig } from "../../types/projectAnalytics";
@@ -16,7 +16,7 @@ interface DiagramsPanelProps {
 
 
 const DiagramsPanel = ({ diagrams, hiddenIds, onReorder, onToggleVisibility, onClose }: DiagramsPanelProps) => {
-    const hiddenSet = new Set(hiddenIds);
+    const hiddenSet = useMemo(() => new Set(hiddenIds), [hiddenIds]);
     const highlightColor = useProfileStore((state) => state.profile?.highlightColor);
     const panelStyle = highlightColor
         ? ({ "--accent": `var(--color-${highlightColor})` } as CSSProperties)
