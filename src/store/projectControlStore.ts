@@ -33,6 +33,8 @@ export interface ProjectControlState {
     closePanels: () => void;
     showDeclined: boolean;
     setShowDeclined: (value: boolean) => void;
+    showAnalytics: boolean;
+    setShowAnalytics: (value: boolean) => void;
     // ---- FILTERS ----
     statusFilter: TaskStatus[];
     setStatusFilter: (value: TaskStatus) => void;
@@ -105,6 +107,8 @@ export const useProjectControlStore = create<ProjectControlState>((set) => ({
     }),
     showDeclined: false,
     setShowDeclined: (value) => set({ showDeclined: value }),
+    showAnalytics: false,
+    setShowAnalytics: (value) => set({ showAnalytics: value }),
     // ---- FILTERS ----
     statusFilter: [...TASK_ACTIVE_STATUSES],
     setStatusFilter: (value) => set((state) => ({ statusFilter: toggleItem(state.statusFilter, value) })),
@@ -190,6 +194,7 @@ const pickProjectControls = (state: ProjectControlState): ProjectControlsData =>
     showHotTasks: state.showHotTasks,
     isInitialLoad: state.isInitialLoad,
     showDeclined: state.showDeclined,
+    showAnalytics: state.showAnalytics,
 });
 
 const PERSISTED_CONTROL_KEYS = Object.keys(INITIAL_PROJECT_CONTROLS) as (keyof ProjectControlsData)[];

@@ -1,0 +1,13 @@
+.activeIconWrapper {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.activeIconWrapper svg:hover {
+    transition: color 0.15s ease;
+}
+
+.activeIconWrapper svg:hover {
+    color: var(--accent, var(--color-text-primary));
+}

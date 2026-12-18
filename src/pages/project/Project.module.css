@@ -21,6 +21,7 @@
 }
 
 .burgerMenu {
+    display: inline-flex;
     padding: 35px 0 0 15px;
 }
 

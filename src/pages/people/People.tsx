@@ -8,6 +8,7 @@ import { CustomUserIcon, CopyIcon } from '../../ui';
 import SearchMember from "../../components/searchMember/SearchMember";
 import styles from "./People.module.css";
 import Loader from "../../components/loader/Loader";
+import ActiveIconWrapper from "../../components/activeIcon/ActiveIconWrapper";
 
 const People = () => {
     const { profile, editProfile } = useProfileStore(useShallow((state) => ({
@@ -55,11 +56,13 @@ const People = () => {
                                         </div>
                                     </div>
                                     <div className={styles.buttonsContainer}>
-                                        <CopyIcon
-                                            copyValue={m.email ?? ''}
-                                            toastValue={'Email copied!'}
-                                            size={20}
-                                        />
+                                        <ActiveIconWrapper onClick={() => {}} ariaLabel="Copy user email">
+                                            <CopyIcon
+                                                copyValue={m.email ?? ''}
+                                                toastValue={'Email copied!'}
+                                                size={20}
+                                            />
+                                        </ActiveIconWrapper>
                                         <UserMinus
                                             size={28}
                                             className={`${styles.deleteBtn}`}
