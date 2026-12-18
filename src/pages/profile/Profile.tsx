@@ -8,8 +8,9 @@ import { useUser } from "../../hooks/users/useUser";
 import { useUpdateUser } from "../../hooks/users/useUpdateUser";
 import { useProfileStore } from "../../store/profileStore";
 import { Title, FormTextInput, DisabledField, CustomButton, CustomForm, CustomUserIcon, CustomColorIcon } from '../../ui';
-import styles from './Profile.module.css';
 import Loader from '../../components/loader/Loader';
+import ActiveIconWrapper from '../../components/activeIcon/ActiveIconWrapper';
+import styles from './Profile.module.css';
 
 const Profile = () => {
     const logout = useLogout();
@@ -59,7 +60,9 @@ const Profile = () => {
         <CustomForm onSubmit={handleUpdateProfile} className={styles.mainBlock} disabled={isPending}>
             <div  className={styles.logoutBlock}>
                 <Title text='Avatar' style={{ paddingTop: 0 }}/>
-                <LogOut onClick={logout}/>
+                <ActiveIconWrapper onClick={logout} ariaLabel="Logout">
+                    <LogOut/>
+                </ActiveIconWrapper>
             </div>
             <CustomUserIcon backgroundColor={iconColor} title={displayName.trim() ? displayName.trim()[0] : 'U'} style={{ marginTop: 4 }}/>
             <Title text='ID'/>

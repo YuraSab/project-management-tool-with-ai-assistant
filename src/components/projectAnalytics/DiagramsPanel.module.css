@@ -1,0 +1,150 @@
+.backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+    z-index: 1100;
+}
+
+.panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(320px, 88vw);
+    background-color: var(--color-card);
+    border-left: var(--border-default);
+    box-shadow: var(--block-shadow);
+    display: flex;
+    flex-direction: column;
+    z-index: 1101;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: var(--border-default);
+}
+
+.title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.closeButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+}
+
+.closeButton:hover {
+    background-color: var(--disabled-background);
+    color: var(--color-text-primary);
+}
+
+.list {
+    list-style: none;
+    margin: 0;
+    padding: 8px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.list::-webkit-scrollbar {
+    display: none;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background-color: var(--disabled-background);
+    cursor: grab;
+    transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.rowDragging {
+    cursor: grabbing;
+    border-color: var(--accent, var(--color-blue));
+    box-shadow: var(--block-shadow);
+    opacity: 0.9;
+}
+
+.rowHidden {
+    opacity: 0.55;
+}
+
+.dragHandle {
+    display: flex;
+    align-items: center;
+    color: var(--color-text-tertiary, var(--color-text-secondary));
+    flex-shrink: 0;
+}
+
+.eyeButton {
+    cursor: pointer;
+}
+
+.rowText {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.rowName {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rowMetric {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+}
+
+.eyeButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+}
+
+.eyeButton:hover {
+    background-color: var(--color-card);
+    color: var(--color-text-primary);
+}
+
+.empty {
+    padding: 16px;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    text-align: center;
+}

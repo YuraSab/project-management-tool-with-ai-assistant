@@ -1,16 +1,13 @@
+// Recursively removes `undefined` fields without mutating the input.
+// Used before Firestore writes, which reject `undefined` values.
 export const stripUndefined = <T>(value: T): T => {
-    if (Array.isArray(value)) {
-        return value
-            .filter((e) => e !== undefined)
-            .map((e) => stripUndefined(e)) as T;
-    }
+    if (Array.isArray(value)) return value.map(stripUndefined) as T;
     if (typeof value === "object" && value !== null) {
-        const cleaned: Record<string, unknown> = {};
-        for (let [k, v] of Object.entries(value   )) {
-            if (v !== undefined)
-                cleaned[k] = stripUndefined(v);
-        }
-        return cleaned as T;
+        return Object.fromEntries(
+            Object.entries(value as Record<string, unknown>)
+                .filter(([, v]) => v !== undefined)
+                .map(([k, v]) => [k, stripUndefined(v)])
+        ) as T;
     }
     return value;
-}
+};

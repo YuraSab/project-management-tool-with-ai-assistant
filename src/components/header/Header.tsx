@@ -1,9 +1,9 @@
 import { useState}  from "react";
-import { Menu, X } from "lucide-react";
 import { HighlightColor, IconColor } from "../../types/user.ts";
 import { getColor } from "../../utils/colorThemeSelector.ts";
 import { useProfileStore } from "../../store/profileStore.ts";
 import { CustomUserIcon, CustomNavLink } from '../../ui';
+import BurgerMenu from "../burgerMenu/BurgerMenu.tsx";
 import styles from "./Header.module.css";
 
 const Header = () => {
@@ -14,14 +14,17 @@ const Header = () => {
 
     return (
         <header className={styles.main} style={{ borderColor: getColor(highlightColor) }}>
-            <button
-                className={styles.burgerBtn}
+            <BurgerMenu
                 onClick={() => setIsMenuOpen((prev) => !prev)}
-                aria-label="Toggle Navigation"
-            >
-                {isMenuOpen ? <X size={26}/> : <Menu size={26}/>}
-            </button>
-            {isMenuOpen && <div className={styles.backdrop} onClick={() => setIsMenuOpen(false)}></div>}
+                ariaLabel={isMenuOpen ? "Close menu" : "Open menu"}
+                variant="toggle"
+                isOpen={isMenuOpen}
+                size={26}
+                className={styles.burgerBtn}
+            />
+            {isMenuOpen && (
+                <div className={styles.backdrop} onClick={() => setIsMenuOpen(false)}></div>
+            )}
             <nav className={`${styles.navigation} ${isMenuOpen ? styles.navigationOpen : ''}`}>
                 <CustomNavLink to="/projects" onClick={() => setIsMenuOpen(false)}>
                     Projects

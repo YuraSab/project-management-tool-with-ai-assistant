@@ -25,6 +25,7 @@ const pickHotTasksSnapshot = (store: ReturnType<typeof useProjectControlStore.ge
     categoriesFilter: store.categoriesFilter,
     sortValue: store.sortValue,
     isInitialLoad: store.isInitialLoad,
+    showAnalytics: store.showAnalytics,
 });
 
 export const isHotTasksFilterActive = (state: HotTasksFilterState = useProjectControlStore.getState()): boolean => {
