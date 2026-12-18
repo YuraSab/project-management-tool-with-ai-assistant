@@ -1,7 +1,8 @@
 import { CSSProperties } from "react";
 import { DragDropContext, Draggable, Droppable, DropResult } from "@hello-pangea/dnd";
 import { Eye, EyeOff, GripVertical, X } from "lucide-react";
-import { DiagramConfig, DiagramMetric } from "../../types/projectAnalytics";
+import { DiagramConfig } from "../../types/projectAnalytics";
+import { METRIC_LABELS } from "../../constants/projectAnalytics";
 import { useProfileStore } from "../../store/profileStore";
 import styles from "./DiagramsPanel.module.css";
 
@@ -13,14 +14,6 @@ interface DiagramsPanelProps {
     onClose: () => void;
 }
 
-const METRIC_LABELS: Record<DiagramMetric, string> = {
-    status: "Status",
-    member: "Member",
-    category: "Category",
-    type: "Type",
-    priority: "Priority",
-    deadlines_overall: "Deadlines",
-};
 
 const DiagramsPanel = ({ diagrams, hiddenIds, onReorder, onToggleVisibility, onClose }: DiagramsPanelProps) => {
     const hiddenSet = new Set(hiddenIds);

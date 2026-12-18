@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo, useState } from "react";
 import { LayoutDashboard, Plus, Settings2 } from "lucide-react";
-import { createDefaultDiagrams, createDiagramId, DEFAULT_DIAGRAM_FILTERS, DiagramConfig, DiagramUserPreferences } from "../../types/projectAnalytics";
+import { DiagramConfig, DiagramUserPreferences } from "../../types/projectAnalytics";
+import { createDefaultDiagrams, createDiagramId, DEFAULT_DIAGRAM_FILTERS } from "../../constants/projectAnalytics";
 import { Task } from "../../types/task";
 import { useProjectUsers } from "../../hooks/project/useProjectUsers";
 import { useProfileStore } from "../../store/profileStore";
@@ -8,7 +9,7 @@ import { useProjectControlStore } from "../../store/projectControlStore";
 import { useAIChatStore } from "../../store/aiChatStore";
 import { FAB } from "../../ui";
 import { createProjectDiagram, deleteProjectDiagram, getProjectDiagrams, saveProjectDiagrams, updateProjectDiagram } from "../../services/diagramService";
-import { getDiagramPreferences, saveDiagramPreferences } from "../../utils/diagramPreferences";
+import { getDiagramPreferences, saveDiagramPreferences } from "../../localStorageServices/diagramPreferencesService";
 import { toast } from "../../utils/toaster.ts";
 import DiagramCard from "./DiagramCard";
 import DiagramSettingsModal from "./DiagramSettingsModal";
@@ -39,6 +40,7 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
     const isAIChatOpened = useAIChatStore((state) => state.isAIChatOpened);
 
     const { data: projectUsers } = useProjectUsers(memberIds);
+    const members = useMemo(() => projectUsers ?? [], [projectUsers]);
 
     // ======== LOAD DIAGRAMS (FIRESTORE) + LAYOUT PREFS (LOCALSTORAGE) ========
     useEffect(() => {
@@ -164,7 +166,7 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                             key={diagram.id}
                             diagram={diagram}
                             tasks={tasks}
-                            members={projectUsers ?? []}
+                            members={members}
                             onOpenSettings={() => { setNewDiagram(null); setEditingDiagramId(diagram.id); }}
                         />
                     ))}
@@ -176,7 +178,7 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                     diagram={modalDiagram}
                     mode={isCreateMode ? "create" : "edit"}
                     tasks={tasks}
-                    members={projectUsers ?? []}
+                    members={members}
                     onSave={handleSaveDiagram}
                     onDelete={() => handleDeleteDiagram(modalDiagram.id)}
                     onClose={closeModal}
@@ -197,7 +199,7 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                 </FAB>
                 <FAB
                     style={{ position: "static", backgroundColor: isPanelOpen ? "#10b981" : undefined }}
-                    onClick={() => setIsPanelOpen(!isPanelOpen)}
+                    onClick={() => setIsPanelOpen(prev => !prev)}
                     title="Diagrams panel"
                     aria-label="Diagrams panel"
                 >

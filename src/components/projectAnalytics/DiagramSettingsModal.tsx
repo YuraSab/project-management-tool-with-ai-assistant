@@ -1,12 +1,14 @@
 import { CSSProperties, useEffect, useState } from "react";
 import { Trash2, X } from "lucide-react";
-import { DiagramChartType, DiagramConfig, DiagramFilters, DiagramMetric, DEFAULT_DIAGRAM_FILTERS } from "../../types/projectAnalytics";
+import { DiagramChartType, DiagramConfig, DiagramFilters, DiagramMetric } from "../../types/projectAnalytics";
+import { ALL_PRIORITIES, DEFAULT_DIAGRAM_FILTERS, DIAGRAM_METRICS } from "../../constants/projectAnalytics";
 import { TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES, Task, TaskCategory, TaskPriority, TaskStatus, TaskType } from "../../types/task";
 import { UserProfile, HighlightColor } from "../../types/user";
 import { useProfileStore } from "../../store/profileStore";
 import { formatDateForInput, getTime } from "../../utils/dateFormat";
 import { CustomButton, CustomSelect, CustomUserIcon, DateInput, NoStatusCheckBox, StatusCheckBox, TextInput, Title } from "../../ui";
 import { capitalizeLabel } from "../../utils/projectAnalytics";
+import ChipGroup from "./ChipGroup";
 import styles from "./DiagramSettingsModal.module.css";
 
 interface DiagramSettingsModalProps {
@@ -20,48 +22,10 @@ interface DiagramSettingsModalProps {
 }
 
 const CHART_TYPE_OPTIONS: readonly DiagramChartType[] = ["bar", "pie", "donut", "line"];
-const METRIC_OPTIONS: readonly DiagramMetric[] = [
-    "status", "member", "category", "type", "priority", "deadlines_overall",
-];
+const METRIC_OPTIONS = DIAGRAM_METRICS;
 
 const toggleValue = <T,>(list: T[], value: T): T[] =>
     list.includes(value) ? list.filter(item => item !== value) : [...list, value];
-
-interface ChipGroupProps<T extends string> {
-    label: string;
-    options: readonly T[];
-    selected: T[];
-    fallback?: readonly T[];
-    labelOf: (value: T) => string;
-    onToggle: (value: T) => void;
-}
-
-const ChipGroup = <T extends string>({ label, options, selected, fallback, labelOf, onToggle }: ChipGroupProps<T>) => {
-    const effective = selected.length > 0 ? selected : [...(fallback ?? [])];
-    return (
-        <div className={styles.field}>
-            <Title text={label} />
-            <div className={styles.chips}>
-                {options.map(option => {
-                    const active = effective.includes(option);
-                    return (
-                        <button
-                            key={option}
-                            type="button"
-                            className={`${styles.chip} ${active ? styles.chipActive : ""}`}
-                            aria-pressed={active}
-                            onClick={() => onToggle(option)}
-                        >
-                            {labelOf(option)}
-                        </button>
-                    );
-                })}
-            </div>
-        </div>
-    );
-};
-
-const ALL_PRIORITIES: TaskPriority[] = [...TASK_PRIORITIES, "none"];
 
 const coversAll = <T,>(selected: readonly T[], all: readonly T[]): boolean =>
     all.every(value => selected.includes(value));

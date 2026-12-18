@@ -1,6 +1,7 @@
 import { getTime } from "./dateFormat";
 import { ChartDataPoint, DiagramFilters, DiagramMetric } from "../types/projectAnalytics";
-import { TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES, Task, TaskPriority, TaskStatus } from "../types/task";
+import { ALL_PRIORITIES } from "../constants/projectAnalytics";
+import { TASK_CATEGORIES, TASK_STATUSES, TASK_TYPES, Task, TaskPriority, TaskStatus } from "../types/task";
 import { UserProfile } from "../types/user";
 
 const endOfDayTime = (date: string): number => {
@@ -78,9 +79,6 @@ export const PRIORITY_LABELS: Record<TaskPriority, string> = {
 
 export const capitalizeLabel = (value: string): string =>
     value === "none" ? "None" : value.charAt(0).toUpperCase() + value.slice(1);
-
-// TASK_PRIORITIES omits "none" — charts need it as an explicit bucket.
-const ALL_PRIORITIES: TaskPriority[] = [...TASK_PRIORITIES, "none"];
 
 interface DeadlineCounts {
     onTime: number;

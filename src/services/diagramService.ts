@@ -1,13 +1,13 @@
 import { collection, deleteDoc, doc, getDocs, setDoc, writeBatch } from "firebase/firestore";
 import { db } from "../firebase";
+import { DIAGRAM_METRICS } from "../constants/projectAnalytics";
 import { DiagramConfig, DiagramMetric } from "../types/projectAnalytics";
+import { stripUndefined } from "../utils/stripUndefined";
 
 // Project Analytics diagrams are stored as individual documents in the
 // project-scoped subcollection: projects/{projectId}/analyticsDiagrams/{diagramId}
-// (Firestore paths must alternate collection/document — a nested
-// "analytics/diagrams" pair would be an invalid document path.)
 // Personal ordering/visibility overrides live in localStorage
-// (see src/utils/diagramPreferences.ts).
+// (see src/localStorageServices/diagramPreferencesService.ts).
 
 const diagramsCollection = (projectId: string) =>
     collection(db, "projects", projectId, "analyticsDiagrams");
@@ -15,16 +15,11 @@ const diagramsCollection = (projectId: string) =>
 const diagramDoc = (projectId: string, diagramId: string) =>
     doc(db, "projects", projectId, "analyticsDiagrams", diagramId);
 
-// Firestore rejects `undefined` field values — normalize payloads before writing.
-const sanitizeForFirestore = (diagram: DiagramConfig): DiagramConfig =>
-    JSON.parse(JSON.stringify(diagram)) as DiagramConfig;
+// Firestore rejects `undefined` field values — strip them without mutating input.
+const sanitizeForFirestore = (diagram: DiagramConfig): DiagramConfig => stripUndefined(diagram);
 
 // Metrics that were removed (e.g. "deadlines_by_member") fall back to "status"
 // so older saved diagrams never crash the chart renderer.
-const DIAGRAM_METRICS: readonly DiagramMetric[] = [
-    "status", "member", "category", "type", "priority", "deadlines_overall",
-];
-
 const isDiagramMetric = (value: unknown): value is DiagramMetric =>
     typeof value === "string" && (DIAGRAM_METRICS as readonly string[]).includes(value);
 
