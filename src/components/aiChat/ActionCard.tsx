@@ -18,7 +18,7 @@ const ActionCard = memo(({ actions, onApply, onCancel, isResolved = false }: Act
     const highlightColor = useProfileStore((state) => state.profile?.highlightColor) ?? HighlightColor.Purple;
     return (
         <div className={styles.actionCard} style={{ '--local-color': `var(--color-${highlightColor})` } as React.CSSProperties}>
-            <div className={styles.actionTitle}>Зміни:</div>
+            <div className={styles.actionTitle}>Changes:</div>
             <div className={styles.actionsContent}>
                 {actions.map((a, index) => (
                     <div key={index}>
@@ -30,8 +30,8 @@ const ActionCard = memo(({ actions, onApply, onCancel, isResolved = false }: Act
             </div>
             {!isResolved && (
                 <div className={styles.actionButtons}>
-                    <button onClick={onApply} className={styles.applyBtn}>Застосувати</button>
-                    <button onClick={onCancel} className={styles.cancelBtn}>Відмінити</button>
+                    <button onClick={onApply} className={styles.applyBtn}>Apply</button>
+                    <button onClick={onCancel} className={styles.cancelBtn}>Cancel</button>
                 </div>
             )}
         </div>

@@ -15,6 +15,9 @@ dist-ssr
 # configs
 .env
 
+# local demo seed script (contains demo credentials flow, not for VCS)
+scripts/seed-db.mjs
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
