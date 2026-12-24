@@ -45,7 +45,9 @@
 .expanded .legend {
     font-size: 14px;
     gap: 8px 18px;
-    padding: 4px 16px 0;
+    padding: 4px 16px 12px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    max-height: 180px;
 }
 
 .expanded .legendItem {
@@ -219,6 +221,12 @@
         flex-wrap: wrap;
         justify-content: center;
         align-items: center;
+    }
+
+    .expanded .legend,
+    .expanded .legend.pieLegend {
+        max-height: 120px;
+        padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     }
 }
 
