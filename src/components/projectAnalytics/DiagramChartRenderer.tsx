@@ -4,6 +4,7 @@ import {
     Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { ChartDataPoint, DiagramChartType } from "../../types/projectAnalytics";
+import { useProfileStore } from "../../store/profileStore";
 import styles from "./DiagramChartRenderer.module.css";
 
 interface DiagramChartRendererProps {
@@ -81,6 +82,7 @@ const ChartTooltip = ({ active, payload, label }: ChartTooltipProps) => {
 const DiagramChartRenderer = ({ chartType, data, expanded = false }: DiagramChartRendererProps) => {
     const isNarrowViewport = useMediaQuery("(max-width: 768px)");
     const hideXTicks = isNarrowViewport;
+    const highlightColor = useProfileStore((state) => state.profile?.highlightColor);
 
     if (!data || data.length === 0) {
         return <div className={styles.empty}>No data available for this diagram.</div>;
@@ -88,7 +90,7 @@ const DiagramChartRenderer = ({ chartType, data, expanded = false }: DiagramChar
 
     const textColor = cssVar("--color-text-primary", "#000000");
     const gridColor = cssVar("--color-border", "#e5e7eb");
-    const accentColor = cssVar("--color-blue", "#3b82f6");
+    const accentColor = cssVar(highlightColor ? `--color-${highlightColor}` : "--color-blue", "#3b82f6");
     const axisTick = { fontSize: expanded ? 16 : 13, fill: textColor, fontWeight: 600 };
 
     const cartesianGrid = (
