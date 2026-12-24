@@ -6,6 +6,7 @@ import { TASK_CATEGORIES, TASK_STATUSES, TASK_TYPES, Task } from "../../types/ta
 import { UserProfile } from "../../types/user";
 import { useProfileStore } from "../../store/profileStore";
 import { aggregateDiagramData, getFilteredTasksForDiagram } from "../../utils/projectAnalytics";
+import { DATE_RANGE_PRESET_LABELS, resolveEffectiveDateRange } from "../../utils/dateRangePreset";
 import DiagramBadges from "./DiagramBadges";
 import DiagramChartRenderer from "./DiagramChartRenderer";
 import DiagramZoomModal from "./DiagramZoomModal";
@@ -23,17 +24,23 @@ const isNarrowed = <T,>(selected: readonly T[], all: readonly T[]): boolean =>
 
 const summarizeFilters = (filters: DiagramFilters, memberUids: string[]): { ranges: string[]; extraCount: number } => {
     const ranges: string[] = [];
-    if (filters.deadlineFrom || filters.deadlineTo) {
-        ranges.push(`Due ${filters.deadlineFrom || "…"} → ${filters.deadlineTo || "…"}`);
+    const deadline = resolveEffectiveDateRange(filters.deadlinePreset, filters.deadlineFrom, filters.deadlineTo);
+    const created = resolveEffectiveDateRange(filters.createdPreset, filters.createdFrom, filters.createdTo);
+    const deadlinePresetLabel = filters.deadlinePreset && filters.deadlinePreset !== "custom"
+        ? `${DATE_RANGE_PRESET_LABELS[filters.deadlinePreset]} · ` : "";
+    const createdPresetLabel = filters.createdPreset && filters.createdPreset !== "custom"
+        ? `${DATE_RANGE_PRESET_LABELS[filters.createdPreset]} · ` : "";
+    if (deadline.from || deadline.to) {
+        ranges.push(`Due ${deadlinePresetLabel}${deadline.from || "…"} → ${deadline.to || "…"}`);
     }
-    if (filters.createdFrom || filters.createdTo) {
-        ranges.push(`Created ${filters.createdFrom || "…"} → ${filters.createdTo || "…"}`);
+    if (created.from || created.to) {
+        ranges.push(`Created ${createdPresetLabel}${created.from || "…"} → ${created.to || "…"}`);
     }
     const extraCount =
-        (filters.deadlineFrom ? 1 : 0) +
-        (filters.deadlineTo ? 1 : 0) +
-        (filters.createdFrom ? 1 : 0) +
-        (filters.createdTo ? 1 : 0) +
+        (deadline.from ? 1 : 0) +
+        (deadline.to ? 1 : 0) +
+        (created.from ? 1 : 0) +
+        (created.to ? 1 : 0) +
         (isNarrowed(filters.statuses, TASK_STATUSES) ? 1 : 0) +
         (isNarrowed(filters.priorities, ALL_PRIORITIES) ? 1 : 0) +
         (isNarrowed(filters.types, TASK_TYPES) ? 1 : 0) +

@@ -10,11 +10,17 @@ export type DiagramMetric =
     | "priority"
     | "deadlines_overall";
 
+export type DateRangePreset = "custom" | "today" | "this_week" | "this_month";
+
 export interface DiagramFilters {
     deadlineFrom: string; // YYYY-MM-DD, filters by task.endDate
     deadlineTo: string;   // YYYY-MM-DD, filters by task.endDate
     createdFrom: string;  // YYYY-MM-DD, filters by task.createdAt
     createdTo: string;    // YYYY-MM-DD, filters by task.createdAt
+    // Optional for backward compatibility with older saved configs;
+    // missing values are treated as "custom" (manual dates only).
+    deadlinePreset?: DateRangePreset;
+    createdPreset?: DateRangePreset;
     statuses: TaskStatus[];
     priorities: TaskPriority[];
     memberIds: string[];

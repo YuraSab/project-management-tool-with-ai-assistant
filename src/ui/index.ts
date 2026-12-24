@@ -13,6 +13,7 @@ export { default as StatusSelect } from "./statusSelect/StatusSelect";
 export { default as CustomSelect } from "./select/CustomSelect";
 export { default as CustomMultiSelector } from "./customMultiSelector/CustomMultiSelector";
 export { default as SelectorBlock } from "./selectorBlock/SelectorBlock";
+export { default as DateRangePresetSelector } from "./dateRangePresetSelector/DateRangePresetSelector";
 export { default as MemberSelector } from "./memberSelector/MemberSelector";
 export { default as StatusCheckBox } from "./checkbox/StatusCheckBox";
 export { default as NoStatusCheckBox } from "./checkbox/NoStatusCheckBox";
