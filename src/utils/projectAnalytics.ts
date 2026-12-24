@@ -63,6 +63,24 @@ const CHART_COLORS = [
 
 const colorFor = (index: number): string => CHART_COLORS[index % CHART_COLORS.length];
 
+// Semantic chart colors aligned with the Kanban status/priority badges
+// (src/ui/statusText/StatusText.module.css) so diagrams read consistently
+// with the board. Hexes are deepened slightly where the badge colors
+// (#facc15 yellow, rgba red/gray) would be too pale for chart fills.
+export const STATUS_CHART_COLORS: Record<TaskStatus, string> = {
+    todo: "#3b82f6",
+    in_progress: "#f59e0b",
+    done: "#10b981",
+    declined: "#64748b",
+};
+
+export const PRIORITY_CHART_COLORS: Record<TaskPriority, string> = {
+    low: "#10b981",
+    medium: "#eab308",
+    high: "#ef4444",
+    none: "#94a3b8",
+};
+
 export const STATUS_LABELS: Record<TaskStatus, string> = {
     todo: "To Do",
     in_progress: "In Progress",
@@ -119,11 +137,11 @@ const countDeadlines = (tasks: Task[], nowMs: number): DeadlineCounts => {
 };
 
 // Deadline status colors used for chart points and legend dots.
-const DEADLINE_COLORS = {
-    onTime: "#22c55e",
+export const DEADLINE_COLORS = {
+    onTime: "#10b981",
     late: "#f59e0b",
     overdue: "#ef4444",
-    inProgress: "#0ea5e9",
+    inProgress: "#3b82f6",
     declined: "#64748b",
     noDeadline: "#94a3b8",
 } as const;
@@ -132,7 +150,8 @@ const aggregateByField = <K extends string>(
     tasks: Task[],
     pick: (task: Task) => K,
     labelOf: (key: K) => string,
-    allowed: readonly K[]
+    allowed: readonly K[],
+    colorOf?: (key: K) => string | undefined
 ): ChartDataPoint[] => {
     const counts = new Map<K, number>();
     allowed.forEach(key => counts.set(key, 0));
@@ -142,7 +161,12 @@ const aggregateByField = <K extends string>(
     });
     return allowed
         .filter(key => (counts.get(key) ?? 0) > 0)
-        .map((key, i) => ({ key, label: labelOf(key), value: counts.get(key) ?? 0, color: colorFor(i) }));
+        .map((key, i) => ({
+            key,
+            label: labelOf(key),
+            value: counts.get(key) ?? 0,
+            color: colorOf?.(key) ?? colorFor(i),
+        }));
 };
 
 const aggregateByMember = (tasks: Task[], members: UserProfile[]): { key: string; label: string; tasks: Task[] }[] => {
@@ -182,9 +206,9 @@ export const aggregateDiagramData = (
 
     switch (metric) {
         case "status":
-            return aggregateByField(tasks, t => t.status, key => STATUS_LABELS[key], TASK_STATUSES);
+            return aggregateByField(tasks, t => t.status, key => STATUS_LABELS[key], TASK_STATUSES, key => STATUS_CHART_COLORS[key]);
         case "priority":
-            return aggregateByField(tasks, t => t.priority || "none", key => PRIORITY_LABELS[key], ALL_PRIORITIES);
+            return aggregateByField(tasks, t => t.priority || "none", key => PRIORITY_LABELS[key], ALL_PRIORITIES, key => PRIORITY_CHART_COLORS[key]);
         case "type":
             return aggregateByField(tasks, t => t.type || "none", capitalizeLabel, TASK_TYPES);
         case "category":
