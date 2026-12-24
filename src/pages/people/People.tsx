@@ -1,21 +1,23 @@
 import { useShallow } from "zustand/react/shallow";
-import { UserMinus } from "lucide-react";
+import { UserMinus, Users } from "lucide-react";
 import { toast } from "../../utils/toaster";
 import { useUpdateUser } from "../../hooks/users/useUpdateUser";
 import { useProjectUsers } from "../../hooks/project/useProjectUsers";
 import { useProfileStore } from "../../store/profileStore";
 import { CustomUserIcon, CopyIcon } from '../../ui';
 import SearchMember from "../../components/searchMember/SearchMember";
-import styles from "./People.module.css";
 import Loader from "../../components/loader/Loader";
 import ActiveIconWrapper from "../../components/activeIcon/ActiveIconWrapper";
+import styles from "./People.module.css";
 
 const People = () => {
     const { profile, editProfile } = useProfileStore(useShallow((state) => ({
         profile: state.profile, editProfile: state.editProfile
     })));
 
-    const { data: reservedMembers, isPending } = useProjectUsers(profile?.reservedMembers || []);
+    const memberIds = profile?.reservedMembers ?? [];
+    const { data: reservedMembers, isPending } = useProjectUsers(memberIds);
+    const isLoadingMembers = isPending && memberIds.length > 0;
     const { mutate: updateProfile, isPending: isUpdating } = useUpdateUser();
 
     const handleRemoveReservedMember = (memberId: string) => {
@@ -40,7 +42,7 @@ const People = () => {
             <SearchMember />
             <div className={styles.contactsSection}>
                 <h2 className={styles.sectionTitle}>My Contacts</h2>
-                {isPending ? (
+                {isLoadingMembers ? (
                     <Loader label="Loading contacts..." variant="section"/>
                 ) : (
                     <ul>
@@ -72,7 +74,10 @@ const People = () => {
                                 </li>
                             ))
                         ) : (
-                            <p className={styles.noData}>No users added to your contact list yet.</p>
+                            <div className={styles.emptyState}>
+                                <Users size={32} className={styles.emptyStateIcon}/>
+                                <p className={styles.noData}>No team members yet.</p>
+                            </div>
                         )}
                     </ul>
                 )}
