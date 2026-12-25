@@ -7,7 +7,9 @@ import { useProjectUsers } from "../../hooks/project/useProjectUsers";
 import { useProfileStore } from "../../store/profileStore";
 import { useProjectControlStore } from "../../store/projectControlStore";
 import { useAIChatStore } from "../../store/aiChatStore";
-import { FAB } from "../../ui";
+import { FAB, GeminiIcon } from "../../ui";
+import AnalyticChat from "../aiChat/AnalyticChat";
+import { useAnalyticDiagramExecutor } from "../../hooks/project/useAnalyticDiagramExecutor";
 import { createProjectDiagram, deleteProjectDiagram, getProjectDiagrams, saveProjectDiagrams, updateProjectDiagram } from "../../services/diagramService";
 import { getDiagramPreferences, saveDiagramPreferences } from "../../localStorageServices/diagramPreferencesService";
 import { toast } from "../../utils/toaster.ts";
@@ -34,10 +36,13 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
     const [editingDiagramId, setEditingDiagramId] = useState<string | null>(null);
     const [newDiagram, setNewDiagram] = useState<DiagramConfig | null>(null);
     const [isPanelOpen, setIsPanelOpen] = useState(false);
+    const [isAnalyticChatOpen, setIsAnalyticChatOpen] = useState(false);
 
     const theme = useProfileStore((state) => state.profile?.theme);
     const isRightPanelActive = useProjectControlStore((state) => state.isRightPanelActive);
     const isAIChatOpened = useAIChatStore((state) => state.isAIChatOpened);
+    const selectedProject = useProjectControlStore((state) => state.selectedProject);
+    const showAIChat = useProjectControlStore((state) => state.showAIChat);
 
     const { data: projectUsers } = useProjectUsers(memberIds);
     const members = useMemo(() => projectUsers ?? [], [projectUsers]);
@@ -90,6 +95,16 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
     const visibleDiagrams = useMemo(
         () => orderedDiagrams.filter(d => d.defaultVisible && !hiddenSet.has(d.id))
     , [orderedDiagrams, hiddenSet]);
+
+    const orderedDiagramIds = useMemo(() => orderedDiagrams.map(d => d.id), [orderedDiagrams]);
+
+    const executeAnalyticAction = useAnalyticDiagramExecutor({
+        projectId,
+        diagrams: diagrams ?? [],
+        orderedDiagramIds,
+        setDiagrams,
+        setPrefs,
+    });
 
     const editingDiagram = diagrams?.find(d => d.id === editingDiagramId) ?? null;
     const modalDiagram = editingDiagram ?? newDiagram;
@@ -169,6 +184,7 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
     if (!diagrams) return <Loader label="Loading diagrams..." variant="section" />;
 
     return (
+        <div className={styles.analyticsPage}>
         <div className={styles.container}>
             {visibleDiagrams.length === 0 ? (
                 <p className={styles.empty}>No diagrams to display.</p>
@@ -206,10 +222,21 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                     onClose={() => setIsPanelOpen(false)}
                 />
             )}
-            <div className={`${styles.fabGroup} ${isRightPanelActive ? styles.panelOpen : ""} ${isAIChatOpened ? styles.aiChatOpen : ""}`}>
+            <div className={`${styles.fabGroup} ${isRightPanelActive ? styles.panelOpen : ""} ${isAIChatOpened ? styles.aiChatOpen : ""} ${isAnalyticChatOpen ? styles.chatOpen : ""}`}>
                 <FAB style={{ position: "static" }} onClick={onBack} title="Back to board" aria-label="Back to board">
                     <LayoutDashboard size={30} color={theme} />
                 </FAB>
+                {showAIChat && (
+                    <FAB
+                        style={{ position: "static" }}
+                        onClick={() => setIsAnalyticChatOpen(prev => !prev)}
+                        format={'hollow'}
+                        title="Analytics assistant"
+                        aria-label="Analytics assistant"
+                    >
+                        <GeminiIcon size={32}/>
+                    </FAB>
+                )}
                 <FAB
                     style={{ position: "static", backgroundColor: isPanelOpen ? "#10b981" : undefined }}
                     onClick={() => setIsPanelOpen(prev => !prev)}
@@ -222,6 +249,22 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                     <Plus size={32} color={theme} />
                 </FAB>
             </div>
+        </div>
+        {isAnalyticChatOpen && (
+            <div className={styles.chatBackdrop} onClick={() => setIsAnalyticChatOpen(false)}/>
+        )}
+        {isAnalyticChatOpen && selectedProject && (
+            <div className={styles.chatDock}>
+                <AnalyticChat
+                    diagrams={diagrams}
+                    members={members}
+                    userId={userId}
+                    onClose={() => setIsAnalyticChatOpen(false)}
+                    hiddenDiagramIds={prefs.hiddenIds}
+                    onExecuteAction={executeAnalyticAction}
+                />
+            </div>
+        )}
         </div>
     );
 };

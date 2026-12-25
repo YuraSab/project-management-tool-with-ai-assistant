@@ -80,7 +80,21 @@ export type AnalyticChatAction =
 
 // ======== RESPONSE ENVELOPE ========
 
+/**
+ * Sentinel diagramId the model may emit for a diagram created earlier in the
+ * SAME response — its real id only exists after the create action executes.
+ */
+export const ANALYTIC_NEW_DIAGRAM_REF = "__new__";
+
+/** Context passed to the executor for each action in an apply batch. */
+export interface AnalyticActionExecutionContext {
+    /** Ids of diagrams created by earlier actions in the same batch, in order. */
+    createdIds: string[];
+}
+
 export interface AnalyticChatResponse {
     message: string;
     actions?: AnalyticChatAction[];
+    /** Subtle UI hint, e.g. when proposed actions were all invalid. */
+    warning?: string;
 }

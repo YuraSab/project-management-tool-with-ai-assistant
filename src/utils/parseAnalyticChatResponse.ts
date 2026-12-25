@@ -1,4 +1,5 @@
 import {
+    ANALYTIC_NEW_DIAGRAM_REF,
     AnalyticChatAction,
     AnalyticChatActionType,
     AnalyticChatContext,
@@ -96,6 +97,11 @@ interface ActionValidationContext {
     memberIds: ReadonlySet<string>;
 }
 
+// "__new__" references a diagram created earlier in the same response — its
+// real id does not exist yet, so it bypasses the known-id check.
+const isKnownDiagramRef = (id: string, ctx: ActionValidationContext): boolean =>
+    id === ANALYTIC_NEW_DIAGRAM_REF || ctx.diagramIds.has(id);
+
 const buildValidationContext = (context: AnalyticChatContext): ActionValidationContext => ({
     diagramIds: new Set(context.diagrams.map(d => d.id)),
     diagramsById: new Map(context.diagrams.map(d => [d.id, d])),
@@ -131,7 +137,7 @@ const sanitizeUpdatePayload = (
 ): AnalyticUpdateDiagramPayload | null => {
     if (!isRecord(raw)) return null;
     const diagramId = asNonEmptyString(raw.diagramId);
-    if (!diagramId || !ctx.diagramIds.has(diagramId)) return null;
+    if (!diagramId || !isKnownDiagramRef(diagramId, ctx)) return null;
 
     const payload: AnalyticUpdateDiagramPayload = { diagramId };
     const name = asNonEmptyString(raw.name);
@@ -169,12 +175,15 @@ const sanitizeAction = (raw: unknown, ctx: ActionValidationContext): AnalyticCha
         case AnalyticChatActionType.DELETE_DIAGRAM: {
             if (!isRecord(raw.payload)) return null;
             const diagramId = asNonEmptyString(raw.payload.diagramId);
-            if (!diagramId || !ctx.diagramIds.has(diagramId)) return null;
+            if (!diagramId || !isKnownDiagramRef(diagramId, ctx)) return null;
             return { type: AnalyticChatActionType.DELETE_DIAGRAM, title, payload: { diagramId } };
         }
         case AnalyticChatActionType.REORDER_DIAGRAMS: {
             if (!isRecord(raw.payload)) return null;
-            const ids = pickAllowed(raw.payload.diagramIds, ctx.diagramIds) ?? [];
+            const rawIds = Array.isArray(raw.payload.diagramIds) ? raw.payload.diagramIds : [];
+            const ids = rawIds.filter(
+                (v): v is string => typeof v === "string" && isKnownDiagramRef(v, ctx)
+            );
             const uniqueIds = [...new Set(ids)];
             if (uniqueIds.length === 0) return null;
             return { type: AnalyticChatActionType.REORDER_DIAGRAMS, title, payload: { diagramIds: uniqueIds } };
@@ -182,7 +191,7 @@ const sanitizeAction = (raw: unknown, ctx: ActionValidationContext): AnalyticCha
         case AnalyticChatActionType.TOGGLE_DIAGRAM_VISIBILITY: {
             if (!isRecord(raw.payload)) return null;
             const diagramId = asNonEmptyString(raw.payload.diagramId);
-            if (!diagramId || !ctx.diagramIds.has(diagramId)) return null;
+            if (!diagramId || !isKnownDiagramRef(diagramId, ctx)) return null;
             if (typeof raw.payload.visible !== "boolean") return null;
             return {
                 type: AnalyticChatActionType.TOGGLE_DIAGRAM_VISIBILITY,
@@ -235,13 +244,27 @@ export const parseAnalyticChatResponse = (
 
     const message = asNonEmptyString(parsed.message) ?? fallbackMessage;
     const ctx = buildValidationContext(context);
-    const actions = (Array.isArray(parsed.actions) ? parsed.actions : [])
+    const rawActions = Array.isArray(parsed.actions) ? parsed.actions : [];
+
+    let droppedCount = 0;
+    const actions = rawActions
         .map(raw => {
             const action = sanitizeAction(raw, ctx);
-            if (!action) console.warn("AnalyticChat: dropped invalid action", raw);
+            if (!action) {
+                droppedCount += 1;
+                console.warn("AnalyticChat: dropped invalid action", raw);
+            }
             return action;
         })
         .filter((a): a is AnalyticChatAction => a !== null);
 
-    return { message, actions: actions.length > 0 ? actions : undefined };
+    // The model claimed changes but nothing executable survived validation —
+    // surface a hint instead of letting the prose claim go unnoticed.
+    const warning = rawActions.length > 0 && actions.length === 0
+        ? "No executable diagram changes were returned — try phrasing it more specifically or retrying."
+        : droppedCount > 0
+            ? `${droppedCount} suggested change(s) were invalid and skipped.`
+            : undefined;
+
+    return { message, actions: actions.length > 0 ? actions : undefined, warning };
 };

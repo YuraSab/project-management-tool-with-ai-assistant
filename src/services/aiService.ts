@@ -107,7 +107,7 @@ const buildSystemInstruction = (context: GeminiRequestContext): string => {
         - Each element MUST be an object with "id", "title", "reason" fields.
         - If there are no problematic tasks — return an empty array: "attentionTasks": [].
 
-        SCENARIO 3: NORMAL CONVERSATION
+        SCENARIO 5: NORMAL CONVERSATION
         Just reply with text.
     `;
 };

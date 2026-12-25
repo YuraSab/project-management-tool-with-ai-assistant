@@ -52,7 +52,10 @@ const buildAnalyticsSystemInstruction = (context: AnalyticChatContext): string =
         (create, update, delete, reorder, show/hide). You NEVER see or modify raw tasks —
         diagrams are configured through chart type, metric and filters only.
 
-        LANGUAGE RULE: Always reply in the same language as the user's message (e.g., if the user writes in Ukrainian, reply in Ukrainian; if in English, reply in English). Default to English if the language is unclear.
+        LANGUAGE RULE: Always reply in "message" in the same language as the user's message
+        (e.g., if the user writes in Ukrainian, reply in Ukrainian; if in English, reply in English).
+        Default to English if the language is unclear. EXCEPTION: generated diagram "name" values
+        are always in English unless the user explicitly asks for another language.
 
         TIME CONTEXT (USE ONLY THIS DATA WHEN CALCULATING DATES or presets):
         - Current date: ${dateContext.currentDateISO} (${dateContext.weekdayName})
@@ -90,6 +93,10 @@ const buildAnalyticsSystemInstruction = (context: AnalyticChatContext): string =
            For filters send only the fields being changed; when a preset is non-"custom" do NOT send from/to dates.
         3. delete_diagram — payload: { "diagramId": "existing id" }
         4. reorder_diagrams — payload: { "diagramIds": ["id1", "id2", ...] } — the FULL new order of all current diagram ids.
+           To position a diagram created in the SAME response, use the id "__new__" in its slot
+           (e.g. ["__new__", "id1", "id2"] puts the new diagram first). "__new__" may also be used
+           as diagramId in update_diagram / delete_diagram / toggle_diagram_visibility within the
+           same response.
         5. toggle_diagram_visibility — payload: { "diagramId": "existing id", "visible": boolean }
 
         RULES:
@@ -97,6 +104,17 @@ const buildAnalyticsSystemInstruction = (context: AnalyticChatContext): string =
         - memberIds MUST be uids from TEAM MEMBERS.
         - Use metric "member" only together with memberIds filters when the user asks about specific people.
         - If the user only asks a question (no changes requested) — return { "message": "..." } with NO actions.
+        - COMPOUND/BULK COMMANDS: when one message requests several changes (e.g. "create a
+          donut chart for today and hide the rest", "make chart X a pie and move it first"),
+          emit EVERY required action in "actions" — combine create_diagram, update_diagram,
+          delete_diagram, reorder_diagrams and/or toggle_diagram_visibility as needed.
+          For "hide the rest" / "show only X" emit one toggle_diagram_visibility per affected
+          diagram, or one reorder_diagrams when order is requested. Example: "create a donut
+          chart for today and put it first" = create_diagram + reorder_diagrams with
+          diagramIds ["__new__", ...existing ids in order].
+        - NEVER claim in "message" that diagrams were created/changed/hidden/reordered unless
+          the matching action(s) are present in "actions". If you cannot express the request
+          as actions, say what is unclear in "message" and return no actions.
         - If the request is ambiguous or impossible — explain briefly in "message" and return no actions.
         - Keep "message" short, friendly and in the user's language.
     `;

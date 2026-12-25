@@ -13,6 +13,7 @@ interface ChatInputProps {
     isRecording: boolean;
     isLoading: boolean;
     isVoiceSupported: boolean;
+    voiceEnabled?: boolean;   // -------- false hides the mic button entirely (default true) --------
     placeholder: string;
     textareaRef?: Ref<HTMLTextAreaElement>;
     textareaStyle?: React.CSSProperties;
@@ -28,6 +29,7 @@ const ChatInput = ({
     isRecording,
     isLoading,
     isVoiceSupported,
+    voiceEnabled = true,
     placeholder,
     textareaRef,
     textareaStyle,
@@ -67,7 +69,7 @@ const ChatInput = ({
                         >
                             <Send size={20} color="#fff"/>
                         </button> 
-                    ) : ( <button
+                    ) : voiceEnabled ? ( <button
                             type="button"
                             className={styles.micBtn}
                             onClick={onStartRecording}
@@ -77,7 +79,7 @@ const ChatInput = ({
                         >
                             <Mic size={20}/>
                         </button> 
-                    )
+                    ) : null
             }
         </>
     );

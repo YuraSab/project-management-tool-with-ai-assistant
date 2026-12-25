@@ -60,6 +60,7 @@ export interface UseAiChatControllerOptions<TMessage> {
     canSubmit: boolean;
     onSubmit: (displayText: string, audio: RecordedVoiceAudio | null) => Promise<void>;
     voiceMessageLabel?: string;                         // -------- Label stored as the user message text for voice submissions --------
+    enableVoice?: boolean;                              // -------- set false for chats without a voice endpoint (default true) --------
 }
 
 export interface AiChatController {
@@ -93,7 +94,7 @@ export const useAiChatController = <TMessage>(
     const messagesEndRef = useRef<HTMLDivElement>(null!);
     const textareaRef = useRef<HTMLTextAreaElement>(null!);
 
-    const { chatKey, store, canSubmit, onSubmit } = options;
+    const { chatKey, store, canSubmit, onSubmit, enableVoice = true } = options;
     const { messages, hydratedKey } = store;
     const isHydrated = Boolean(chatKey && hydratedKey === chatKey);
 
@@ -236,7 +237,7 @@ export const useAiChatController = <TMessage>(
     };
 
     const handleStartRecording = async () => {
-        if (isLoading || isRecording) return;
+        if (!enableVoice || isLoading || isRecording) return;
         try {
             await startRecording();
         } catch (error) {
@@ -246,7 +247,7 @@ export const useAiChatController = <TMessage>(
     };
 
     const handleSendVoice = async () => {
-        if (!isRecording || isLoading || isSendingVoiceRef.current) return;
+        if (!enableVoice || !isRecording || isLoading || isSendingVoiceRef.current) return;
 
         isSendingVoiceRef.current = true;
         try {
@@ -266,7 +267,7 @@ export const useAiChatController = <TMessage>(
         inputValue,
         isLoading,
         isRecording,
-        isVoiceSupported,
+        isVoiceSupported: enableVoice ? isVoiceSupported : false,
         isHydrated,
         messagesEndRef,
         textareaRef,
