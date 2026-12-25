@@ -1,67 +1,16 @@
-import { GoogleGenerativeAI, Part } from "@google/generative-ai";
+import { Part } from "@google/generative-ai";
 import { Project } from "../types/project";
 import { UserProfile } from "../types/user";
 import { Task, TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES } from "../types/task";
-import { Sender } from "../types/aiChat";
+import { getDateReferenceContext, sendGeminiMessage, GeminiHistory, VoiceAudioPayload } from "./geminiClient";
 
-const getAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY);
-
-export interface GeminiHistoryMessage {
-    role: Sender;
-    parts: { text: string }[];
-}
+export type { GeminiHistoryMessage, GeminiHistory, VoiceAudioPayload } from "./geminiClient";
 
 export interface GeminiRequestContext {
     project: Project;
     tasks: Task[];
     members: UserProfile[];
 }
-
-export interface VoiceAudioPayload {
-    /** Normalized base MIME type without codec suffix, e.g. "audio/webm". */
-    mimeType: string;
-    /** Base64-encoded audio (no `data:` prefix). */
-    data: string;
-}
-
-type GeminiHistory = GeminiHistoryMessage[];
-
-const formatLocalDateISO = (date: Date): string => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
-};
-
-const getDateReferenceContext = (now: Date = new Date()) => {
-    const currentDateISO = formatLocalDateISO(now);
-    const currentTime = now.toLocaleTimeString("uk-UA", {
-        hour: "2-digit",
-        minute: "2-digit",
-    });
-    const weekdayName = now.toLocaleDateString("uk-UA", { weekday: "long" });
-
-    // Monday = 0 ... Sunday = 6
-    const dayIndexFromMonday = (now.getDay() + 6) % 7;
-
-    const currentMonday = new Date(now);
-    currentMonday.setDate(now.getDate() - dayIndexFromMonday);
-
-    const nextMonday = new Date(currentMonday);
-    nextMonday.setDate(currentMonday.getDate() + 7);
-
-    const nextFriday = new Date(nextMonday);
-    nextFriday.setDate(nextMonday.getDate() + 4);
-
-    return {
-        currentDateISO,
-        currentTime,
-        weekdayName,
-        currentWeekMondayISO: formatLocalDateISO(currentMonday),
-        nextWeekMondayISO: formatLocalDateISO(nextMonday),
-        nextWeekFridayISO: formatLocalDateISO(nextFriday),
-    };
-};
 
 const buildSystemInstruction = (context: GeminiRequestContext): string => {
     const availableTypes = TASK_TYPES.map((t) => `"${t}"`).join(', ');
@@ -163,23 +112,16 @@ const buildSystemInstruction = (context: GeminiRequestContext): string => {
     `;
 };
 
-const sendToGemini = async (
+const sendToGemini = (
     parts: Part[],
     context: GeminiRequestContext,
     history: GeminiHistory
-): Promise<string> => {
-    const model = getAI.getGenerativeModel({
-        model: "gemini-3-flash-preview",
+): Promise<string> =>
+    sendGeminiMessage({
+        parts,
         systemInstruction: buildSystemInstruction(context),
+        history,
     });
-
-    const chat = model.startChat({
-        history: history,
-    });
-
-    const result = await chat.sendMessage(parts);
-    return result.response.text();
-};
 
 export const getGeminiResponse = (
     userMessage: string,
