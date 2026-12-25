@@ -1,6 +1,7 @@
 import React, {memo} from "react";
 import {HighlightColor} from "../../types/user.ts";
-import { AIChatAction } from "../../store/aiChatStore";
+import { AIActionStatus, AIChatAction } from "../../store/aiChatStore";
+import ActionStatusBadge from "./ActionStatusBadge";
 import {useProfileStore} from "../../store/profileStore.ts";
 import CreateTaskInfo from "./CreateTaskInfo";
 import UpdateTaskInfo from "./UpdateTaskInfo";
@@ -12,9 +13,11 @@ interface ActionCardProps {
     onApply: () => void,
     onCancel: () => void,
     isResolved?: boolean,
+    /** Resolved state — shown as a banner once the card is resolved. */
+    status?: AIActionStatus,
 }
 
-const ActionCard = memo(({ actions, onApply, onCancel, isResolved = false }: ActionCardProps) => {
+const ActionCard = memo(({ actions, onApply, onCancel, isResolved = false, status }: ActionCardProps) => {
     const highlightColor = useProfileStore((state) => state.profile?.highlightColor) ?? HighlightColor.Purple;
     return (
         <div className={styles.actionCard} style={{ '--local-color': `var(--color-${highlightColor})` } as React.CSSProperties}>
@@ -28,12 +31,14 @@ const ActionCard = memo(({ actions, onApply, onCancel, isResolved = false }: Act
                     </div>
                 ))}
             </div>
-            {!isResolved && (
+            {!isResolved ? (
                 <div className={styles.actionButtons}>
                     <button onClick={onApply} className={styles.applyBtn}>Apply</button>
                     <button onClick={onCancel} className={styles.cancelBtn}>Cancel</button>
                 </div>
-            )}
+            ) : status ? (
+                <ActionStatusBadge status={status} variant="banner"/>
+            ) : null}
         </div>
     );
 });

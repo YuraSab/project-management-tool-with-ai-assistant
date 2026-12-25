@@ -27,6 +27,7 @@ const KanbanMessages = () => {
                     <ActionCard
                         actions={m.pendingActions}
                         isResolved={Boolean(m.actionStatus)}
+                        status={m.actionStatus}
                         onApply={() => handleApply(m.id, m.pendingActions || [])}
                         onCancel={() => handleCancel(m.id)}
                     />

@@ -42,7 +42,6 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
     const isRightPanelActive = useProjectControlStore((state) => state.isRightPanelActive);
     const isAIChatOpened = useAIChatStore((state) => state.isAIChatOpened);
     const selectedProject = useProjectControlStore((state) => state.selectedProject);
-    const showAIChat = useProjectControlStore((state) => state.showAIChat);
 
     const { data: projectUsers } = useProjectUsers(memberIds);
     const members = useMemo(() => projectUsers ?? [], [projectUsers]);
@@ -226,17 +225,6 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                 <FAB style={{ position: "static" }} onClick={onBack} title="Back to board" aria-label="Back to board">
                     <LayoutDashboard size={30} color={theme} />
                 </FAB>
-                {showAIChat && (
-                    <FAB
-                        style={{ position: "static" }}
-                        onClick={() => setIsAnalyticChatOpen(prev => !prev)}
-                        format={'hollow'}
-                        title="Analytics assistant"
-                        aria-label="Analytics assistant"
-                    >
-                        <GeminiIcon size={32}/>
-                    </FAB>
-                )}
                 <FAB
                     style={{ position: "static", backgroundColor: isPanelOpen ? "#10b981" : undefined }}
                     onClick={() => setIsPanelOpen(prev => !prev)}
@@ -244,6 +232,15 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                     aria-label="Diagrams panel"
                 >
                     <Settings2 size={30} color={theme} />
+                </FAB>
+                <FAB
+                    style={{ position: "static" }}
+                    onClick={() => setIsAnalyticChatOpen(prev => !prev)}
+                    format={'hollow'}
+                    title="Analytics assistant"
+                    aria-label="Analytics assistant"
+                >
+                    <GeminiIcon size={32}/>
                 </FAB>
                 <FAB style={{ position: "static" }} onClick={handleAddDiagram} title="Add diagram" aria-label="Add diagram">
                     <Plus size={32} color={theme} />

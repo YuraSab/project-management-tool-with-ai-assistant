@@ -1,4 +1,4 @@
-import React, { ReactNode } from "react";
+import { ReactNode } from "react";
 import { ANALYTIC_NEW_DIAGRAM_REF, AnalyticChatAction, AnalyticChatActionType } from "../../types/analyticChat";
 import { DateRangePreset, DiagramConfig, DiagramFilters } from "../../types/projectAnalytics";
 import { UserProfile } from "../../types/user";
@@ -15,6 +15,15 @@ export interface AnalyticActionDescribeContext {
     /** Names of create_diagram actions still awaiting apply in this card —
      *  resolves the "__new__" sentinel to something readable. */
     pendingCreateNames?: readonly string[];
+}
+
+/** One key/value row inside an action preview, rendered like kanban detail rows. */
+export interface AnalyticActionDescribeRow {
+    /** Muted field label shown before the content (e.g. "Name", "Deadline"). */
+    label?: string;
+    content: ReactNode;
+    /** Notes/warnings render muted + italic. */
+    muted?: boolean;
 }
 
 interface FilterDimension {
@@ -84,80 +93,74 @@ const diagramLabel = (id: string, ctx: AnalyticActionDescribeContext): string =>
         ? ctx.pendingCreateNames?.[0] ?? 'New diagram'
         : ctx.diagramById.get(id)?.name ?? id;
 
-const renderLines = (lines: ReactNode[]): ReactNode => (
-    <>
-        {lines.map((line, i) => (
-            <div key={i} style={i > 0 ? { marginTop: 2 } : undefined}>{line}</div>
-        ))}
-    </>
-);
+const dimensionContent = (d: FilterDimension, filters: DiagramFilters, memberById: ReadonlyMap<string, UserProfile>): ReactNode =>
+    d.key === 'members' ? memberNode(filters.memberIds, memberById) : d.text;
 
-// Member dimensions render avatars instead of a plain name list.
-const dimensionLine = (d: FilterDimension, filters: DiagramFilters, memberById: ReadonlyMap<string, UserProfile>): ReactNode =>
-    d.key === 'members'
-        ? <>{d.label}: {memberNode(filters.memberIds, memberById)}</>
-        : `${d.label}: ${d.text}`;
-
-// Lines for filter dims that differ from DEFAULT_DIAGRAM_FILTERS.
-const pushActiveFilterLines = (lines: ReactNode[], filters: DiagramFilters, memberById: ReadonlyMap<string, UserProfile>): void => {
+// Rows for filter dims that differ from DEFAULT_DIAGRAM_FILTERS.
+const pushActiveFilterRows = (
+    rows: AnalyticActionDescribeRow[],
+    filters: DiagramFilters,
+    memberById: ReadonlyMap<string, UserProfile>
+): void => {
     const defaultTexts = new Map(
         getFilterDimensions(DEFAULT_DIAGRAM_FILTERS, memberById).map(d => [d.key, d.text])
     );
     getFilterDimensions(filters, memberById)
         .filter(d => d.text !== defaultTexts.get(d.key))
-        .forEach(d => lines.push(dimensionLine(d, filters, memberById)));
+        .forEach(d => rows.push({ label: d.label, content: dimensionContent(d, filters, memberById) }));
 };
 
 const describeCreate = (
     action: Extract<AnalyticChatAction, { type: AnalyticChatActionType.CREATE_DIAGRAM }>,
     ctx: AnalyticActionDescribeContext
-): ReactNode => {
+): AnalyticActionDescribeRow[] => {
     const { payload } = action;
-    const lines: ReactNode[] = [
-        `Name: "${payload.name}"`,
-        `Chart: ${payload.chartType}`,
-        `Metric: ${metricLabel(payload.metric)}`,
+    const rows: AnalyticActionDescribeRow[] = [
+        { label: 'Name', content: `"${payload.name}"` },
+        { label: 'Chart', content: payload.chartType },
+        { label: 'Metric', content: metricLabel(payload.metric) },
     ];
-    if (payload.filters) pushActiveFilterLines(lines, payload.filters, ctx.memberById);
-    if (payload.defaultVisible === false) lines.push('Visible by default: no');
-    return renderLines(lines);
+    if (payload.filters) pushActiveFilterRows(rows, payload.filters, ctx.memberById);
+    if (payload.defaultVisible === false) rows.push({ label: 'Visible by default', content: 'no' });
+    return rows;
 };
 
 const describeUpdate = (
     action: Extract<AnalyticChatAction, { type: AnalyticChatActionType.UPDATE_DIAGRAM }>,
     ctx: AnalyticActionDescribeContext
-): ReactNode => {
+): AnalyticActionDescribeRow[] => {
     const { payload } = action;
     const existing = ctx.diagramById.get(payload.diagramId);
-    const lines: ReactNode[] = [`Diagram: "${diagramLabel(payload.diagramId, ctx)}"`];
+    const rows: AnalyticActionDescribeRow[] = [{ label: 'Diagram', content: `"${diagramLabel(payload.diagramId, ctx)}"` }];
+
     if (!existing) {
         if (payload.diagramId === ANALYTIC_NEW_DIAGRAM_REF) {
             // References a diagram created earlier in this batch — no base to
             // diff against, so show the patch fields as absolute values.
-            if (payload.name) lines.push(`Name: "${payload.name}"`);
-            if (payload.chartType) lines.push(`Chart: ${payload.chartType}`);
-            if (payload.metric) lines.push(`Metric: ${metricLabel(payload.metric)}`);
+            if (payload.name) rows.push({ label: 'Name', content: `"${payload.name}"` });
+            if (payload.chartType) rows.push({ label: 'Chart', content: payload.chartType });
+            if (payload.metric) rows.push({ label: 'Metric', content: metricLabel(payload.metric) });
             if (payload.defaultVisible !== undefined) {
-                lines.push(`Visible by default: ${payload.defaultVisible ? 'yes' : 'no'}`);
+                rows.push({ label: 'Visible by default', content: payload.defaultVisible ? 'yes' : 'no' });
             }
             // A partial filters patch has no full filter set to describe — skip it.
         } else {
-            lines.push('(diagram not found in the current list)');
+            rows.push({ content: '(diagram not found in the current list)', muted: true });
         }
-        return renderLines(lines);
+        return rows;
     }
 
     if (payload.name !== undefined && payload.name !== existing.name) {
-        lines.push(`Name: "${existing.name}" -> "${payload.name}"`);
+        rows.push({ label: 'Name', content: `"${existing.name}" -> "${payload.name}"` });
     }
     if (payload.chartType !== undefined && payload.chartType !== existing.chartType) {
-        lines.push(`Chart: ${existing.chartType} -> ${payload.chartType}`);
+        rows.push({ label: 'Chart', content: `${existing.chartType} -> ${payload.chartType}` });
     }
     if (payload.metric !== undefined && payload.metric !== existing.metric) {
-        lines.push(`Metric: ${metricLabel(existing.metric)} -> ${metricLabel(payload.metric)}`);
+        rows.push({ label: 'Metric', content: `${metricLabel(existing.metric)} -> ${metricLabel(payload.metric)}` });
     }
     if (payload.defaultVisible !== undefined && payload.defaultVisible !== existing.defaultVisible) {
-        lines.push(`Visible by default: ${existing.defaultVisible ? 'yes' : 'no'} -> ${payload.defaultVisible ? 'yes' : 'no'}`);
+        rows.push({ label: 'Visible by default', content: `${existing.defaultVisible ? 'yes' : 'no'} -> ${payload.defaultVisible ? 'yes' : 'no'}` });
     }
     if (payload.filters) {
         // Diff the merged+normalized result so preset-driven date clearing shows up.
@@ -165,25 +168,28 @@ const describeUpdate = (
         const oldDims = new Map(getFilterDimensions(existing.filters, ctx.memberById).map(d => [d.key, d.text]));
         getFilterDimensions(merged, ctx.memberById)
             .filter(d => oldDims.get(d.key) !== d.text)
-            .forEach(d => lines.push(
-                d.key === 'members'
-                    ? <>{d.label}: {memberNode(existing.filters.memberIds, ctx.memberById)} → {memberNode(merged.memberIds, ctx.memberById)}</>
-                    : `${d.label}: ${oldDims.get(d.key) ?? 'any'} -> ${d.text}`
-            ));
+            .forEach(d => rows.push({
+                label: d.label,
+                content: d.key === 'members'
+                    ? <>{memberNode(existing.filters.memberIds, ctx.memberById)} → {memberNode(merged.memberIds, ctx.memberById)}</>
+                    : `${oldDims.get(d.key) ?? 'any'} -> ${d.text}`,
+            }));
     }
-    return renderLines(lines);
+    return rows;
 };
 
 const describeDelete = (
     action: Extract<AnalyticChatAction, { type: AnalyticChatActionType.DELETE_DIAGRAM }>,
     ctx: AnalyticActionDescribeContext
-): string =>
-    `Diagram: "${diagramLabel(action.payload.diagramId, ctx)}"\nThis action is permanent.`;
+): AnalyticActionDescribeRow[] => [
+    { label: 'Diagram', content: `"${diagramLabel(action.payload.diagramId, ctx)}"` },
+    { content: 'This action is permanent.', muted: true },
+];
 
 const describeReorder = (
     action: Extract<AnalyticChatAction, { type: AnalyticChatActionType.REORDER_DIAGRAMS }>,
     ctx: AnalyticActionDescribeContext
-): string => {
+): AnalyticActionDescribeRow[] => {
     // Mirrors the executor: the first "__new__" slot expands to every pending
     // create (in order); later sentinels dedupe to nothing. Duplicate create
     // names get an ordinal so they stay distinguishable.
@@ -210,27 +216,33 @@ const describeReorder = (
     if (!createsInserted) ordered.push(...createLabels);
     const shown = ordered.slice(0, 4).join(' → ');
     const suffix = ordered.length > 4 ? ` → +${ordered.length - 4} more` : '';
-    return `New order (${ordered.length}):\n${shown}${suffix}`;
+    return [{
+        label: `New order (${ordered.length})`,
+        content: ordered.length > 0 ? `${shown}${suffix}` : '—',
+    }];
 };
 
 const describeToggle = (
     action: Extract<AnalyticChatAction, { type: AnalyticChatActionType.TOGGLE_DIAGRAM_VISIBILITY }>,
     ctx: AnalyticActionDescribeContext
-): string => {
+): AnalyticActionDescribeRow[] => {
     const { diagramId, visible } = action.payload;
     const existing = ctx.diagramById.get(diagramId);
     const currentlyVisible = existing
         ? Boolean(existing.defaultVisible) && !ctx.hiddenIds.includes(diagramId)
         : !visible;
-    return `Diagram: "${diagramLabel(diagramId, ctx)}"\n${currentlyVisible ? 'Visible' : 'Hidden'} -> ${visible ? 'Visible' : 'Hidden'}`;
+    return [
+        { label: 'Diagram', content: `"${diagramLabel(diagramId, ctx)}"` },
+        { content: `${currentlyVisible ? 'Visible' : 'Hidden'} -> ${visible ? 'Visible' : 'Hidden'}` },
+    ];
 };
 
-// Multi-line, human-readable description of one validated action for the
-// preview card. All ids are resolved to names when the context knows them.
+// Structured key/value rows for one validated action — rendered by
+// AnalyticActionCard with the same detail-row layout as kanban action cards.
 export const describeAnalyticAction = (
     action: AnalyticChatAction,
     ctx: AnalyticActionDescribeContext
-): ReactNode => {
+): AnalyticActionDescribeRow[] => {
     switch (action.type) {
         case AnalyticChatActionType.CREATE_DIAGRAM:
             return describeCreate(action, ctx);

@@ -1,9 +1,12 @@
 import React, { memo, useState } from "react";
+import { ArrowUpDown, Eye, LucideIcon, Pencil, Plus, Trash2 } from "lucide-react";
 import { HighlightColor } from "../../types/user.ts";
 import { AnalyticChatActionType } from "../../types/analyticChat";
-import { AnalyticActionItem, AnalyticActionItemStatus } from "../../store/analyticChatStore";
+import { AnalyticActionItem } from "../../store/analyticChatStore";
 import { useProfileStore } from "../../store/profileStore.ts";
+import ActionStatusBadge from "./ActionStatusBadge";
 import { AnalyticActionDescribeContext, describeAnalyticAction } from "./analyticActionDescribe";
+import taskInfoStyles from "./TaskInfo.module.css";
 import styles from './AIChat.module.css';
 
 interface AnalyticActionCardProps {
@@ -28,19 +31,12 @@ const ACTION_TYPE_LABELS: Record<AnalyticChatActionType, string> = {
     [AnalyticChatActionType.TOGGLE_DIAGRAM_VISIBILITY]: "Visibility",
 };
 
-const STATUS_LABELS: Record<AnalyticActionItemStatus, string> = {
-    pending: "Pending",
-    applied: "Applied",
-    failed: "Failed",
-    cancelled: "Cancelled",
-};
-
-const statusColor = (status: AnalyticActionItemStatus): string => {
-    switch (status) {
-        case 'applied': return 'var(--color-green)';
-        case 'failed': return 'var(--color-red)';
-        default: return 'var(--color-text-secondary)';
-    }
+const ACTION_TYPE_ICONS: Record<AnalyticChatActionType, LucideIcon> = {
+    [AnalyticChatActionType.CREATE_DIAGRAM]: Plus,
+    [AnalyticChatActionType.UPDATE_DIAGRAM]: Pencil,
+    [AnalyticChatActionType.DELETE_DIAGRAM]: Trash2,
+    [AnalyticChatActionType.REORDER_DIAGRAMS]: ArrowUpDown,
+    [AnalyticChatActionType.TOGGLE_DIAGRAM_VISIBILITY]: Eye,
 };
 
 const AnalyticActionCard = memo(({ items, onApply, onCancel, context }: AnalyticActionCardProps) => {
@@ -90,27 +86,37 @@ const AnalyticActionCard = memo(({ items, onApply, onCancel, context }: Analytic
         >
             <div className={styles.actionTitle}>Diagram changes:</div>
             <div className={styles.actionsContent}>
-                {items.map((item, index) => (
-                    <div key={index} className={styles.actionItem}>
-                        <label>{ACTION_TYPE_LABELS[item.action.type]}</label>
-                        <div
-                            className={styles.actionValue}
-                            style={{
-                                whiteSpace: 'pre-line',
-                                ...(isDeleteAction(item) ? { color: 'var(--color-red)' } : {}),
-                            }}
-                        >
-                            {describeAnalyticAction(item.action, describeContext)}
+                {items.map((item, index) => {
+                    const Icon = ACTION_TYPE_ICONS[item.action.type];
+                    return (
+                        <div key={index} className={taskInfoStyles.actionDetails}>
+                            <div className={taskInfoStyles.actionMainLine}>
+                                <Icon size={15} className={taskInfoStyles.actionIcon}/>
+                                <strong>{item.action.title || ACTION_TYPE_LABELS[item.action.type]}</strong>
+                            </div>
+                            <div className={taskInfoStyles.detailsList}>
+                                {describeAnalyticAction(item.action, describeContext).map((row, i) => (
+                                    <div key={i} className={taskInfoStyles.detailRow}>
+                                        {row.label && <span className={taskInfoStyles.fieldName}>{row.label}:</span>}
+                                        <span
+                                            className={taskInfoStyles.fieldValue}
+                                            style={row.muted
+                                                ? { color: 'var(--color-text-secondary)', fontStyle: 'italic' }
+                                                : undefined}
+                                        >
+                                            {row.content}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                            <ActionStatusBadge status={item.status}/>
                         </div>
-                        <div style={{ fontSize: 11, color: statusColor(item.status), fontWeight: 600, marginTop: 2 }}>
-                            {STATUS_LABELS[item.status]}
-                        </div>
-                    </div>
-                ))}
+                    );
+                })}
             </div>
             {hasActionable && confirmingDelete ? (
                 <>
-                    <div className={styles.actionValue} style={{ color: 'var(--color-red)' }}>
+                    <div className={taskInfoStyles.fieldValue} style={{ color: 'var(--color-red)' }}>
                         ⚠️ This will permanently delete {deleteCount} diagram(s).
                     </div>
                     <div className={styles.actionButtons}>
