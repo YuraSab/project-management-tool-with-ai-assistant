@@ -3,7 +3,7 @@ import { Theme } from "../../../types/user";
 import { useProfileStore } from "../../../store/profileStore";
 import { useAIChatStore } from "../../../store/aiChatStore";
 import { useProjectControlStore } from "../../../store/projectControlStore";
-import AIChat from "../../aiChat/AIChat";
+import KanbanChat from "../../aiChat/KanbanChat";
 import TaskAdd from "../../task/taskAdd/TaskAdd";
 import TaskEdit from "../../task/taskEdit/TaskEdit";
 import styles from "./RightPanelProject.module.css";
@@ -17,7 +17,7 @@ const RightPanelProject = () => {
     return (
         <div className={styles.main} style={{ backgroundColor: theme === Theme.Black ? Theme.Black : "#f3f4f6" }}>
             {isAIChatOpened
-                    ? <AIChat/>
+                    ? <KanbanChat/>
                     : isAddTaskActive
                         ? <TaskAdd/>
                         :  selectedTask && <TaskEdit/>
