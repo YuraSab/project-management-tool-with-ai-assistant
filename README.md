@@ -17,13 +17,24 @@ Pre-seeded workspace (**FinTrack Mobile App**) with ready tasks, team members, a
 
 ## ✨ Features Showcase
 
-### 1. 🤖 AI Assistant Workflow
+### 1. 🤖 AI Assistants Workflow
 
-**What it is:** Natural-language copilot for multi-task edits without manual card-by-card clicking.  
-**How to use it:** Type a prompt, review the proposed plan, click **Apply**, and let the board and charts update in place.
+ProjectFlow provides **two dedicated AI assistants** tailored to different workspaces (built on a shared chat shell) so task operations and analytics stay cleanly separated:
+
+#### Kanban AI Assistant (`KanbanChat`)
+**What it is:** Natural-language copilot for multi-task edits, board triage, and quick project summaries without manual card-by-card clicking.  
+**How to use it:** Open the assistant on the Kanban board, type a prompt, review the proposed plan (`CHANGES:`), and click **Apply** or **Cancel** (with instant `Applied` / `Cancelled` status banners).
 
 <p align="center">
-  <img src="./assets/gifs/AI_Chat.gif" alt="AI Assistant Workflow Demo" width="100%" />
+  <img src="./assets/gifs/AI_Chat_Kanban.gif" alt="Kanban AI Assistant Demo" width="100%" />
+</p>
+
+#### Analytics AI Assistant (`AnalyticChat`)
+**What it is:** Dedicated assistant on the **Analytics / Diagrams** page for managing charts, dynamic date presets (`today`, `this_week`, `this_month`, `custom`), and personal dashboard layouts.  
+**How to use it:** Ask to create, edit, filter (by metric, priority, member, or date preset), reorder, hide, or delete diagrams. Preview the proposed `DIAGRAM CHANGES:` (including combined `CREATE` + `REORDER` batches with resolved diagram names and member hover tooltips) and confirm with **Apply** / **Cancel**.
+
+<p align="center">
+  <img src="./assets/gifs/AI_Chat_Analytic.gif" alt="Analytics AI Assistant Demo" width="100%" />
 </p>
 
 ---

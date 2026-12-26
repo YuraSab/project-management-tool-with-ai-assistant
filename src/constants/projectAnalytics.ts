@@ -1,6 +1,10 @@
 import { TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES, TaskPriority } from "../types/task";
 import { DiagramChartType, DiagramConfig, DiagramFilters, DiagramMetric } from "../types/projectAnalytics";
 
+export const DIAGRAM_CHART_TYPES: readonly DiagramChartType[] = ["bar", "pie", "donut", "line"];
+
+export const DATE_RANGE_PRESETS = ["custom", "today", "this_week", "this_month"] as const;
+
 export const DIAGRAM_METRICS: readonly DiagramMetric[] = [
     "status", "member", "category", "type", "priority", "deadlines_overall",
 ];
@@ -22,6 +26,8 @@ export const EMPTY_DIAGRAM_FILTERS: DiagramFilters = {
     deadlineTo: "",
     createdFrom: "",
     createdTo: "",
+    deadlinePreset: "custom",
+    createdPreset: "custom",
     statuses: [],
     priorities: [],
     memberIds: [],

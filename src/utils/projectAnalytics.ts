@@ -1,7 +1,8 @@
 import { getTime } from "./dateFormat";
+import { isDateRangePreset, resolveEffectiveDateRange } from "./dateRangePreset";
 import { ChartDataPoint, DiagramFilters, DiagramMetric } from "../types/projectAnalytics";
-import { ALL_PRIORITIES } from "../constants/projectAnalytics";
-import { TASK_CATEGORIES, TASK_STATUSES, TASK_TYPES, Task, TaskPriority, TaskStatus } from "../types/task";
+import { ALL_PRIORITIES, EMPTY_DIAGRAM_FILTERS } from "../constants/projectAnalytics";
+import { TASK_CATEGORIES, TASK_STATUSES, TASK_TYPES, Task, TaskCategory, TaskPriority, TaskStatus, TaskType } from "../types/task";
 import { UserProfile } from "../types/user";
 
 const endOfDayTime = (date: string): number => {
@@ -12,13 +13,48 @@ const endOfDayTime = (date: string): number => {
     return d.getTime();
 };
 
+const asArray = <T,>(value: unknown): T[] => (Array.isArray(value) ? value as T[] : []);
+
+// Normalizes persisted diagram filters: fills defaults for fields missing in
+// older documents, validates presets, and clears manual date bounds whenever
+// a dynamic preset is active so stale frozen dates are never stored alongside
+// (or mistaken for) the preset-driven range.
+export const normalizeDiagramFilters = (raw: unknown): DiagramFilters => {
+    const f = (typeof raw === "object" && raw !== null ? raw : {}) as Partial<DiagramFilters>;
+    const deadlinePreset = isDateRangePreset(f.deadlinePreset) ? f.deadlinePreset : "custom";
+    const createdPreset = isDateRangePreset(f.createdPreset) ? f.createdPreset : "custom";
+    const deadlineActive = deadlinePreset !== "custom";
+    const createdActive = createdPreset !== "custom";
+    return {
+        ...EMPTY_DIAGRAM_FILTERS,
+        deadlineFrom: deadlineActive ? "" : f.deadlineFrom ?? "",
+        deadlineTo: deadlineActive ? "" : f.deadlineTo ?? "",
+        createdFrom: createdActive ? "" : f.createdFrom ?? "",
+        createdTo: createdActive ? "" : f.createdTo ?? "",
+        deadlinePreset,
+        createdPreset,
+        statuses: asArray<TaskStatus>(f.statuses),
+        priorities: asArray<TaskPriority>(f.priorities),
+        memberIds: asArray<string>(f.memberIds),
+        includeUnassigned: f.includeUnassigned === true,
+        types: asArray<TaskType>(f.types),
+        categories: asArray<TaskCategory>(f.categories),
+        includeNoType: f.includeNoType !== false,
+        includeNoCategory: f.includeNoCategory !== false,
+        includeNoPriority: f.includeNoPriority !== false,
+        includeNoDeadline: f.includeNoDeadline !== false,
+    };
+};
+
 export const getFilteredTasksForDiagram = (tasks: Task[], filters: DiagramFilters): Task[] => {
     if (!tasks || tasks.length === 0) return [];
 
-    const deadlineFromTime = getTime(filters.deadlineFrom);
-    const deadlineToTime = endOfDayTime(filters.deadlineTo);
-    const createdFromTime = getTime(filters.createdFrom);
-    const createdToTime = endOfDayTime(filters.createdTo);
+    const deadlineRange = resolveEffectiveDateRange(filters.deadlinePreset, filters.deadlineFrom, filters.deadlineTo);
+    const createdRange = resolveEffectiveDateRange(filters.createdPreset, filters.createdFrom, filters.createdTo);
+    const deadlineFromTime = getTime(deadlineRange.from);
+    const deadlineToTime = endOfDayTime(deadlineRange.to);
+    const createdFromTime = getTime(createdRange.from);
+    const createdToTime = endOfDayTime(createdRange.to);
 
     return tasks.filter(task => {
         const isUnassigned = (task.assignedMembers?.length ?? 0) === 0;

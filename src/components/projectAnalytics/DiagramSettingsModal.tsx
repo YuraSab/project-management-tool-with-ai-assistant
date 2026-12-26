@@ -1,13 +1,14 @@
 import { CSSProperties, useEffect, useState } from "react";
 import { Trash2, X } from "lucide-react";
-import { DiagramChartType, DiagramConfig, DiagramFilters, DiagramMetric } from "../../types/projectAnalytics";
+import { DiagramChartType, DiagramConfig, DiagramFilters, DiagramMetric, DateRangePreset } from "../../types/projectAnalytics";
 import { ALL_PRIORITIES, DEFAULT_DIAGRAM_FILTERS, DIAGRAM_METRICS } from "../../constants/projectAnalytics";
 import { TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES, Task, TaskCategory, TaskPriority, TaskStatus, TaskType } from "../../types/task";
 import { UserProfile, HighlightColor } from "../../types/user";
 import { useProfileStore } from "../../store/profileStore";
 import { formatDateForInput, getTime } from "../../utils/dateFormat";
-import { CustomButton, CustomSelect, CustomUserIcon, DateInput, NoStatusCheckBox, StatusCheckBox, TextInput, Title } from "../../ui";
+import { CustomButton, CustomSelect, CustomUserIcon, DateRangePresetSelector, NoStatusCheckBox, StatusCheckBox, TextInput, Title } from "../../ui";
 import { capitalizeLabel } from "../../utils/projectAnalytics";
+import { resolveDateRangePreset, resolveEffectiveDateRange } from "../../utils/dateRangePreset";
 import ChipGroup from "./ChipGroup";
 import styles from "./DiagramSettingsModal.module.css";
 
@@ -67,7 +68,53 @@ const DiagramSettingsModal = ({ diagram, mode, tasks, members, onSave, onDelete,
     };
 
     const clearDates = () => {
-        updateFilters({ deadlineFrom: "", deadlineTo: "", createdFrom: "", createdTo: "" });
+        updateFilters({
+            deadlineFrom: "", deadlineTo: "", createdFrom: "", createdTo: "",
+            deadlinePreset: "custom", createdPreset: "custom",
+        });
+    };
+
+    // Presets resolve dynamically at render time, so the inputs always
+    // display the currently active range instead of frozen stored dates.
+    const deadlineRange = resolveEffectiveDateRange(
+        draft.filters.deadlinePreset, draft.filters.deadlineFrom, draft.filters.deadlineTo);
+    const createdRange = resolveEffectiveDateRange(
+        draft.filters.createdPreset, draft.filters.createdFrom, draft.filters.createdTo);
+
+    const handleDeadlinePreset = (preset: DateRangePreset) => {
+        if (preset === "custom") {
+            updateFilters({ deadlinePreset: preset });
+            return;
+        }
+        const range = resolveDateRangePreset(preset);
+        updateFilters({ deadlinePreset: preset, deadlineFrom: range.from, deadlineTo: range.to });
+    };
+
+    const handleCreatedPreset = (preset: DateRangePreset) => {
+        if (preset === "custom") {
+            updateFilters({ createdPreset: preset });
+            return;
+        }
+        const range = resolveDateRangePreset(preset);
+        updateFilters({ createdPreset: preset, createdFrom: range.from, createdTo: range.to });
+    };
+
+    // Manual edits keep the sibling input's currently displayed (possibly
+    // preset-resolved) value so switching back to Custom stays consistent.
+    const updateDeadlineDate = (field: "from" | "to", value: string) => {
+        updateFilters({
+            deadlineFrom: field === "from" ? value : deadlineRange.from,
+            deadlineTo: field === "to" ? value : deadlineRange.to,
+            deadlinePreset: "custom",
+        });
+    };
+
+    const updateCreatedDate = (field: "from" | "to", value: string) => {
+        updateFilters({
+            createdFrom: field === "from" ? value : createdRange.from,
+            createdTo: field === "to" ? value : createdRange.to,
+            createdPreset: "custom",
+        });
     };
 
     const effectiveSelection = <T,>(selected: T[], all: readonly T[]): T[] =>
@@ -92,6 +139,8 @@ const DiagramSettingsModal = ({ diagram, mode, tasks, members, onSave, onDelete,
             deadlineTo: endMax === 0 ? "" : formatDateForInput(endMax),
             createdFrom: createdMin === Infinity ? "" : formatDateForInput(createdMin),
             createdTo: createdMax === 0 ? "" : formatDateForInput(createdMax),
+            deadlinePreset: "custom",
+            createdPreset: "custom",
         });
     };
 
@@ -146,26 +195,22 @@ const DiagramSettingsModal = ({ diagram, mode, tasks, members, onSave, onDelete,
 
                     <div className={styles.section}>
                         <div className={styles.datesGrid}>
-                            <div className={styles.field}>
-                                <Title text="Deadline from:" />
-                                <DateInput value={draft.filters.deadlineFrom}
-                                    onChange={(value) => updateFilters({ deadlineFrom: value })} />
-                            </div>
-                            <div className={styles.field}>
-                                <Title text="Deadline to:" />
-                                <DateInput value={draft.filters.deadlineTo}
-                                    onChange={(value) => updateFilters({ deadlineTo: value })} />
-                            </div>
-                            <div className={styles.field}>
-                                <Title text="Created from:" />
-                                <DateInput value={draft.filters.createdFrom}
-                                    onChange={(value) => updateFilters({ createdFrom: value })} />
-                            </div>
-                            <div className={styles.field}>
-                                <Title text="Created to:" />
-                                <DateInput value={draft.filters.createdTo}
-                                    onChange={(value) => updateFilters({ createdTo: value })} />
-                            </div>
+                            <DateRangePresetSelector
+                                label="Deadline"
+                                preset={draft.filters.deadlinePreset ?? "custom"}
+                                from={deadlineRange.from}
+                                to={deadlineRange.to}
+                                onPresetChange={handleDeadlinePreset}
+                                onDateChange={updateDeadlineDate}
+                            />
+                            <DateRangePresetSelector
+                                label="Created"
+                                preset={draft.filters.createdPreset ?? "custom"}
+                                from={createdRange.from}
+                                to={createdRange.to}
+                                onPresetChange={handleCreatedPreset}
+                                onDateChange={updateCreatedDate}
+                            />
                         </div>
                         <div className={styles.dateActions}>
                             <button
@@ -180,7 +225,8 @@ const DiagramSettingsModal = ({ diagram, mode, tasks, members, onSave, onDelete,
                                 type="button"
                                 className={styles.fillButton}
                                 onClick={clearDates}
-                                disabled={!draft.filters.deadlineFrom && !draft.filters.deadlineTo && !draft.filters.createdFrom && !draft.filters.createdTo}
+                                disabled={!draft.filters.deadlineFrom && !draft.filters.deadlineTo && !draft.filters.createdFrom && !draft.filters.createdTo
+                                    && (draft.filters.deadlinePreset ?? "custom") === "custom" && (draft.filters.createdPreset ?? "custom") === "custom"}
                             >
                                 Clear dates
                             </button>

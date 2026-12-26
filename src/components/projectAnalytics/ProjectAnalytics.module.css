@@ -45,6 +45,27 @@
     font-size: 14px;
 }
 
+.analyticsPage {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+.chatDock {
+    flex-shrink: 0;
+    display: flex;
+}
+
+.chatBackdrop {
+    display: none;
+}
+
+.fabGroup.chatOpen {
+    right: 436px;
+}
+
 @media (max-width: 1024px) {
     .grid {
         grid-template-columns: 1fr;
@@ -56,6 +77,22 @@
     }
     .fabGroup.panelOpen,
     .fabGroup.panelOpen.aiChatOpen {
+        right: 30px;
+    }
+    .chatDock {
+        position: fixed;
+        inset: 0;
+        z-index: 1010;
+    }
+    .chatBackdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(2px);
+        z-index: 1005;
+    }
+    .fabGroup.chatOpen {
         right: 30px;
     }
 }
@@ -70,6 +107,9 @@
     }
     .fabGroup.panelOpen,
     .fabGroup.panelOpen.aiChatOpen {
+        right: 10px;
+    }
+    .fabGroup.chatOpen {
         right: 10px;
     }
 }

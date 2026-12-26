@@ -9,6 +9,7 @@ interface CustomSelectProps<T extends string> {
     options: readonly T[],
     placeholder?: string,
     disabled?: boolean,
+    labelOf?: (option: T) => string,
 }
 
 interface DropdownPosition {
@@ -21,7 +22,7 @@ const OPTION_HEIGHT = 36;
 const DROPDOWN_MAX_HEIGHT = 300;
 const DROPDOWN_GAP = 4;
 
-const CustomSelect = <T extends string,>({ value, onChange, options, placeholder = "", disabled }: CustomSelectProps<T>) => {
+const CustomSelect = <T extends string,>({ value, onChange, options, placeholder = "", disabled, labelOf }: CustomSelectProps<T>) => {
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const [position, setPosition] = useState<DropdownPosition | null>(null);
     const rootRef = useRef<HTMLDivElement>(null);
@@ -29,7 +30,8 @@ const CustomSelect = <T extends string,>({ value, onChange, options, placeholder
     const dropdownRef = useRef<HTMLUListElement>(null);
 
     const listOptions: readonly T[] = options.includes(value) ? options : [value, ...options];
-    const selectedLabel = formatOptionLabel(value);
+    const labelFor = labelOf ?? formatOptionLabel;
+    const selectedLabel = labelFor(value);
 
     const handleToggle = () => {
         if (disabled) return;
@@ -105,7 +107,7 @@ const CustomSelect = <T extends string,>({ value, onChange, options, placeholder
                     style={{ top: position.top, left: position.left, width: position.width }}
                 >
                     {listOptions.map((option) => {
-                        const label = formatOptionLabel(option);
+                        const label = labelFor(option);
                         return (
                             <li
                                 key={option}

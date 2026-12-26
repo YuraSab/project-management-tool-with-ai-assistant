@@ -135,38 +135,6 @@
     gap: 8px;
 }
 
-.actionItem {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 8px;
-    font-size: 13px;
-    background: var(--color-card);
-    border-radius: 6px;
-    border-bottom: 1px solid var(--color-border);
-    word-break: break-all;
-    overflow-wrap: anywhere;
-}
-
-.actionItem:last-child {
-    border-bottom: none;
-}
-
-.actionItem label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--color-text-secondary);
-    font-weight: 700;
-}
-
-.actionValue {
-    font-size: 13px;
-    color: var(--color-text-primary);
-    line-height: 1.4;
-    word-break: break-word;
-}
-
 .actionButtons {
     display: flex;
     gap: 10px;
@@ -203,6 +171,35 @@
 .cancelBtn:hover {
     background-color: var(--color-red-dark);
     transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   3b. Shared action status indicators (pill + resolved banner)
+   ========================================================================== */
+
+/* Compact pill for per-action pending/applied/failed/cancelled status. */
+.statusBadge {
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+/* Full-width tinted bar shown once a card's actions are resolved. */
+.statusBanner {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 /* ==========================================================================

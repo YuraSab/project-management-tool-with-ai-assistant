@@ -10,26 +10,6 @@ interface ProjectSummaryCardProps {
 const ProjectSummaryCard: React.FC<ProjectSummaryCardProps> = ({ summary }) => {
     const { totalTasks, todoCount, inProgressCount, doneCount, completedPercent } = summary;
 
-    // SVG Donut Chart Calculation
-    const radius = 38;
-    const circumference = 2 * Math.PI * radius; // ≈ 238.76
-
-    const todoPerc = totalTasks > 0 ? todoCount / totalTasks : 0;
-    const inProgressPerc = totalTasks > 0 ? inProgressCount / totalTasks : 0;
-    const donePerc = totalTasks > 0 ? doneCount / totalTasks : 0;
-
-    const todoStroke = todoPerc * circumference;
-    const inProgressStroke = inProgressPerc * circumference;
-    const doneStroke = donePerc * circumference;
-
-    const doneOffset = 0;
-    const inProgressOffset = -doneStroke;
-    const todoOffset = -(doneStroke + inProgressStroke);
-
-    const COLOR_TODO = '#8b5cf6';       // --color-violet
-    const COLOR_IN_PROGRESS = '#3b82f6';// --color-blue
-    const COLOR_DONE = '#008000';       // --color-green
-
     return (
         <div className={styles.summaryCard}>
             {/* Header: Title and Badge split cleanly */}
@@ -44,49 +24,20 @@ const ProjectSummaryCard: React.FC<ProjectSummaryCardProps> = ({ summary }) => {
                 </div>
             </div>
 
-            {/* Chart Section: Diagram Top, Legend Bottom */}
+            {/* Status Breakdown: compact stat rows (charts live on the Analytics page) */}
             <div className={styles.chartSection}>
-                <div className={styles.donutWrapper}>
-                    <svg viewBox="0 0 100 100" className={styles.donutSvg}>
-                        {/* Completed Segment */}
-                        <circle
-                            cx="50" cy="50" r={radius}
-                            fill="transparent"
-                            stroke={COLOR_DONE}
-                            strokeWidth="11"
-                            strokeDasharray={`${doneStroke} ${circumference}`}
-                            strokeDashoffset={doneOffset}
-                        />
-                        {/* In Progress Segment */}
-                        <circle
-                            cx="50" cy="50" r={radius}
-                            fill="transparent"
-                            stroke={COLOR_IN_PROGRESS}
-                            strokeWidth="11"
-                            strokeDasharray={`${inProgressStroke} ${circumference}`}
-                            strokeDashoffset={inProgressOffset}
-                        />
-                        {/* To Do Segment */}
-                        <circle
-                            cx="50" cy="50" r={radius}
-                            fill="transparent"
-                            stroke={COLOR_TODO}
-                            strokeWidth="11"
-                            strokeDasharray={`${todoStroke} ${circumference}`}
-                            strokeDashoffset={todoOffset}
-                        />
-                    </svg>
-                    <div className={styles.donutCenter}>
-                        <span className={styles.donutValue}>{totalTasks}</span>
-                        <span className={styles.donutLabel}>Total Tasks</span>
-                    </div>
-                </div>
-
-                {/* Vertical Legend Below Chart */}
                 <div className={styles.chartLegend}>
                     <div className={styles.legendItem}>
                         <div className={styles.legendLeft}>
-                            <span className={styles.legendDot} style={{ backgroundColor: COLOR_TODO }} />
+                            <BarChart3 size={14} className={styles.legendIcon} />
+                            <span className={styles.legendText}>Total Tasks</span>
+                        </div>
+                        <strong className={styles.legendCount}>{totalTasks}</strong>
+                    </div>
+
+                    <div className={styles.legendItem}>
+                        <div className={styles.legendLeft}>
+                            <span className={styles.legendDot} style={{ backgroundColor: 'var(--color-violet)' }} />
                             <HelpCircle size={14} className={styles.legendIcon} />
                             <span className={styles.legendText}>To Do</span>
                         </div>
@@ -95,7 +46,7 @@ const ProjectSummaryCard: React.FC<ProjectSummaryCardProps> = ({ summary }) => {
 
                     <div className={styles.legendItem}>
                         <div className={styles.legendLeft}>
-                            <span className={styles.legendDot} style={{ backgroundColor: COLOR_IN_PROGRESS }} />
+                            <span className={styles.legendDot} style={{ backgroundColor: 'var(--color-blue)' }} />
                             <Clock size={14} className={styles.legendIcon} />
                             <span className={styles.legendText}>In Progress</span>
                         </div>
@@ -104,7 +55,7 @@ const ProjectSummaryCard: React.FC<ProjectSummaryCardProps> = ({ summary }) => {
 
                     <div className={styles.legendItem}>
                         <div className={styles.legendLeft}>
-                            <span className={styles.legendDot} style={{ backgroundColor: COLOR_DONE }} />
+                            <span className={styles.legendDot} style={{ backgroundColor: 'var(--color-green)' }} />
                             <CheckCircle2 size={14} className={styles.legendIcon} />
                             <span className={styles.legendText}>Completed</span>
                         </div>
