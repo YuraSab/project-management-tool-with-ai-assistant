@@ -2,19 +2,23 @@ import React, { useCallback } from "react";
 import { X } from "lucide-react";
 import { switchRightPanelView } from "../../../utils/panelManager";
 import styles from "./RightPanelHeader.module.css";
+import { cn } from "../../../utils/cn";
 import ActiveIconWrapper from "../../activeIcon/ActiveIconWrapper";
 
 interface RightPanelHeaderProps {
     taskTitle: string,
+    onClose?: () => void,
+    fullWidth?: boolean,
 }
 
-const RightPanelHeader = ({taskTitle}: RightPanelHeaderProps) => {
+const RightPanelHeader = ({taskTitle, onClose, fullWidth}: RightPanelHeaderProps) => {
     const handleClose = useCallback(() => {
-        switchRightPanelView('closeAll');
-    }, [])
+        if (onClose) onClose();
+        else switchRightPanelView('closeAll');
+    }, [onClose])
 
     return (
-        <div className={styles.titleBlock}>
+        <div className={cn(styles.titleBlock, fullWidth && styles.titleBlockFull)}>
             <h1>{taskTitle}</h1>
             <div className={styles.controlIcons}>
             <ActiveIconWrapper

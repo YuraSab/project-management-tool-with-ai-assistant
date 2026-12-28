@@ -1,62 +1,64 @@
-.overlay {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(2px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1200;
-    padding: 16px;
+/* Docked right drawer on desktop — same anatomy as the Kanban task panels:
+   .shell is the RightPanelProject.main analog (theme column bg, 400px footprint
+   = 370px card + 15px margins), CustomForm.isDrawer supplies the rounded card
+   chrome, and the body scrolls with actions flowing at its end.
+   Full-screen overlay with backdrop ≤1024px, mirroring chatDock/chatBackdrop. */
+.backdrop {
+    display: none;
 }
 
-.modal {
-    background-color: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    box-shadow: var(--block-shadow);
-    width: min(600px, 100%);
-    max-height: 88vh;
+.shell {
+    flex-shrink: 0;
+    width: 400px;
+    max-width: 100%;
+    height: 100%;
+    padding: 15px;
+    box-sizing: border-box;
     display: flex;
-    flex-direction: column;
-    overflow: hidden;
 }
 
-.header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px;
-    border-bottom: var(--border-default);
+/* CustomForm renders a bare <form> around the fieldset card — it is the flex item. */
+.shell form {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
 }
 
-.title {
+.form {
+    width: 100%;
+    height: 100%;
+    max-width: none;
     margin: 0;
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--color-text-primary);
 }
 
-.closeButton {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    border: none;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--color-text-secondary);
-    cursor: pointer;
-}
-
-.closeButton:hover {
-    background-color: var(--disabled-background);
-    color: var(--color-text-primary);
+@media (max-width: 1024px) {
+    .backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.6);
+        z-index: 1005;
+    }
+    .shell {
+        position: fixed;
+        inset: 0;
+        z-index: 1010;
+        width: auto;
+        max-width: none;
+        height: auto;
+        padding: 0;
+    }
+    .shell form {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
 }
 
 .body {
-    padding: 12px 16px;
+    flex: 1;
+    min-height: 0;
+    padding-top: 10px;
     overflow-y: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -69,10 +71,11 @@
     display: none;
 }
 
+/* Panel is ~370px wide — single column keeps selects/date pickers usable. */
 .row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px 12px;
+    grid-template-columns: 1fr;
+    gap: 10px;
 }
 
 .field {
@@ -84,8 +87,8 @@
 
 .datesGrid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px 12px;
+    grid-template-columns: 1fr;
+    gap: 8px;
 }
 
 .badgeRow {
@@ -197,74 +200,32 @@
     cursor: default;
 }
 
-.footer {
+/* Same action stack as TaskEdit's .buttonBlock — flows at the end of the scroll. */
+.buttonBlock {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: stretch;
     gap: 10px;
-    padding: 12px 16px;
-    border-top: var(--border-default);
-    flex-wrap: wrap;
+    margin-top: 10px;
 }
 
-.footerLeft {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-}
-
-.footerButton {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: 40px;
-    padding: 0 18px;
-    font-size: 14px;
-    font-weight: 600;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+.buttonBlock button {
+    width: 100%;
 }
 
 .resetButton {
-    color: var(--color-text-primary);
-    background-color: var(--color-card);
+    height: 40px;
+    padding: 10px 0;
+    border-radius: 8px;
     border: var(--border-default);
+    background-color: var(--color-card);
+    color: var(--color-text-primary);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
 }
 
 .resetButton:hover {
     background-color: var(--disabled-background);
-}
-
-.deleteButton {
-    color: #ffffff;
-    background-color: #D10000;
-    border: 1px solid #D10000;
-}
-
-.deleteButton:hover {
-    background-color: #b00000;
-    border-color: #b00000;
-}
-
-.deleteConfirm {
-    background-color: #7a0000;
-    border-color: #7a0000;
-}
-
-@media (max-width: 600px) {
-    .row,
-    .datesGrid {
-        grid-template-columns: 1fr;
-    }
-
-    .footer {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .footerLeft {
-        flex-wrap: wrap;
-    }
 }

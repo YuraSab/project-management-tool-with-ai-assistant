@@ -1,5 +1,5 @@
 import { Title } from "../../ui";
-import styles from "./DiagramSettingsModal.module.css";
+import styles from "./DiagramSettingsPanel.module.css";
 
 interface ChipGroupProps<T extends string> {
     label: string;

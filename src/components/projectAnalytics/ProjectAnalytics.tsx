@@ -13,7 +13,7 @@ import { createProjectDiagram, deleteProjectDiagram, getProjectDiagrams, savePro
 import { getDiagramPreferences, saveDiagramPreferences } from "../../localStorageServices/diagramPreferencesService";
 import { toast } from "../../utils/toaster.ts";
 import DiagramCard from "./DiagramCard";
-import DiagramSettingsModal from "./DiagramSettingsModal";
+import DiagramSettingsPanel from "./DiagramSettingsPanel";
 import DiagramsPanel from "./DiagramsPanel";
 import Loader from "../loader/Loader";
 import styles from "./ProjectAnalytics.module.css";
@@ -28,7 +28,7 @@ interface ProjectAnalyticsProps {
 
 const EMPTY_PREFS: DiagramUserPreferences = { order: [], hiddenIds: [] };
 
-type AnalyticsRightPanel = "diagrams" | "analyticChat";
+type AnalyticsRightPanel = "diagrams" | "analyticChat" | "settings";
 
 const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: ProjectAnalyticsProps) => {
     const [diagrams, setDiagrams] = useState<DiagramConfig[] | null>(null);
@@ -107,17 +107,31 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
 
     const isPanelOpen = activeRightPanel === "diagrams";
     const isAnalyticChatOpen = activeRightPanel === "analyticChat";
+    const isSettingsOpen = activeRightPanel === "settings";
 
-    const toggleRightPanel = (panel: AnalyticsRightPanel) =>
+    // Switching panels drops any unsaved diagram draft — same as closing the old modal.
+    const toggleRightPanel = (panel: AnalyticsRightPanel) => {
         setActiveRightPanel(prev => (prev === panel ? null : panel));
+        if (panel !== "settings") {
+            setEditingDiagramId(null);
+            setNewDiagram(null);
+        }
+    };
 
     const editingDiagram = diagrams?.find(d => d.id === editingDiagramId) ?? null;
     const modalDiagram = editingDiagram ?? newDiagram;
     const isCreateMode = editingDiagram === null && newDiagram !== null;
 
+    const openDiagramSettings = (id: string) => {
+        setNewDiagram(null);
+        setEditingDiagramId(id);
+        setActiveRightPanel("settings");
+    };
+
     const closeModal = () => {
         setEditingDiagramId(null);
         setNewDiagram(null);
+        setActiveRightPanel(null);
     };
 
     const handleSaveDiagram = (updated: DiagramConfig) => {
@@ -153,6 +167,7 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
             defaultVisible: true,
             createdAt: Date.now(),
         });
+        setActiveRightPanel("settings");
     };
 
     const handleDeleteDiagram = (id: string) => {
@@ -201,24 +216,12 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                             diagram={diagram}
                             tasks={tasks}
                             members={members}
-                            onOpenSettings={() => { setNewDiagram(null); setEditingDiagramId(diagram.id); }}
+                            onOpenSettings={() => openDiagramSettings(diagram.id)}
                         />
                     ))}
                 </div>
             )}
-            {modalDiagram && (
-                <DiagramSettingsModal
-                    key={`${isCreateMode ? "create" : "edit"}:${modalDiagram.id}`}
-                    diagram={modalDiagram}
-                    mode={isCreateMode ? "create" : "edit"}
-                    tasks={tasks}
-                    members={members}
-                    onSave={handleSaveDiagram}
-                    onDelete={() => handleDeleteDiagram(modalDiagram.id)}
-                    onClose={closeModal}
-                />
-            )}
-            <div className={`${styles.fabGroup} ${isAnalyticChatOpen || isAIChatOpened ? styles.chatOpen : ""} ${isPanelOpen || isRightPanelActive ? styles.panelOpen : ""}`}>
+            <div className={`${styles.fabGroup} ${isAnalyticChatOpen || isAIChatOpened ? styles.chatOpen : ""} ${isPanelOpen || isSettingsOpen || isRightPanelActive ? styles.panelOpen : ""}`}>
                 <FAB
                     style={{ position: "static" }}
                     onClick={() => toggleRightPanel("analyticChat")}
@@ -244,6 +247,18 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                 </FAB>
             </div>
         </div>
+        {modalDiagram && isSettingsOpen && (
+            <DiagramSettingsPanel
+                key={`${isCreateMode ? "create" : "edit"}:${modalDiagram.id}`}
+                diagram={modalDiagram}
+                mode={isCreateMode ? "create" : "edit"}
+                tasks={tasks}
+                members={members}
+                onSave={handleSaveDiagram}
+                onDelete={() => handleDeleteDiagram(modalDiagram.id)}
+                onClose={closeModal}
+            />
+        )}
         {isPanelOpen && (
             <DiagramsPanel
                 diagrams={orderedDiagrams}

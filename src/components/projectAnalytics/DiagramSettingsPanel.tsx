@@ -1,18 +1,18 @@
 import { CSSProperties, useEffect, useState } from "react";
-import { Trash2, X } from "lucide-react";
 import { DiagramChartType, DiagramConfig, DiagramFilters, DiagramMetric, DateRangePreset } from "../../types/projectAnalytics";
 import { ALL_PRIORITIES, DEFAULT_DIAGRAM_FILTERS, DIAGRAM_METRICS } from "../../constants/projectAnalytics";
 import { TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES, Task, TaskCategory, TaskPriority, TaskStatus, TaskType } from "../../types/task";
-import { UserProfile, HighlightColor } from "../../types/user";
+import { UserProfile, HighlightColor, Theme } from "../../types/user";
 import { useProfileStore } from "../../store/profileStore";
 import { formatDateForInput, getTime } from "../../utils/dateFormat";
-import { CustomButton, CustomSelect, CustomUserIcon, DateRangePresetSelector, NoStatusCheckBox, StatusCheckBox, TextInput, Title } from "../../ui";
+import { CustomButton, CustomForm, CustomSelect, CustomUserIcon, DateRangePresetSelector, NoStatusCheckBox, StatusCheckBox, TextInput, Title } from "../../ui";
+import RightPanelHeader from "../rightPanel/rightPanelHeader/RightPanelHeader";
 import { capitalizeLabel } from "../../utils/projectAnalytics";
 import { resolveDateRangePreset, resolveEffectiveDateRange } from "../../utils/dateRangePreset";
 import ChipGroup from "./ChipGroup";
-import styles from "./DiagramSettingsModal.module.css";
+import styles from "./DiagramSettingsPanel.module.css";
 
-interface DiagramSettingsModalProps {
+interface DiagramSettingsPanelProps {
     diagram: DiagramConfig;
     mode: "create" | "edit";
     tasks: Task[];
@@ -40,10 +40,15 @@ const normalizeFilters = (filters: DiagramFilters, allMemberIds: string[]): Diag
     categories: coversAll(filters.categories, TASK_CATEGORIES) ? [] : filters.categories,
 });
 
-const DiagramSettingsModal = ({ diagram, mode, tasks, members, onSave, onDelete, onClose }: DiagramSettingsModalProps) => {
+const DiagramSettingsPanel = ({ diagram, mode, tasks, members, onSave, onDelete, onClose }: DiagramSettingsPanelProps) => {
     const [draft, setDraft] = useState<DiagramConfig>(diagram);
     const [confirmDelete, setConfirmDelete] = useState(false);
-    const highlightColor = useProfileStore((state) => state.profile?.highlightColor ?? HighlightColor.Purple);
+    const profile = useProfileStore((state) => state.profile);
+    // Same column surface as RightPanelProject; the CustomForm card sits inside it.
+    const shellStyle = {
+        "--accent": `var(--color-${profile?.highlightColor ?? HighlightColor.Purple})`,
+        backgroundColor: profile?.theme === Theme.Black ? Theme.Black : "#f3f4f6",
+    } as CSSProperties;
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
@@ -149,20 +154,20 @@ const DiagramSettingsModal = ({ diagram, mode, tasks, members, onSave, onDelete,
     };
 
     return (
-        <div className={styles.overlay} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-            <div
-                className={styles.modal}
+        <>
+            <div className={styles.backdrop} onClick={onClose} />
+            <aside
+                className={styles.shell}
                 role="dialog"
-                aria-modal="true"
-                aria-label={`Settings for ${draft.name}`}
-                style={{ "--accent": `var(--color-${highlightColor})` } as CSSProperties}
+                aria-label={mode === "create" ? "Add diagram" : `Settings for ${draft.name}`}
+                style={shellStyle}
             >
-                <header className={styles.header}>
-                    <h3 className={styles.title}>{mode === "create" ? "Add Diagram" : "Diagram Settings"}</h3>
-                    <button type="button" className={styles.closeButton} onClick={onClose} aria-label="Close settings">
-                        <X size={18} />
-                    </button>
-                </header>
+                <CustomForm isDrawer className={styles.form}>
+                <RightPanelHeader
+                    taskTitle={mode === "create" ? "Add Diagram" : diagram.name}
+                    onClose={onClose}
+                    fullWidth
+                />
 
                 <div className={styles.body}>
                     <div className={styles.field}>
@@ -338,36 +343,33 @@ const DiagramSettingsModal = ({ diagram, mode, tasks, members, onSave, onDelete,
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <footer className={styles.footer}>
-                    <div className={styles.footerLeft}>
-                        {mode === "edit" && (
-                            <button
-                                type="button"
-                                className={`${styles.footerButton} ${styles.deleteButton} ${confirmDelete ? styles.deleteConfirm : ""}`}
-                                onClick={() => (confirmDelete ? onDelete() : setConfirmDelete(true))}
-                                onBlur={() => setConfirmDelete(false)}
-                            >
-                                <Trash2 size={15} />
-                                {confirmDelete ? "Confirm delete?" : "Delete"}
-                            </button>
-                        )}
+                    <div className={styles.buttonBlock}>
                         <button
                             type="button"
-                            className={`${styles.footerButton} ${styles.resetButton}`}
+                            className={styles.resetButton}
                             onClick={() => updateFilters({ ...DEFAULT_DIAGRAM_FILTERS })}
                         >
                             Reset filters
                         </button>
+                        <CustomButton style={{ width: "100%" }} onClick={handleSave}>
+                            {mode === "create" ? "Add Diagram" : "Save changes"}
+                        </CustomButton>
+                        {mode === "edit" && (
+                            <CustomButton
+                                style={{ width: "100%", backgroundColor: confirmDelete ? "#7a0000" : "#D10000" }}
+                                onClick={() => (confirmDelete ? onDelete() : setConfirmDelete(true))}
+                                onBlur={() => setConfirmDelete(false)}
+                            >
+                                {confirmDelete ? "Confirm delete?" : "Delete diagram"}
+                            </CustomButton>
+                        )}
                     </div>
-                    <CustomButton style={{ flex: 1, minWidth: 160 }} onClick={handleSave}>
-                        {mode === "create" ? "Add Diagram" : "Save"}
-                    </CustomButton>
-                </footer>
-            </div>
-        </div>
+                </div>
+                </CustomForm>
+            </aside>
+        </>
     );
 };
 
-export default DiagramSettingsModal;
+export default DiagramSettingsPanel;

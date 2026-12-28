@@ -24,3 +24,9 @@
     -webkit-box-orient: vertical;
     width: 100%;
 }
+
+/* Wider cards (e.g. the analytics diagram editor) need the header to stretch edge-to-edge. */
+.titleBlock.titleBlockFull {
+    width: 100%;
+    max-width: none;
+}

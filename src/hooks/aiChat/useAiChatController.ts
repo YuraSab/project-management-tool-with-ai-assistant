@@ -98,8 +98,17 @@ export const useAiChatController = <TMessage>(
     const { messages, hydratedKey } = store;
     const isHydrated = Boolean(chatKey && hydratedKey === chatKey);
 
+    // First non-empty render jumps instantly (panel just opened / history hydrated);
+    // later updates animate smoothly. rAF waits for the freshly mounted layout.
+    const didInitialScrollRef = useRef(false);
     useEffect(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+        if (messages.length === 0) return;
+        const behavior = didInitialScrollRef.current ? "smooth" : "auto";
+        didInitialScrollRef.current = true;
+        const frame = requestAnimationFrame(() => {
+            messagesEndRef.current?.scrollIntoView({ behavior });
+        });
+        return () => cancelAnimationFrame(frame);
     }, [messages]);
 
     // ======== CANCEL RECORDING WITH ESCAPE ========
