@@ -114,6 +114,7 @@ const AnalyticChat = ({ diagrams, members, userId, onClose, hiddenDiagramIds = [
     return (
         <ChatShell
             style={{
+                 // same surface logic as KanbanChat: dark panel bg, white card in light
                  backgroundColor: profile?.theme === Theme.Black ? '#1e1e1e' : '#ffffff',
                  '--local-color': `var(--color-${highlightColor})`,
             } as React.CSSProperties}

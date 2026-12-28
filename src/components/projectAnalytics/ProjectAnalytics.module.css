@@ -14,6 +14,15 @@
     display: none;
 }
 
+/* light theme: page surface matches the kanban columns; panels keep their own cards */
+:global(.light) .analyticsPage {
+    background-color: var(--color-column);
+}
+
+:global(.light) .container {
+    background-color: transparent;
+}
+
 .fabGroup {
     position: fixed;
     bottom: 36px;

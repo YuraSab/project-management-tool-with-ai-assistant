@@ -24,6 +24,8 @@ const Fab = (
             style={{
                 ...colorVariables,
                 '--local-theme-color': activeTheme,
+                // ink glyphs on accent fills: white in light, black in dark
+                '--local-ink': activeTheme === Theme.Black ? '#000' : '#fff',
                 ...style
             } as React.CSSProperties}
             {...props}

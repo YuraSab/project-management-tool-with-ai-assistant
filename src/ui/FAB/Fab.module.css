@@ -10,7 +10,8 @@
     justify-content: center;
     align-items: center;
     flex-direction: column;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    --fab-elevation: 0 4px 10px rgba(0,0,0,0.3);
+    box-shadow: var(--fab-elevation);
     transition: transform 0.1s ease;
     -webkit-tap-highlight-color: transparent;
     --local-color: transparent;
@@ -29,18 +30,19 @@
 .fab:focus-visible,
 .fab:focus-within {
     outline: none;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    box-shadow: var(--fab-elevation);
 }
 
 .filled {
     background-color: var(--local-color);
-    color: white;
+    color: var(--local-ink, #fff);
 }
 
 .hollow {
     background-color: var(--local-theme-color);
     color: var(--local-color);
-    border: 1px solid color-mix(in srgb, var(--local-color) 45%, transparent);
+    /* panel-style elevation instead of a border (soft glow in dark, clean shadow in light) */
+    --fab-elevation: var(--block-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 @media (max-width: 550px) {

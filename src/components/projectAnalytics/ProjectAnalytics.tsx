@@ -230,7 +230,7 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                     <GeminiIcon size={32}/>
                 </FAB>
                 <FAB
-                    style={{ position: "static", backgroundColor: isPanelOpen ? "#10b981" : undefined }}
+                    style={{ position: "static" }}
                     onClick={() => setIsPanelOpen(prev => !prev)}
                     title="Diagrams panel"
                     aria-label="Diagrams panel"
