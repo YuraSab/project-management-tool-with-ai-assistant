@@ -2,7 +2,8 @@ import { AnalyticChatContext, AnalyticChatResponse } from "../types/analyticChat
 import { TASK_CATEGORIES, TASK_STATUSES, TASK_TYPES } from "../types/task";
 import { ALL_PRIORITIES, DATE_RANGE_PRESETS, DIAGRAM_CHART_TYPES, DIAGRAM_METRICS, METRIC_LABELS } from "../constants/projectAnalytics";
 import { DATE_RANGE_PRESET_LABELS } from "../utils/dateRangePreset";
-import { getDateReferenceContext, sendGeminiMessage, GeminiHistory } from "./geminiClient";
+import { Part } from "@google/generative-ai";
+import { getDateReferenceContext, sendGeminiMessage, GeminiHistory, VoiceAudioPayload } from "./geminiClient";
 import { parseAnalyticChatResponse } from "../utils/parseAnalyticChatResponse";
 
 const buildAnalyticsSystemInstruction = (context: AnalyticChatContext): string => {
@@ -120,6 +121,17 @@ const buildAnalyticsSystemInstruction = (context: AnalyticChatContext): string =
     `;
 };
 
+const requestAnalyticsGemini = (
+    parts: Part[],
+    context: AnalyticChatContext,
+    history: GeminiHistory
+): Promise<string> =>
+    sendGeminiMessage({
+        parts,
+        systemInstruction: buildAnalyticsSystemInstruction(context),
+        history,
+    });
+
 // Analytics chat entry point: sends the user message with the analytics-only
 // system instruction, then parses + validates the strict JSON envelope.
 export const getAnalyticsGeminiResponse = async (
@@ -127,10 +139,30 @@ export const getAnalyticsGeminiResponse = async (
     context: AnalyticChatContext,
     history: GeminiHistory
 ): Promise<AnalyticChatResponse> => {
-    const rawResponse = await sendGeminiMessage({
-        parts: [{ text: userMessage }],
-        systemInstruction: buildAnalyticsSystemInstruction(context),
-        history,
-    });
+    const rawResponse = await requestAnalyticsGemini([{ text: userMessage }], context, history);
+    return parseAnalyticChatResponse(rawResponse, context);
+};
+
+const ANALYTICS_VOICE_MESSAGE_PROMPT = `The user sent a voice message instead of typed text. The audio may be in English or Ukrainian. Listen to it carefully and interpret it as a command or question for this project-analytics assistant.
+
+Recognize analytics vocabulary such as: diagram names, chart types ("bar", "pie", "donut", "line"), metrics, statuses, priorities, team member names, and date presets ("today", "this week", "this month").
+
+Then respond exactly as you would to the equivalent typed message, following all the formatting rules above (strict JSON envelope with "message" and optional "actions" when diagram changes are requested). If the audio is unclear, silent, or contains no actionable request, briefly ask the user to repeat or clarify their request. Do not mention that the input was audio.`;
+
+// Voice variant: same analytics context/prompt, audio part prepended with a
+// voice-interpretation instruction (mirrors the kanban voice flow).
+export const getAnalyticsGeminiVoiceResponse = async (
+    audio: VoiceAudioPayload,
+    context: AnalyticChatContext,
+    history: GeminiHistory
+): Promise<AnalyticChatResponse> => {
+    const rawResponse = await requestAnalyticsGemini(
+        [
+            { text: ANALYTICS_VOICE_MESSAGE_PROMPT },
+            { inlineData: { mimeType: audio.mimeType, data: audio.data } },
+        ],
+        context,
+        history
+    );
     return parseAnalyticChatResponse(rawResponse, context);
 };

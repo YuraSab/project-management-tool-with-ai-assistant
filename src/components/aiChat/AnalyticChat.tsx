@@ -6,9 +6,10 @@ import { HighlightColor, Theme, UserProfile } from "../../types/user";
 import { DiagramConfig } from "../../types/projectAnalytics";
 import { AnalyticActionExecutionContext, AnalyticChatAction } from "../../types/analyticChat";
 import { GeminiHistoryMessage } from "../../services/geminiClient";
-import { getAnalyticsGeminiResponse } from "../../services/analyticsAiService";
+import { getAnalyticsGeminiResponse, getAnalyticsGeminiVoiceResponse } from "../../services/analyticsAiService";
 import { buildAnalyticsChatContext } from "../../services/analyticsChatContext";
 import { getAIErrorMessage, useAiChatController } from "../../hooks/aiChat/useAiChatController";
+import type { RecordedVoiceAudio } from "../../hooks/aiChat/useVoiceRecording";
 import { useProjectControlStore } from "../../store/projectControlStore";
 import { useProfileStore } from "../../store/profileStore";
 import { ANALYTIC_INITIAL_MESSAGE, AnalyticChatMessage, useAnalyticChatStore } from "../../store/analyticChatStore";
@@ -65,7 +66,7 @@ const AnalyticChat = ({ diagrams, members, userId, onClose, hiddenDiagramIds = [
                 parts: [{ text: m.text }]
             }));
 
-    const handleSubmit = async (displayText: string) => {
+    const handleSubmit = async (displayText: string, audio: RecordedVoiceAudio | null) => {
         if (!selectedProject) return;
 
         addMessage({ role: Sender.user, text: displayText });
@@ -77,11 +78,10 @@ const AnalyticChat = ({ diagrams, members, userId, onClose, hiddenDiagramIds = [
                 members,
                 userId,
             });
-            const { message, actions, warning } = await getAnalyticsGeminiResponse(
-                displayText,
-                context,
-                buildGeminiHistory()
-            );
+            const history = buildGeminiHistory();
+            const { message, actions, warning } = audio
+                ? await getAnalyticsGeminiVoiceResponse(audio, context, history)
+                : await getAnalyticsGeminiResponse(displayText, context, history);
 
             addMessage({
                 role: Sender.model,
@@ -107,7 +107,6 @@ const AnalyticChat = ({ diagrams, members, userId, onClose, hiddenDiagramIds = [
         persistence,
         canSubmit: Boolean(selectedProject),
         onSubmit: handleSubmit,
-        enableVoice: false,
     });
 
     const highlightColor = profile?.highlightColor ?? HighlightColor.Purple;
@@ -141,8 +140,7 @@ const AnalyticChat = ({ diagrams, members, userId, onClose, hiddenDiagramIds = [
                     isRecording={chat.isRecording}
                     isLoading={chat.isLoading}
                     isVoiceSupported={chat.isVoiceSupported}
-                    voiceEnabled={false}
-                    placeholder={chat.isLoading ? 'Please wait for the AI agent`s  response...' : 'Ask about diagrams or describe a new one...'}
+                    placeholder={chat.isLoading ? 'Please wait for the AI agent`s  response...' : 'Ask about or edit diagrams...'}
                     textareaRef={chat.textareaRef}
                     textareaStyle={{border: `1px solid ${profile?.highlightColor}44`}}
                 />

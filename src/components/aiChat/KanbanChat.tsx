@@ -114,7 +114,7 @@ const KanbanChat = () => {
             headerStyle={{borderBottom: `1px solid ${profile?.highlightColor}44`}}
             title={<>
                 <GeminiIcon size={24}/>
-                <span>Gemini Assistant</span>
+                <span>Task Assistant</span>
             </>}
             headerActions={<>
                 <Trash2 size={18} className={styles.icon} onClick={chat.handleClearChat}/>
