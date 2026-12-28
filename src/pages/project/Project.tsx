@@ -135,7 +135,7 @@ const Project = () => {
 
     return (
         <div className={styles.main}>
-            {(isLeftPanelActive || isRightPanelActive) && (
+            {!showAnalytics && (isLeftPanelActive || isRightPanelActive) && (
                 <div className={styles.backdrop} onClick={closePanels}></div>
             )}
             {!showAnalytics && (isLeftPanelActive
@@ -154,7 +154,8 @@ const Project = () => {
                     onClose={() => setDismissedHintProjectId(projectId ?? null)}
                 />
             )}
-            {isRightPanelActive && <RightPanelProject/>}
+            {/* Board-only panel — never mount it over the analytics view. */}
+            {!showAnalytics && isRightPanelActive && <RightPanelProject/>}
             {!showAnalytics && (
             <div className={`${styles.fabGroup} ${isRightPanelActive ? styles.panelOpen : ''} ${isAIChatOpened ? styles.aiChatOpen : ''}`}>
                 {showHotTasks && (

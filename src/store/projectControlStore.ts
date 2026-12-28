@@ -3,6 +3,7 @@ import { SortOption,  Task,  TASK_CATEGORIES,  TASK_PRIORITIES,  TASK_ACTIVE_STA
 import { Project } from "../types/project";
 import { UserProfile } from "../types/user.ts";
 import { INITIAL_PROJECT_CONTROLS, loadProjectControls as readProjectControls, saveProjectControls, ProjectControlsData } from "../utils/projectControls";
+import { useAIChatStore } from "./aiChatStore";
 
 const toggleItem = <T>(array: T[], value: T): T[] =>
     array.includes(value) ? array.filter((el) => el !== value) : [...array, value];
@@ -98,13 +99,18 @@ export const useProjectControlStore = create<ProjectControlState>((set) => ({
     setIsAddTaskActive: (value) => set({ isAddTaskActive: value }),
     isProjectSettingsActive: false,
     setIsProjectSettingsActive: () => set((state) => ({ isProjectSettingsActive: !state.isProjectSettingsActive })),
-    closePanels: () => set({
-        selectedTask: null,
-        isLeftPanelActive: false,
-        isRightPanelActive: false,
-        isAddTaskActive: false,
-        isEditTaskActive: false,
-    }),
+    closePanels: () => {
+        // Chat-open lives in a separate store; reset it too so tab switches
+        // (e.g. board -> analytics) can't leave a phantom open-panel flag.
+        useAIChatStore.getState().setIsAIChatOpened(false);
+        set({
+            selectedTask: null,
+            isLeftPanelActive: false,
+            isRightPanelActive: false,
+            isAddTaskActive: false,
+            isEditTaskActive: false,
+        });
+    },
     showDeclined: false,
     setShowDeclined: (value) => set({ showDeclined: value }),
     showAnalytics: false,

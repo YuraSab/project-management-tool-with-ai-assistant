@@ -5,7 +5,6 @@ import { createDefaultDiagrams, createDiagramId, DEFAULT_DIAGRAM_FILTERS } from 
 import { Task } from "../../types/task";
 import { useProjectUsers } from "../../hooks/project/useProjectUsers";
 import { useProjectControlStore } from "../../store/projectControlStore";
-import { useAIChatStore } from "../../store/aiChatStore";
 import { FAB, GeminiIcon } from "../../ui";
 import AnalyticChat from "../aiChat/AnalyticChat";
 import { useAnalyticDiagramExecutor } from "../../hooks/project/useAnalyticDiagramExecutor";
@@ -39,8 +38,6 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
     // Single right panel at a time — mirrors switchRightPanelView exclusivity on the board.
     const [activeRightPanel, setActiveRightPanel] = useState<AnalyticsRightPanel | null>(null);
 
-    const isRightPanelActive = useProjectControlStore((state) => state.isRightPanelActive);
-    const isAIChatOpened = useAIChatStore((state) => state.isAIChatOpened);
     const selectedProject = useProjectControlStore((state) => state.selectedProject);
 
     const { data: projectUsers } = useProjectUsers(memberIds);
@@ -221,7 +218,8 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                     ))}
                 </div>
             )}
-            <div className={`${styles.fabGroup} ${isAnalyticChatOpen || isAIChatOpened ? styles.chatOpen : ""} ${isPanelOpen || isSettingsOpen || isRightPanelActive ? styles.panelOpen : ""}`}>
+            {/* FAB offset tracks only this page's panels — Kanban chat/panel flags are scoped to the board. */}
+            <div className={`${styles.fabGroup} ${isAnalyticChatOpen ? styles.chatOpen : ""} ${isPanelOpen || isSettingsOpen ? styles.panelOpen : ""}`}>
                 <FAB
                     style={{ position: "static" }}
                     onClick={() => toggleRightPanel("analyticChat")}
@@ -280,6 +278,7 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                     onClose={() => setActiveRightPanel(null)}
                     hiddenDiagramIds={prefs.hiddenIds}
                     onExecuteAction={executeAnalyticAction}
+                    isOpen={isAnalyticChatOpen}
                 />
             </div>
         )}

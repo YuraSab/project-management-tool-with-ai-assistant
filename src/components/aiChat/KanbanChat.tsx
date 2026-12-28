@@ -23,7 +23,12 @@ import styles from './AIChat.module.css';
 
 const VOICE_MESSAGE_LABEL = '🎤 Voice message';
 
-const KanbanChat = () => {
+interface KanbanChatProps {
+    /** Panel visibility — reopening re-triggers the scroll-to-latest behavior. */
+    isOpen?: boolean;
+}
+
+const KanbanChat = ({ isOpen = true }: KanbanChatProps) => {
     const profile = useProfileStore((state) => state.profile);
     const selectedProject = useProjectControlStore((state) => state.selectedProject)
     const { messages, setMessages, addMessage, clearChat, hydratedKey, setHydratedKey, } = useAIChatStore(useShallow((state) => ({
@@ -101,6 +106,7 @@ const KanbanChat = () => {
         canSubmit: Boolean(selectedProject),
         onSubmit: handleSubmit,
         voiceMessageLabel: VOICE_MESSAGE_LABEL,
+        isOpen,
     });
 
     const highlightColor = profile?.highlightColor ?? HighlightColor.Purple;

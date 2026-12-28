@@ -61,6 +61,7 @@ export interface UseAiChatControllerOptions<TMessage> {
     onSubmit: (displayText: string, audio: RecordedVoiceAudio | null) => Promise<void>;
     voiceMessageLabel?: string;                         // -------- Label stored as the user message text for voice submissions --------
     enableVoice?: boolean;                              // -------- set false for chats without a voice endpoint (default true) --------
+    isOpen?: boolean;                                   // -------- panel visibility; reopening re-triggers the initial scroll (default true) --------
 }
 
 export interface AiChatController {
@@ -94,22 +95,69 @@ export const useAiChatController = <TMessage>(
     const messagesEndRef = useRef<HTMLDivElement>(null!);
     const textareaRef = useRef<HTMLTextAreaElement>(null!);
 
-    const { chatKey, store, canSubmit, onSubmit, enableVoice = true } = options;
+    const { chatKey, store, canSubmit, onSubmit, enableVoice = true, isOpen = true } = options;
     const { messages, hydratedKey } = store;
     const isHydrated = Boolean(chatKey && hydratedKey === chatKey);
 
-    // First non-empty render jumps instantly (panel just opened / history hydrated);
-    // later updates animate smoothly. rAF waits for the freshly mounted layout.
+    // Telegram-style anchoring: on open (and after history finishes loading),
+    // jump straight to the latest message; afterwards smooth-scroll only while the
+    // user is still pinned to the bottom, so reading history isn't interrupted.
+    // The anchor's parent is ChatShell's .scrollArea — the actual scroll container.
     const didInitialScrollRef = useRef(false);
+    const stickToBottomRef = useRef(true);
+    const prevChatKeyRef = useRef<string | null>(null);
+    const wasOpenRef = useRef(false);
+
+    // Re-arm the initial scroll when the chat scope changes or the panel re-opens.
     useEffect(() => {
-        if (messages.length === 0) return;
-        const behavior = didInitialScrollRef.current ? "smooth" : "auto";
+        const reopened = isOpen && !wasOpenRef.current;
+        if (chatKey !== prevChatKeyRef.current || reopened) {
+            didInitialScrollRef.current = false;
+        }
+        prevChatKeyRef.current = chatKey;
+        wasOpenRef.current = isOpen;
+    }, [chatKey, isOpen]);
+
+    // Re-binds whenever the panel opens / hydration lands and the anchor's
+    // scroll container (.scrollArea) is guaranteed to exist.
+    useEffect(() => {
+        const scroller = messagesEndRef.current?.parentElement;
+        if (!scroller) return;
+        const onScroll = () => {
+            stickToBottomRef.current =
+                scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 60;
+        };
+        scroller.addEventListener("scroll", onScroll, { passive: true });
+        return () => scroller.removeEventListener("scroll", onScroll);
+    }, [isOpen, isHydrated, chatKey]);
+
+    useEffect(() => {
+        if (!isOpen || !isHydrated || messages.length === 0) return;
+        const isInitial = !didInitialScrollRef.current;
         didInitialScrollRef.current = true;
-        const frame = requestAnimationFrame(() => {
-            messagesEndRef.current?.scrollIntoView({ behavior });
-        });
-        return () => cancelAnimationFrame(frame);
-    }, [messages]);
+        if (!isInitial && !stickToBottomRef.current) return;
+
+        const scrollToLatest = (behavior: ScrollBehavior) => {
+            const anchor = messagesEndRef.current;
+            const scroller = anchor?.parentElement;
+            if (!anchor || !scroller) return;
+            // Hard-assign first: scrollIntoView alone can be clamped by late layout.
+            if (isInitial) scroller.scrollTop = scroller.scrollHeight;
+            anchor.scrollIntoView({ behavior, block: "end" });
+        };
+
+        const frames: number[] = [];
+        const schedule = (fn: () => void) => frames.push(requestAnimationFrame(fn));
+
+        // Double rAF lands after paint + late card sizing; the initial open gets
+        // one more settle pass so growing content can't leave the view at the top.
+        schedule(() => schedule(() => {
+            scrollToLatest(isInitial ? "auto" : "smooth");
+            if (isInitial) schedule(() => scrollToLatest("auto"));
+        }));
+
+        return () => frames.forEach(cancelAnimationFrame);
+    }, [isOpen, isHydrated, messages, chatKey]);
 
     // ======== CANCEL RECORDING WITH ESCAPE ========
     useEffect(() => {

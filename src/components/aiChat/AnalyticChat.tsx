@@ -32,9 +32,11 @@ interface AnalyticChatProps {
     hiddenDiagramIds?: string[];
     /** Executes one validated action against the real diagram services. */
     onExecuteAction?: (action: AnalyticChatAction, ctx: AnalyticActionExecutionContext) => Promise<string | void>;
+    /** Panel visibility — reopening re-triggers the scroll-to-latest behavior. */
+    isOpen?: boolean;
 }
 
-const AnalyticChat = ({ diagrams, members, userId, onClose, hiddenDiagramIds = [], onExecuteAction }: AnalyticChatProps) => {
+const AnalyticChat = ({ diagrams, members, userId, onClose, hiddenDiagramIds = [], onExecuteAction, isOpen = true }: AnalyticChatProps) => {
     const profile = useProfileStore((state) => state.profile);
     const selectedProject = useProjectControlStore((state) => state.selectedProject)
     const { messages, setMessages, addMessage, clearChat, hydratedKey, setHydratedKey, } = useAnalyticChatStore(useShallow((state) => ({
@@ -107,6 +109,7 @@ const AnalyticChat = ({ diagrams, members, userId, onClose, hiddenDiagramIds = [
         persistence,
         canSubmit: Boolean(selectedProject),
         onSubmit: handleSubmit,
+        isOpen,
     });
 
     const highlightColor = profile?.highlightColor ?? HighlightColor.Purple;

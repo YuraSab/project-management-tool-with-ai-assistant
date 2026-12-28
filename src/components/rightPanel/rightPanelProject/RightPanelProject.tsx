@@ -17,7 +17,7 @@ const RightPanelProject = () => {
     return (
         <div className={styles.main} style={{ backgroundColor: theme === Theme.Black ? Theme.Black : "#f3f4f6" }}>
             {isAIChatOpened
-                    ? <KanbanChat/>
+                    ? <KanbanChat isOpen={isAIChatOpened}/>
                     : isAddTaskActive
                         ? <TaskAdd/>
                         :  selectedTask && <TaskEdit/>

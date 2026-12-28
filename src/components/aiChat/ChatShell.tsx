@@ -31,7 +31,7 @@ const ChatShell = ({
             <div className={styles.title}>{title}</div>
             <div className={styles.actions}>{headerActions}</div>
         </div>
-        <div className={styles.scrollArea}>
+        <div className={`${styles.scrollArea} hideScrollbar`}>
             {children}
             <div ref={scrollAnchorRef}/>
         </div>
