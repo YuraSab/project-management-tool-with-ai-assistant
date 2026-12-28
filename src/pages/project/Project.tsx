@@ -159,30 +159,6 @@ const Project = () => {
             {isRightPanelActive && <RightPanelProject/>}
             {!showAnalytics && (
             <div className={`${styles.fabGroup} ${isRightPanelActive ? styles.panelOpen : ''} ${isAIChatOpened ? styles.aiChatOpen : ''}`}>
-                <FAB
-                    style={{ position: "static" }}
-                    onClick={handleAnalyticsClick}
-                    title={showAnalytics ? "Back to board" : "Project charts"}
-                    aria-label={showAnalytics ? "Back to board" : "Project charts"}
-                >
-                    {showAnalytics
-                        ? <LayoutDashboard size={30} color={theme}/>
-                        : <ChartColumn size={30} color={theme}/>
-                    }
-                </FAB>
-                <FAB style={{ position: "static" }} onClick={() => setIsLeftPanelActive(true)} className={styles.projectSettingsIcon}>
-                    <Settings size={32} color={theme}/>
-                </FAB>
-                <FAB 
-                    style={{ position: "static", backgroundColor: showDeclined ? "#10b981" : "#64748B" }} 
-                    onClick={() => setShowDeclined(!showDeclined)}
-                    title={showDeclined ? "Back to board" : "Declined tasks"} aria-label={showDeclined ? "Main tasks" : "Declined tasks"}
-                >
-                    {showDeclined
-                        ? <Kanban size={30} color={theme}/> // icon for switching to active
-                        : <ListX size={30} color={theme}/> // icon for switching to declined
-                    }
-                </FAB>
                 {showHotTasks && (
                     <FAB
                         style={{ position: "static" }}
@@ -197,6 +173,30 @@ const Project = () => {
                         <GeminiIcon size={32}/>
                     </FAB>
                 )}
+                <FAB 
+                    style={{ position: "static", backgroundColor: showDeclined ? "#10b981" : "#64748B" }} 
+                    onClick={() => setShowDeclined(!showDeclined)}
+                    title={showDeclined ? "Back to board" : "Declined tasks"} aria-label={showDeclined ? "Main tasks" : "Declined tasks"}
+                >
+                    {showDeclined
+                        ? <Kanban size={30} color={theme}/> // icon for switching to active
+                        : <ListX size={30} color={theme}/> // icon for switching to declined
+                    }
+                </FAB>
+                <FAB style={{ position: "static" }} onClick={() => setIsLeftPanelActive(true)} className={styles.projectSettingsIcon}>
+                    <Settings size={32} color={theme}/>
+                </FAB>
+                <FAB
+                    style={{ position: "static" }}
+                    onClick={handleAnalyticsClick}
+                    title={showAnalytics ? "Back to board" : "Project charts"}
+                    aria-label={showAnalytics ? "Back to board" : "Project charts"}
+                >
+                    {showAnalytics
+                        ? <LayoutDashboard size={30} color={theme}/>
+                        : <ChartColumn size={30} color={theme}/>
+                    }
+                </FAB>
                 <FAB style={{ position: "static" }} onClick={() => switchRightPanelView(isAddTaskActive ? 'closeAll' : 'addTask')}>
                     <Plus size={36} color={theme}/>
                 </FAB>

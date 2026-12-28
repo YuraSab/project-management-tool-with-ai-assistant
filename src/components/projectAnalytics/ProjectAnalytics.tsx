@@ -222,17 +222,6 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                 />
             )}
             <div className={`${styles.fabGroup} ${isRightPanelActive ? styles.panelOpen : ""} ${isAIChatOpened ? styles.aiChatOpen : ""} ${isAnalyticChatOpen ? styles.chatOpen : ""}`}>
-                <FAB style={{ position: "static" }} onClick={onBack} title="Back to board" aria-label="Back to board">
-                    <LayoutDashboard size={30} color={theme} />
-                </FAB>
-                <FAB
-                    style={{ position: "static", backgroundColor: isPanelOpen ? "#10b981" : undefined }}
-                    onClick={() => setIsPanelOpen(prev => !prev)}
-                    title="Diagrams panel"
-                    aria-label="Diagrams panel"
-                >
-                    <Settings2 size={30} color={theme} />
-                </FAB>
                 <FAB
                     style={{ position: "static" }}
                     onClick={() => setIsAnalyticChatOpen(prev => !prev)}
@@ -242,8 +231,19 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                 >
                     <GeminiIcon size={32}/>
                 </FAB>
+                <FAB
+                    style={{ position: "static", backgroundColor: isPanelOpen ? "#10b981" : undefined }}
+                    onClick={() => setIsPanelOpen(prev => !prev)}
+                    title="Diagrams panel"
+                    aria-label="Diagrams panel"
+                >
+                    <Settings2 size={30} color={theme} />
+                </FAB>
+                <FAB style={{ position: "static" }} onClick={onBack} title="Back to board" aria-label="Back to board">
+                    <LayoutDashboard size={30} color={theme} />
+                </FAB>
                 <FAB style={{ position: "static" }} onClick={handleAddDiagram} title="Add diagram" aria-label="Add diagram">
-                    <Plus size={32} color={theme} />
+                    <Plus size={36} color={theme} />
                 </FAB>
             </div>
         </div>

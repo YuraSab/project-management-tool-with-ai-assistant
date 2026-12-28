@@ -23,6 +23,15 @@
     transform: scale(0.95);
 }
 
+.fab:focus {
+    outline: none;
+}
+
+.fab:focus-visible {
+    outline: 2px solid var(--local-color);
+    outline-offset: 2px;
+}
+
 .filled {
     background-color: var(--local-color);
     color: white;
@@ -31,6 +40,7 @@
 .hollow {
     background-color: var(--local-theme-color);
     color: var(--local-color);
+    border: 1px solid color-mix(in srgb, var(--local-color) 45%, transparent);
 }
 
 @media (max-width: 550px) {

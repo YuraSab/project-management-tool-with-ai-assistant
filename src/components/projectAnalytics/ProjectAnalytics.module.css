@@ -5,7 +5,7 @@
     overflow-y: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    padding: 20px 24px;
+    padding: 20px 15px;
     background-color: var(--color-bg);
     box-sizing: border-box;
 }
