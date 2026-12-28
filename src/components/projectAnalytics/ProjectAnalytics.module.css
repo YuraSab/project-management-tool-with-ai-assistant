@@ -34,8 +34,9 @@
     z-index: 999;
 }
 
+/* 370px card + 15px margins + 36px FAB offset — same footprint as AnalyticChat/chatOpen */
 .fabGroup.panelOpen {
-    right: 376px;
+    right: 436px;
 }
 
 .fabGroup.panelOpen.aiChatOpen {

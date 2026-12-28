@@ -3,6 +3,7 @@ import { DragDropContext, Draggable, Droppable, DropResult } from "@hello-pangea
 import { Eye, EyeOff, GripVertical, X } from "lucide-react";
 import { DiagramConfig } from "../../types/projectAnalytics";
 import { METRIC_LABELS } from "../../constants/projectAnalytics";
+import { HighlightColor, Theme } from "../../types/user";
 import { useProfileStore } from "../../store/profileStore";
 import styles from "./DiagramsPanel.module.css";
 
@@ -17,10 +18,12 @@ interface DiagramsPanelProps {
 
 const DiagramsPanel = ({ diagrams, hiddenIds, onReorder, onToggleVisibility, onClose }: DiagramsPanelProps) => {
     const hiddenSet = useMemo(() => new Set(hiddenIds), [hiddenIds]);
-    const highlightColor = useProfileStore((state) => state.profile?.highlightColor);
-    const panelStyle = highlightColor
-        ? ({ "--accent": `var(--color-${highlightColor})` } as CSSProperties)
-        : undefined;
+    const profile = useProfileStore((state) => state.profile);
+    // Same surface as AnalyticChat so switching panels causes no visual jump.
+    const panelStyle = {
+        "--accent": `var(--color-${profile?.highlightColor ?? HighlightColor.Purple})`,
+        backgroundColor: profile?.theme === Theme.Black ? "#1e1e1e" : "#ffffff",
+    } as CSSProperties;
 
     const handleDragEnd = (result: DropResult) => {
         const { destination, source } = result;

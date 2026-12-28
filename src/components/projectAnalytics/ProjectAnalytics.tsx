@@ -28,14 +28,16 @@ interface ProjectAnalyticsProps {
 
 const EMPTY_PREFS: DiagramUserPreferences = { order: [], hiddenIds: [] };
 
+type AnalyticsRightPanel = "diagrams" | "analyticChat";
+
 const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: ProjectAnalyticsProps) => {
     const [diagrams, setDiagrams] = useState<DiagramConfig[] | null>(null);
     const [prefs, setPrefs] = useState<DiagramUserPreferences>(EMPTY_PREFS);
     const [prefsHydrated, setPrefsHydrated] = useState(false);
     const [editingDiagramId, setEditingDiagramId] = useState<string | null>(null);
     const [newDiagram, setNewDiagram] = useState<DiagramConfig | null>(null);
-    const [isPanelOpen, setIsPanelOpen] = useState(false);
-    const [isAnalyticChatOpen, setIsAnalyticChatOpen] = useState(false);
+    // Single right panel at a time — mirrors switchRightPanelView exclusivity on the board.
+    const [activeRightPanel, setActiveRightPanel] = useState<AnalyticsRightPanel | null>(null);
 
     const isRightPanelActive = useProjectControlStore((state) => state.isRightPanelActive);
     const isAIChatOpened = useAIChatStore((state) => state.isAIChatOpened);
@@ -102,6 +104,12 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
         setDiagrams,
         setPrefs,
     });
+
+    const isPanelOpen = activeRightPanel === "diagrams";
+    const isAnalyticChatOpen = activeRightPanel === "analyticChat";
+
+    const toggleRightPanel = (panel: AnalyticsRightPanel) =>
+        setActiveRightPanel(prev => (prev === panel ? null : panel));
 
     const editingDiagram = diagrams?.find(d => d.id === editingDiagramId) ?? null;
     const modalDiagram = editingDiagram ?? newDiagram;
@@ -210,19 +218,10 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                     onClose={closeModal}
                 />
             )}
-            {isPanelOpen && (
-                <DiagramsPanel
-                    diagrams={orderedDiagrams}
-                    hiddenIds={prefs.hiddenIds}
-                    onReorder={handleReorder}
-                    onToggleVisibility={handleToggleVisibility}
-                    onClose={() => setIsPanelOpen(false)}
-                />
-            )}
-            <div className={`${styles.fabGroup} ${isRightPanelActive ? styles.panelOpen : ""} ${isAIChatOpened ? styles.aiChatOpen : ""} ${isAnalyticChatOpen ? styles.chatOpen : ""}`}>
+            <div className={`${styles.fabGroup} ${isAnalyticChatOpen || isAIChatOpened ? styles.chatOpen : ""} ${isPanelOpen || isRightPanelActive ? styles.panelOpen : ""}`}>
                 <FAB
                     style={{ position: "static" }}
-                    onClick={() => setIsAnalyticChatOpen(prev => !prev)}
+                    onClick={() => toggleRightPanel("analyticChat")}
                     format={'hollow'}
                     title="Analytics assistant"
                     aria-label="Analytics assistant"
@@ -231,7 +230,7 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                 </FAB>
                 <FAB
                     style={{ position: "static" }}
-                    onClick={() => setIsPanelOpen(prev => !prev)}
+                    onClick={() => toggleRightPanel("diagrams")}
                     title="Diagrams panel"
                     aria-label="Diagrams panel"
                 >
@@ -245,8 +244,17 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                 </FAB>
             </div>
         </div>
+        {isPanelOpen && (
+            <DiagramsPanel
+                diagrams={orderedDiagrams}
+                hiddenIds={prefs.hiddenIds}
+                onReorder={handleReorder}
+                onToggleVisibility={handleToggleVisibility}
+                onClose={() => setActiveRightPanel(null)}
+            />
+        )}
         {isAnalyticChatOpen && (
-            <div className={styles.chatBackdrop} onClick={() => setIsAnalyticChatOpen(false)}/>
+            <div className={styles.chatBackdrop} onClick={() => setActiveRightPanel(null)}/>
         )}
         {isAnalyticChatOpen && selectedProject && (
             <div className={styles.chatDock}>
@@ -254,7 +262,7 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                     diagrams={diagrams}
                     members={members}
                     userId={userId}
-                    onClose={() => setIsAnalyticChatOpen(false)}
+                    onClose={() => setActiveRightPanel(null)}
                     hiddenDiagramIds={prefs.hiddenIds}
                     onExecuteAction={executeAnalyticAction}
                 />

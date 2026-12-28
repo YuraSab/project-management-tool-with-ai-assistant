@@ -1,30 +1,54 @@
+/* Docked right card on desktop — same geometry/surface as AnalyticChat's .container
+   (370px + 15px margins, 16px radius, container shadow) so chat<->diagrams switching
+   has no layout shift. Becomes a full-screen overlay with backdrop ≤1024px,
+   mirroring chatDock/chatBackdrop. */
 .backdrop {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.4);
-    z-index: 1100;
+    display: none;
 }
 
 .panel {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: min(320px, 88vw);
+    flex-shrink: 0;
+    width: 370px;
+    min-width: 340px;
+    max-width: 100%;
+    height: calc(100vh - 130px);
+    height: calc(100dvh - 130px);
+    margin: 15px;
+    box-sizing: border-box;
+    border-radius: 16px;
     background-color: var(--color-card);
-    border-left: var(--border-default);
-    box-shadow: var(--block-shadow);
+    box-shadow: var(--container-box-shadow);
     display: flex;
     flex-direction: column;
-    z-index: 1101;
+    overflow: hidden;
+}
+
+@media (max-width: 1024px) {
+    .backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.6);
+        z-index: 1005;
+    }
+    .panel {
+        position: fixed;
+        inset: 0;
+        z-index: 1010;
+        width: 100%;
+        min-width: 0;
+        height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        border-radius: 0;
+    }
 }
 
 .header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 16px;
-    border-bottom: var(--border-default);
+    padding: 15px 20px;
 }
 
 .title {
@@ -56,6 +80,8 @@
     list-style: none;
     margin: 0;
     padding: 8px;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
