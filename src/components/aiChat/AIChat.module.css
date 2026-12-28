@@ -310,14 +310,25 @@
 }
 
 .sendBtn:focus,
-.micBtn:focus {
+.sendBtn:focus-visible,
+.sendBtn:focus-within,
+.micBtn:focus,
+.micBtn:focus-visible,
+.micBtn:focus-within,
+.applyBtn:focus,
+.applyBtn:focus-visible,
+.applyBtn:focus-within,
+.cancelBtn:focus,
+.cancelBtn:focus-visible,
+.cancelBtn:focus-within {
     outline: none;
 }
 
-.sendBtn:focus-visible,
-.micBtn:focus-visible {
-    outline: 2px solid var(--local-color, var(--color-purple));
-    outline-offset: 2px;
+.sendBtn,
+.micBtn,
+.applyBtn,
+.cancelBtn {
+    -webkit-tap-highlight-color: transparent;
 }
 
 .micBtn {

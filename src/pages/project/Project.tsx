@@ -6,7 +6,6 @@ import { switchRightPanelView } from "../../utils/panelManager";
 import { applyHotTasksFilter, isHotTasksFilterActive } from "../../utils/hotTasks";
 import { useProject } from "../../hooks/project/useProject";
 import { useAuthStore } from "../../store/authStore";
-import { useProfileStore } from "../../store/profileStore";
 import { useProjectControlStore } from "../../store/projectControlStore";
 import { useAIChatStore } from "../../store/aiChatStore";
 import { FAB, GeminiIcon, Hint } from '../../ui';
@@ -29,7 +28,6 @@ const Project = () => {
     const { value: taskIdFromUrl, deleteQueryParam: deleteTaskIdFromUrl } = useUrlQueryParam("taskId");
 
     const user = useAuthStore((state) => state.user);
-    const theme = useProfileStore((state) => state.profile?.theme);
     const isAIChatOpened  = useAIChatStore((state) => state.isAIChatOpened);
     const {
         setSelectedProject, 
@@ -179,12 +177,12 @@ const Project = () => {
                     title={showDeclined ? "Back to board" : "Declined tasks"} aria-label={showDeclined ? "Main tasks" : "Declined tasks"}
                 >
                     {showDeclined
-                        ? <Kanban size={30} color={theme}/> // icon for switching to active
-                        : <ListX size={30} color={theme}/> // icon for switching to declined
+                        ? <Kanban size={30}/> // icon for switching to active
+                        : <ListX size={30}/> // icon for switching to declined
                     }
                 </FAB>
                 <FAB style={{ position: "static" }} onClick={() => setIsLeftPanelActive(true)} className={styles.projectSettingsIcon}>
-                    <Settings size={32} color={theme}/>
+                    <Settings size={32}/>
                 </FAB>
                 <FAB
                     style={{ position: "static" }}
@@ -193,12 +191,12 @@ const Project = () => {
                     aria-label={showAnalytics ? "Back to board" : "Project charts"}
                 >
                     {showAnalytics
-                        ? <LayoutDashboard size={30} color={theme}/>
-                        : <ChartColumn size={30} color={theme}/>
+                        ? <LayoutDashboard size={30}/>
+                        : <ChartColumn size={30}/>
                     }
                 </FAB>
                 <FAB style={{ position: "static" }} onClick={() => switchRightPanelView(isAddTaskActive ? 'closeAll' : 'addTask')}>
-                    <Plus size={36} color={theme}/>
+                    <Plus size={36}/>
                 </FAB>
             </div>
             )}

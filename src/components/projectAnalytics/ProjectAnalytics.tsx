@@ -4,7 +4,6 @@ import { DiagramConfig, DiagramUserPreferences } from "../../types/projectAnalyt
 import { createDefaultDiagrams, createDiagramId, DEFAULT_DIAGRAM_FILTERS } from "../../constants/projectAnalytics";
 import { Task } from "../../types/task";
 import { useProjectUsers } from "../../hooks/project/useProjectUsers";
-import { useProfileStore } from "../../store/profileStore";
 import { useProjectControlStore } from "../../store/projectControlStore";
 import { useAIChatStore } from "../../store/aiChatStore";
 import { FAB, GeminiIcon } from "../../ui";
@@ -38,7 +37,6 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
     const [isPanelOpen, setIsPanelOpen] = useState(false);
     const [isAnalyticChatOpen, setIsAnalyticChatOpen] = useState(false);
 
-    const theme = useProfileStore((state) => state.profile?.theme);
     const isRightPanelActive = useProjectControlStore((state) => state.isRightPanelActive);
     const isAIChatOpened = useAIChatStore((state) => state.isAIChatOpened);
     const selectedProject = useProjectControlStore((state) => state.selectedProject);
@@ -237,13 +235,13 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                     title="Diagrams panel"
                     aria-label="Diagrams panel"
                 >
-                    <Settings2 size={30} color={theme} />
+                    <Settings2 size={30} />
                 </FAB>
                 <FAB style={{ position: "static" }} onClick={onBack} title="Back to board" aria-label="Back to board">
-                    <LayoutDashboard size={30} color={theme} />
+                    <LayoutDashboard size={30} />
                 </FAB>
                 <FAB style={{ position: "static" }} onClick={handleAddDiagram} title="Add diagram" aria-label="Add diagram">
-                    <Plus size={36} color={theme} />
+                    <Plus size={36} />
                 </FAB>
             </div>
         </div>

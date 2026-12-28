@@ -39,11 +39,6 @@
     border: 1px solid var(--color-border);
 }
 
-/* .fabGroup .hotTasksButton:not(.hotTasksActive):hover {
-    color: var(--color-text-primary);
-    border-color: var(--color-text-secondary);
-} */
-
 .fabGroup .hotTasksButton.hotTasksActive {
     color: var(--color-orange);
     border-color: var(--color-orange);
