@@ -5,8 +5,10 @@ import { Task, TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES, Task
 import { useProjectUsers } from "../../../hooks/project/useProjectUsers";
 import { useProject } from "../../../hooks/project/useProject";
 import { useCreateTask } from "../../../hooks/task/useCreateTask";
+import { useTasks } from "../../../hooks/task/useTasks";
 import { useProfileStore } from "../../../store/profileStore";
-import { CustomForm, Title, FormTextInput, FormDateInput, FormTextarea, StatusSelect, CustomButton, MemberSelector, CustomSelect } from '../../../ui';
+import { CustomForm, Title, FormTextInput, FormDateInput, FormTextarea, StatusSelect, CustomButton, MemberSelector, CustomSelect, SelectorBlock, CustomMultiSelector, NoStatusText } from '../../../ui';
+import { Ban } from "lucide-react";
 import { toast } from "../../../utils/toaster.ts";
 import { isOverlayPanelViewport } from "../../../utils/isOverlayPanelViewport.ts";
 import { useProjectControlStore } from "../../../store/projectControlStore.ts";
@@ -15,7 +17,7 @@ import AssignMembers from "../../asignMembers/AssignMembers";
 import styles from "./TaskAdd.module.css";
 
 type FormData = Pick<Task, 'title'| 'description'| 'status' | 'priority'> & {
-    startDate: string, endDate: string, type: TaskType, category: TaskCategory
+    startDate: string, endDate: string, type: TaskType, category: TaskCategory, blockedBy: string[]
 };
 
 const INITIAL_TASK: FormData = {
@@ -23,6 +25,7 @@ const INITIAL_TASK: FormData = {
     status: "todo", priority: 'none',
     startDate: '', endDate: '',
     type: 'none', category: 'none',
+    blockedBy: [],
 };
 
 const TaskAdd = React.memo(() => {
@@ -33,12 +36,14 @@ const TaskAdd = React.memo(() => {
     const closePanels = useProjectControlStore((state) => state.closePanels);
 
     const { data: project} = useProject(projectId || "");
+    const { data: projectTasks} = useTasks(projectId || '', profileId || '');
     const { data: projectMembers} = useProjectUsers(project?.assignedMembers || []);
     const { mutate: createTask, isPending } = useCreateTask();
 
     const [formData, setFormData] = useState<FormData>(INITIAL_TASK);
     const [assignedMembersMap, setAssignedMembersMap] = useState<Map<string, UserProfile>>(new Map());
     const [addMembersActive, setAddMembersActive] = useState<boolean>(false);
+    const [blockersActive, setBlockersActive] = useState<boolean>(false);
 
     const projectMembersMap = useMemo<Map<string, UserProfile>>(() => (
         new Map(projectMembers
@@ -49,6 +54,19 @@ const TaskAdd = React.memo(() => {
 
     const assignedMembersIds = useMemo(() => [...assignedMembersMap.keys()], [assignedMembersMap]);
     const assignedMembers: UserProfile[] = useMemo(() => [...assignedMembersMap.values()], [assignedMembersMap]);
+
+    // A brand-new task can't be part of a cycle yet, so every project task is a valid blocker.
+    const blockerOptions = useMemo(() => projectTasks ?? [], [projectTasks]);
+    const taskTitles = useMemo(() => new Map(blockerOptions.map((t) => [t.id, t.title])), [blockerOptions]);
+
+    const handleToggleBlocker = useCallback((blockerId: string) => {
+        setFormData((prev) => ({
+            ...prev,
+            blockedBy: prev.blockedBy.includes(blockerId)
+                ? prev.blockedBy.filter((id) => id !== blockerId)
+                : [...prev.blockedBy, blockerId],
+        }));
+    }, []);
 
     const handleAssignMember = useCallback((member: UserProfile) => {
         setAssignedMembersMap((prev) => {
@@ -79,12 +97,14 @@ const TaskAdd = React.memo(() => {
             createdAt: new Date(), updatedAt: new Date(),
             type: formData.type ? formData.type : 'none',
             category: formData.category ? formData.category : 'none',
+            blockedBy: formData.blockedBy,
         };
         createTask(taskData as Task, {
             onSuccess: () => {
                 setFormData(INITIAL_TASK);
                 setAssignedMembersMap(new Map());
                 setAddMembersActive(false);
+                setBlockersActive(false);
                 if (isOverlayPanelViewport()) 
                     closePanels()
                 else 
@@ -124,6 +144,19 @@ const TaskAdd = React.memo(() => {
                 <CustomSelect<TaskType> value={formData.type} onChange={(type) => setFormData((prev) => ({ ...prev, type }))} options={TASK_TYPES}/>
                 <Title text={'Category'}/>
                 <CustomSelect<TaskCategory> value={formData.category} onChange={(category) => setFormData((prev) => ({ ...prev, category }))} options={TASK_CATEGORIES}/>
+                <Title text={'Blockers'}/>
+                <SelectorBlock children={'Blockers'} onSelectorActive={() => setBlockersActive((prev) => !prev)}/>
+                {blockersActive && (
+                    blockerOptions.length > 0
+                        ? <CustomMultiSelector
+                            options={blockerOptions.map((t) => t.id)}
+                            selectedOptions={formData.blockedBy}
+                            onChange={handleToggleBlocker}
+                            formatLabel={(id) => taskTitles.get(id) ?? id}
+                            icon={<Ban style={{ color: 'var(--color-orange-dark, #ea580c)' }}/>}
+                        />
+                        : <NoStatusText text={'No available tasks'}/>
+                )}
                 <Title text={'Start date:'}/>
                 <FormDateInput name={"startDate"} value={formData.startDate} onChange={handleChange}/>
                 <Title text={'End date:'}/>

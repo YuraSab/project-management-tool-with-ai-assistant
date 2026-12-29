@@ -1,4 +1,4 @@
-import { collection, getDocs, query, where, doc, updateDoc, addDoc, deleteDoc, getDoc } from "firebase/firestore";
+import { collection, getDocs, query, where, doc, updateDoc, addDoc, deleteDoc, getDoc, arrayRemove } from "firebase/firestore";
 import { db } from "../firebase";
 import { Task } from "../types/task";
 
@@ -14,7 +14,8 @@ export const getTasks = async (projectId: string): Promise<Task[]> => {
 
     return tasksSnap.docs.map((doc) => ({
         id: doc.id,
-        ...doc.data()
+        ...doc.data(),
+        blockedBy: Array.isArray(doc.data().blockedBy) ? doc.data().blockedBy : [],
     })) as Task[];
 };
 
@@ -28,7 +29,8 @@ export const getTask = async (taskId: string): Promise<Task | null> => {
 
         return {
             id: taskSnap.id,
-            ...taskSnap.data()
+            ...taskSnap.data(),
+            blockedBy: Array.isArray(taskSnap.data().blockedBy) ? taskSnap.data().blockedBy : [],
         } as Task;
     } catch (error) {
         console.error("Failed to fetch task:", error);
@@ -51,9 +53,25 @@ export const updateTask = async (task: UpdateTaskPayload): Promise<void> => {
     return await updateDoc(taskRef, updateData);
 };
 
+// Removes `blockerId` from blockedBy of every task that references it,
+// preventing dangling relations (task ids are globally unique).
+export const removeTaskAsBlocker = async (blockerId: string): Promise<void> => {
+    const tasksRef = collection(db, 'tasks');
+    const dependentsQuery = query(tasksRef, where('blockedBy', 'array-contains', blockerId));
+    const dependentsSnap = await getDocs(dependentsQuery);
+    await Promise.all(
+        dependentsSnap.docs.map((d) => updateDoc(d.ref, { blockedBy: arrayRemove(blockerId) }))
+    );
+};
+
 export const deleteTask = async (taskId: string): Promise<void> => {
     const taskRef = doc(db, 'tasks', taskId);
-    return await deleteDoc(taskRef);
+    await deleteDoc(taskRef);
+    try {
+        await removeTaskAsBlocker(taskId);
+    } catch (error) {
+        console.error("Failed to clean blocker relations:", error);
+    }
 };
 
 export const updateTasks__TEST = async (): Promise<void> => {

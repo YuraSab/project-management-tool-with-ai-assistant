@@ -1,3 +1,4 @@
+import React from "react";
 import { Check } from "lucide-react";
 import { HighlightColor } from "../../types/user";
 import { useProfileStore } from "../../store/profileStore";
@@ -8,9 +9,11 @@ interface CustomMultiSelectorProps {
     options: string[],
     selectedOptions: string[],
     onChange: (value: string) => void,
+    icon?: React.ReactNode,
+    formatLabel?: (value: string) => string,
 }
 
-const CustomMultiSelector = ({ options, selectedOptions, onChange }: CustomMultiSelectorProps) => {
+const CustomMultiSelector = ({ options, selectedOptions, onChange, icon, formatLabel }: CustomMultiSelectorProps) => {
     const profile = useProfileStore((state) => state.profile);
     const highlightColor = profile?.highlightColor ?? HighlightColor.Purple;
 
@@ -26,11 +29,11 @@ const CustomMultiSelector = ({ options, selectedOptions, onChange }: CustomMulti
                     key={o}
                 >
                     <div className={styles.user}>
-                        <h3>{o}</h3>
+                        <h3>{formatLabel ? formatLabel(o) : o}</h3>
                     </div>
-                    <div>
+                    <div className={styles.optionIcon}>
                         {selectedOptions?.includes(o) && (
-                            <Check size={16} color={'green'}/>
+                            icon ?? <Check size={16} color={'green'}/>
                         )}
                     </div>
                 </div>

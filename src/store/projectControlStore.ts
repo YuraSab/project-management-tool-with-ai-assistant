@@ -76,6 +76,8 @@ export interface ProjectControlState {
     setShowAIChat: (value: boolean) => void;
     showHotTasks: boolean;
     setShowHotTasks: (value: boolean) => void;
+    removeBlockRelationsOnDone: boolean;
+    setRemoveBlockRelationsOnDone: (value: boolean) => void;
     // ---- PERSISTENCE ----
     activeProjectId: string | null;
     loadProjectControls: (projectId: string) => void;
@@ -162,6 +164,7 @@ export const useProjectControlStore = create<ProjectControlState>((set) => ({
         showTaskCounter: INITIAL_PROJECT_CONTROLS.showTaskCounter,
         showAIChat: INITIAL_PROJECT_CONTROLS.showAIChat,
         showHotTasks: INITIAL_PROJECT_CONTROLS.showHotTasks,
+        removeBlockRelationsOnDone: INITIAL_PROJECT_CONTROLS.removeBlockRelationsOnDone,
         isInitialLoad: INITIAL_PROJECT_CONTROLS.isInitialLoad,
     }),
     // ---- UTILITY ----
@@ -173,6 +176,8 @@ export const useProjectControlStore = create<ProjectControlState>((set) => ({
     setShowAIChat: (value) => set({ showAIChat: value }),
     showHotTasks: true,
     setShowHotTasks: (value) => set({ showHotTasks: value }),
+    removeBlockRelationsOnDone: false,
+    setRemoveBlockRelationsOnDone: (value) => set({ removeBlockRelationsOnDone: value }),
     // ---- PERSISTENCE ----
     activeProjectId: null,
     loadProjectControls: (projectId) => {
@@ -201,6 +206,7 @@ const pickProjectControls = (state: ProjectControlState): ProjectControlsData =>
     isInitialLoad: state.isInitialLoad,
     showDeclined: state.showDeclined,
     showAnalytics: state.showAnalytics,
+    removeBlockRelationsOnDone: state.removeBlockRelationsOnDone,
 });
 
 const PERSISTED_CONTROL_KEYS = Object.keys(INITIAL_PROJECT_CONTROLS) as (keyof ProjectControlsData)[];

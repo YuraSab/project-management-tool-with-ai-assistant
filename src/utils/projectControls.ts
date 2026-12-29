@@ -7,6 +7,7 @@ export type ProjectControlsData = Pick<ProjectControlState,
     "usersFilter" | "searchTermFilter" |
     "startDateFilter" | "endDateFilter" | "createdFromFilter" | "createdToFilter" |
     "showNoPriorityTasks" | "showUnassignedTasks" | "showTaskCounter" | "showAIChat" | "showHotTasks" | "showDeclined" | "showAnalytics" |
+    "removeBlockRelationsOnDone" |
     "sortValue" |
     "isInitialLoad"
 >
@@ -31,6 +32,7 @@ export const INITIAL_PROJECT_CONTROLS: ProjectControlsData = {
     isInitialLoad: true,
     showDeclined: false,
     showAnalytics: false,
+    removeBlockRelationsOnDone: false,
 };
 
 const STORAGE_KEY_PREFIX = "project_controls_";
@@ -82,6 +84,7 @@ const sanitizeProjectControls = (raw: unknown): ProjectControlsData => {
         isInitialLoad: asBoolean(source.isInitialLoad, INITIAL_PROJECT_CONTROLS.isInitialLoad),
         showDeclined: asBoolean(source.showDeclined, INITIAL_PROJECT_CONTROLS.showDeclined),
         showAnalytics: asBoolean(source.showAnalytics, INITIAL_PROJECT_CONTROLS.showAnalytics),
+        removeBlockRelationsOnDone: asBoolean(source.removeBlockRelationsOnDone, INITIAL_PROJECT_CONTROLS.removeBlockRelationsOnDone),
     };
 };
 
@@ -118,7 +121,7 @@ export const clearProjectControls = (projectId: string): void => {
 // Stored under a separate key so the snapshot never ends up inside the
 // controls entry that the store subscription keeps re-writing.
 
-export type HotTasksFiltersSnapshot = Omit<ProjectControlsData, "showTaskCounter" | "showAIChat" | "showHotTasks">;
+export type HotTasksFiltersSnapshot = Omit<ProjectControlsData, "showTaskCounter" | "showAIChat" | "showHotTasks" | "removeBlockRelationsOnDone">;
 
 const HOT_TASKS_SNAPSHOT_PREFIX = "project_hot_tasks_";
 

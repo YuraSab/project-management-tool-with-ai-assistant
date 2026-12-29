@@ -20,7 +20,8 @@ const TaskFieldsLabels: Record<keyof Omit<Task, 'id' | 'projectId' | 'createdAt'
     startDate: 'From',
     endDate: 'To',
     type: 'Type',
-    category: 'Category'
+    category: 'Category',
+    blockedBy: 'Blocked by'
 };
 
 const UpdateTaskInfo = ({payload, title}: UpdateTaskInfoProps) => {

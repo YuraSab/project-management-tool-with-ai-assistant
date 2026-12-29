@@ -9,7 +9,10 @@
 .rightPanelChildEdit{
     height: calc(100vh - 100px - 30px - 50px - 45px);
     height: calc(100dvh - 100px - 30px - 50px - 45px);
+    min-width: 0;
+    max-width: 100%;
     overflow-y: auto;
+    overflow-x: hidden;
     padding-top: 10px;
     scrollbar-width: none; /* Firefox */
     -ms-overflow-style: none;  /* Internet Explorer 10+ */

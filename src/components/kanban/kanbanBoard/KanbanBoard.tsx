@@ -3,6 +3,7 @@ import { useShallow } from "zustand/react/shallow";
 import { DragDropContext, DropResult } from "@hello-pangea/dnd";
 import { Task, TASK_STATUSES, TaskFilters, TaskStatus } from "../../../types/task";
 import { getFilteredTasks, getSortedTasks } from "../../../utils/controlPanel";
+import { BlockerStats, getBlockerStats } from "../../../utils/taskDependencies";
 import { useTasks } from "../../../hooks/task/useTasks";
 import { useUpdateTask } from "../../../hooks/task/useUpdateTask";
 import { useProfileStore } from "../../../store/profileStore";
@@ -86,6 +87,17 @@ const KanbanBoard: React.FC<KanbanBoardProps> = ({ projectId }) => {
         };
     }, [projectTasks, filters.users, filters.start, filters.end, filters.createdFrom, filters.createdTo, filters.priority, filters.sortValue, filters.searchTermFilter, filters.isInitialLoad, filters.unassignedTasks, filters.noPriority, filters.typesFilter, filters.categoriesFilter]);
 
+    // Computed over ALL project tasks (not filtered ones) so badges stay
+    // correct even when a blocker is hidden by filters.
+    const blockerStats = useMemo(() => {
+        const stats = new Map<string, BlockerStats>();
+        projectTasks?.forEach((task) => {
+            const taskStats = getBlockerStats(projectTasks, task);
+            if (taskStats.total > 0) stats.set(task.id, taskStats);
+        });
+        return stats;
+    }, [projectTasks]);
+
     const taskCounter = useMemo(() => {
         return TASK_STATUSES.reduce((acc, status) => {
             acc[status] = {
@@ -117,7 +129,7 @@ const KanbanBoard: React.FC<KanbanBoardProps> = ({ projectId }) => {
             <div className={styles.kanbanBoard}>
                 {columns.map((column) =>
                     (showDeclined || shouldShowColumn(column.id)) 
-                        ? <KanbanColumn key={column.id} column={column} isPending={isPending} isSingleColumn={columns.length === 1}/>
+                        ? <KanbanColumn key={column.id} column={column} isPending={isPending} isSingleColumn={columns.length === 1} blockerStats={blockerStats}/>
                         : null
                 )}
             </div>

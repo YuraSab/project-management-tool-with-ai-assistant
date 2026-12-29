@@ -45,6 +45,7 @@ export interface Task {
     updatedAt?: Timestamp | Date | null,
     type?: TaskType,
     category?: TaskCategory,
+    blockedBy?: string[],
 }
 
 export const TASK_STATUSES: TaskStatus[] = ["todo", "in_progress", "done", "declined"] as const;

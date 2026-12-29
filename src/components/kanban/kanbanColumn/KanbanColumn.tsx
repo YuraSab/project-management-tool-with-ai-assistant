@@ -5,15 +5,17 @@ import { switchRightPanelView } from "../../../utils/panelManager";
 import KanbanDraggableCard from "../drag/KanbanDraggableCard";
 import KanbanCardSkeleton from "../kanbanCard/KanbanCardSkeleton";
 import { Column } from "../kanbanBoard/KanbanBoard";
+import { BlockerStats } from "../../../utils/taskDependencies";
 import styles from "./KanbanColumn.module.css";
 
 interface KanbanColumnProps {
     column: Column,
     isPending: boolean,
     isSingleColumn: boolean,
+    blockerStats: Map<string, BlockerStats>,
 }
 
-const KanbanColumn = ({ column, isPending, isSingleColumn }: KanbanColumnProps) => {
+const KanbanColumn = ({ column, isPending, isSingleColumn, blockerStats }: KanbanColumnProps) => {
     const filters = useProjectControlStore(useShallow(state => ({
         users: state.usersFilter,
         status: state.statusFilter, priority: state.priorityFilter,
@@ -53,6 +55,7 @@ const KanbanColumn = ({ column, isPending, isSingleColumn }: KanbanColumnProps) 
                             key={task.id}
                             task={task}
                             index={index}
+                            blockers={blockerStats.get(task.id)}
                             handleOnTaskClick={() => switchRightPanelView('editTask', task)}
                         />
                     ))

@@ -1,5 +1,8 @@
 .main{
-    max-width: 400px;
+    /* definite width: without it the panel flex-sizes to max-content and
+       expands when wide dropdown content (e.g. long blocker titles) opens */
+    width: 340px;
+    max-width: 340px;
     min-width: 0;
     flex-shrink: 0;
     height: 100%;
@@ -13,6 +16,7 @@
 
 .main > form {
     min-width: 0;
+    max-width: 100%;
 }
 
 .rightPanelChild{

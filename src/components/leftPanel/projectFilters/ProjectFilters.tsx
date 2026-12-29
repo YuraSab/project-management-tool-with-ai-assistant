@@ -36,6 +36,7 @@ const ProjectFilters: React.FC = () => {
         clearFiltersAndSorts,
         showAIChat, setShowAIChat,
         showHotTasks, setShowHotTasks,
+        removeBlockRelationsOnDone, setRemoveBlockRelationsOnDone,
         showDeclined
     } = useProjectControlStore(useShallow((state) => ({
         statusFilter: state.statusFilter, setStatusFilter: state.setStatusFilter,
@@ -57,6 +58,7 @@ const ProjectFilters: React.FC = () => {
         clearFiltersAndSorts: state.clearFiltersAndSorts,
         showAIChat: state.showAIChat, setShowAIChat: state.setShowAIChat,
         showHotTasks: state.showHotTasks, setShowHotTasks: state.setShowHotTasks,
+        removeBlockRelationsOnDone: state.removeBlockRelationsOnDone, setRemoveBlockRelationsOnDone: state.setRemoveBlockRelationsOnDone,
         showDeclined: state.showDeclined,
     })));
     const [addMembersActive, setAddMembersActive] = useState<boolean>(false);
@@ -146,7 +148,7 @@ const ProjectFilters: React.FC = () => {
             <Title text={'Categories'}/>
             <SelectorBlock children={'Categories'} onSelectorActive={() => setTaskCategoriesActive((prev) => !prev)}/>
             {taskCategoriesActive && (
-                <CustomMultiSelector options={TASK_CATEGORIES} selectedOptions={categoriesFilter} onChange={(value) => setCategoriesFilter(value as TaskCategory)}/>
+                <CustomMultiSelector options={["fsssssssssssssssssssssssssssssssssssssssss", ...TASK_CATEGORIES]} selectedOptions={categoriesFilter} onChange={(value) => setCategoriesFilter(value as TaskCategory)}/>
             )}
             <Title text={'From'}/>
             <DateInput value={startDateFilter} onChange={setStartDateFilter}/>
@@ -164,6 +166,7 @@ const ProjectFilters: React.FC = () => {
             <NoStatusCheckBox text={'Task counter'} checked={showTaskCounter} onChange={setShowTaskCounter}/>
             <NoStatusCheckBox text={'Hot tasks'} checked={showHotTasks} onChange={setShowHotTasks}/>
             <NoStatusCheckBox text={'AI Chat'} checked={showAIChat} onChange={setShowAIChat}/>
+            <NoStatusCheckBox text={'Remove block relations when blocker is Done'} checked={removeBlockRelationsOnDone} onChange={setRemoveBlockRelationsOnDone}/>
             <CustomButton children={"Clear filters"} onClick={handleClearFilters} style={{ margin: '12px 0' }}/>
         </div>
     );

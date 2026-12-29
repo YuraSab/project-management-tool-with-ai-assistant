@@ -5,14 +5,16 @@ import UserIconCollection from "../../usersIconsCollection/UsersIconsCollection"
 import styles from "./Kanban.module.css";
 import React from "react";
 import { formatDateForInput } from "../../../utils/dateFormat";
-import { Calendar } from "lucide-react";
+import { BlockerStats } from "../../../utils/taskDependencies";
+import { Ban, Calendar } from "lucide-react";
 
 interface KanbanCardProps {
     task: Task,
+    blockers?: BlockerStats,
     handleOnTaskClick: (task: Task) => void,
-} 
+}
 
-const KanbanCard = ({ task, handleOnTaskClick }: KanbanCardProps) => {
+const KanbanCard = ({ task, blockers, handleOnTaskClick }: KanbanCardProps) => {
     const { data: assignedMembersProfiles } = useProjectUsers(task.assignedMembers);
     const isLeftPanelActive = useProjectControlStore((state) => state.isLeftPanelActive);
     const isRightPanelActive = useProjectControlStore((state) => state.isRightPanelActive);
@@ -22,7 +24,17 @@ const KanbanCard = ({ task, handleOnTaskClick }: KanbanCardProps) => {
             onClick={() => handleOnTaskClick(task)}
             role={'button'}
         >
-            <h3 className={`text-lg font-semibold ${styles.title}`}>{task.title}</h3>            
+            <div className={styles.titleRow}>
+                <h3 className={`text-lg font-semibold ${styles.title}`}>{task.title}</h3>
+                {blockers && blockers.total > 0 && (
+                    <div
+                        className={`${styles.blockedIndicator} ${blockers.active > 0 ? styles.blockedIndicatorActive : styles.blockedIndicatorResolved}`}
+                        title={blockers.active > 0 ? "Blocked by unfinished tasks" : "All blockers are done"}
+                    >
+                        <Ban size={24} />
+                    </div>
+                )}
+            </div>
             <p className={`text-sm text-gray-600 ${styles.description}`}>{task.description}</p>
             <div className={styles.cardFooter}>
                 {task.endDate && (
