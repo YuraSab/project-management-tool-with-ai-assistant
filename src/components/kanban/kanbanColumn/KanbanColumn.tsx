@@ -1,5 +1,4 @@
 import { useShallow } from "zustand/shallow";
-import { Task } from "../../../types/task";
 import { useProjectControlStore } from "../../../store/projectControlStore";
 import { DroppableColumnBody } from "../drag/DroppableColumnBody";
 import { switchRightPanelView } from "../../../utils/panelManager";
@@ -7,7 +6,6 @@ import KanbanDraggableCard from "../drag/KanbanDraggableCard";
 import KanbanCardSkeleton from "../kanbanCard/KanbanCardSkeleton";
 import { Column } from "../kanbanBoard/KanbanBoard";
 import { BlockerStats } from "../../../utils/taskDependencies";
-import type { CardHighlight } from "../kanbanCard/KanbanCard";
 import styles from "./KanbanColumn.module.css";
 
 interface KanbanColumnProps {
@@ -15,13 +13,9 @@ interface KanbanColumnProps {
     isPending: boolean,
     isSingleColumn: boolean,
     blockerStats: Map<string, BlockerStats>,
-    cardHighlights: Map<string, CardHighlight>,
-    dimUnrelated: boolean,
-    isPickingBlockers: boolean,
-    onPickTask: (task: Task) => void,
 }
 
-const KanbanColumn = ({ column, isPending, isSingleColumn, blockerStats, cardHighlights, dimUnrelated, isPickingBlockers, onPickTask }: KanbanColumnProps) => {
+const KanbanColumn = ({ column, isPending, isSingleColumn, blockerStats }: KanbanColumnProps) => {
     const filters = useProjectControlStore(useShallow(state => ({
         users: state.usersFilter,
         status: state.statusFilter, priority: state.priorityFilter,
@@ -56,22 +50,15 @@ const KanbanColumn = ({ column, isPending, isSingleColumn, blockerStats, cardHig
                         <KanbanCardSkeleton key={i} isCompact={statuses.isLeftPanelActive && statuses.isRightPanelActive}/>
                     ))
                 ) : (
-                    column.tasks.map((task, index) => {
-                        const highlight = cardHighlights.get(task.id);
-                        return (
-                            <KanbanDraggableCard
-                                key={task.id}
-                                task={task}
-                                index={index}
-                                blockers={blockerStats.get(task.id)}
-                                highlight={highlight}
-                                dimmed={dimUnrelated && !highlight}
-                                isPicking={isPickingBlockers}
-                                isDragDisabled={isPickingBlockers}
-                                handleOnTaskClick={() => isPickingBlockers ? onPickTask(task) : switchRightPanelView('editTask', task)}
-                            />
-                        );
-                    })
+                    column.tasks.map((task, index) => (
+                        <KanbanDraggableCard
+                            key={task.id}
+                            task={task}
+                            index={index}
+                            blockers={blockerStats.get(task.id)}
+                            handleOnTaskClick={() => switchRightPanelView('editTask', task)}
+                        />
+                    ))
                 )}
             </DroppableColumnBody>
         </div>

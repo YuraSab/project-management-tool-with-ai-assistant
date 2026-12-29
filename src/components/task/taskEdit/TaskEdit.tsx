@@ -39,11 +39,6 @@ const TaskEdit = () => {
     const ownId = useProfileStore((state) => state.profile?.uid);
     const selectedTask = useProjectControlStore((state) => state.selectedTask);
     const closePanels = useProjectControlStore((state) => state.closePanels);
-    const isPickingBlockers = useProjectControlStore((state) => state.isPickingBlockers);
-    const pickedBlockerIds = useProjectControlStore((state) => state.pickedBlockerIds);
-    const setIsPickingBlockers = useProjectControlStore((state) => state.setIsPickingBlockers);
-    const setPickedBlockerIds = useProjectControlStore((state) => state.setPickedBlockerIds);
-    const setBlockerFocus = useProjectControlStore((state) => state.setBlockerFocus);
 
     const {data: project} = useProject(projectId || "");
     const {data: projectTasks} = useTasks(projectId || '', ownId || '');
@@ -79,28 +74,13 @@ const TaskEdit = () => {
     const taskTitles = useMemo(() => new Map((projectTasks ?? []).map((t) => [t.id, t.title])), [projectTasks]);
 
     const handleToggleBlocker = useCallback((blockerId: string) => {
-        const nextBlockedBy = formData.blockedBy.includes(blockerId)
-            ? formData.blockedBy.filter((id) => id !== blockerId)
-            : [...formData.blockedBy, blockerId];
-        setFormData((prev) => ({ ...prev, blockedBy: nextBlockedBy }));
-        // Keep the board's pick highlights in sync while pick mode is active
-        if (isPickingBlockers) setPickedBlockerIds(nextBlockedBy);
-    }, [formData.blockedBy, isPickingBlockers, setPickedBlockerIds]);
-
-    const handleLocateBlocker = useCallback((blockerId: string) => {
-        setBlockerFocus({ taskId: blockerId, nonce: Date.now() });
-    }, [setBlockerFocus]);
-
-    const exitPickMode = useCallback(() => setIsPickingBlockers(false), [setIsPickingBlockers]);
-
-    const togglePickMode = useCallback(() => {
-        if (isPickingBlockers) {
-            exitPickMode();
-            return;
-        }
-        setPickedBlockerIds(formData.blockedBy);
-        setIsPickingBlockers(true);
-    }, [isPickingBlockers, formData.blockedBy, exitPickMode, setIsPickingBlockers, setPickedBlockerIds]);
+        setFormData((prev) => ({
+            ...prev,
+            blockedBy: prev.blockedBy.includes(blockerId)
+                ? prev.blockedBy.filter((id) => id !== blockerId)
+                : [...prev.blockedBy, blockerId],
+        }));
+    }, []);
 
     const handleAssignMember = useCallback((member: UserProfile) => {
         setLocalAssignedMembersMap((prev) => {
@@ -134,10 +114,9 @@ const TaskEdit = () => {
         };
         updateTask(taskData);
         setAddMembersActive(false);
-        setIsPickingBlockers(false);
         if (isOverlayPanelViewport())
             closePanels();
-    }, [formData, localAssignedMembersMap, selectedTask, updateTask, setIsPickingBlockers, closePanels]);
+    }, [formData, localAssignedMembersMap, selectedTask, updateTask]);
 
     const handleDelete = useCallback(() => {
         if (window.confirm("Are you sure you wanna delete this task?")) {
@@ -149,37 +128,10 @@ const TaskEdit = () => {
     useEffect(() => {
         if (!selectedTask) return;
         setAddMembersActive(false);
-        setIsPickingBlockers(false);
         setFormData(getInitialFormData(selectedTask));
         if (!selectedTask.assignedMembers || selectedTask.assignedMembers.length === 0)
             setLocalAssignedMembersMap(new Map());
-    }, [selectedTask?.id, selectedTask, setIsPickingBlockers]);
-
-    // Board picks are the source of truth while picking; mirror them into the form
-    useEffect(() => {
-        if (!isPickingBlockers) return;
-        setFormData((prev) => (
-            prev.blockedBy.length === pickedBlockerIds.length && prev.blockedBy.every((id) => pickedBlockerIds.includes(id))
-                ? prev
-                : { ...prev, blockedBy: pickedBlockerIds }
-        ));
-    }, [isPickingBlockers, pickedBlockerIds]);
-
-    // Esc exits pick mode
-    useEffect(() => {
-        if (!isPickingBlockers) return;
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') exitPickMode();
-        };
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-    }, [isPickingBlockers, exitPickMode]);
-
-    // Picking is tied to this panel instance — never leak it into other tasks/views
-    useEffect(() => () => {
-        setIsPickingBlockers(false);
-        setPickedBlockerIds([]);
-    }, [setIsPickingBlockers, setPickedBlockerIds]);
+    }, [selectedTask?.id, selectedTask]);
 
     useEffect(() => {
         if (taskAssignedMembers && taskAssignedMembers.length > 0)
@@ -229,25 +181,8 @@ const TaskEdit = () => {
                             onChange={handleToggleBlocker}
                             formatLabel={(id) => taskTitles.get(id) ?? id}
                             icon={<Ban size={14} style={{ color: 'var(--color-orange-dark, #ea580c)' }}/>}
-                            onLocate={handleLocateBlocker}
                         />
                         : <NoStatusText text={'No available tasks'}/>
-                )}
-                {selectedTask && (
-                    <SelectorBlock
-                        children={isPickingBlockers ? 'Stop picking on board' : 'Pick blockers on board'}
-                        onSelectorActive={togglePickMode}
-                    />
-                )}
-                {isPickingBlockers && (
-                    <div className={styles.pickBar}>
-                        <span className={styles.pickBarText}>
-                            Pick mode: click cards on the board to toggle blockers · Esc to finish
-                        </span>
-                        <button type="button" className={styles.pickBarButton} onClick={exitPickMode}>
-                            Done
-                        </button>
-                    </div>
                 )}
                 <Title text={'From'}/>
                 <FormDateInput name={"startDate"} value={formData.startDate} onChange={handleChange}/>

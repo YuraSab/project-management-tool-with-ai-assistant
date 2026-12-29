@@ -1,16 +1,14 @@
-import React, {memo, useCallback, useEffect, useMemo, useRef} from "react";
+import React, {memo, useCallback, useMemo} from "react";
 import { useShallow } from "zustand/react/shallow";
 import { DragDropContext, DropResult } from "@hello-pangea/dnd";
 import { Task, TASK_STATUSES, TaskFilters, TaskStatus } from "../../../types/task";
 import { getFilteredTasks, getSortedTasks } from "../../../utils/controlPanel";
-import { BlockerStats, getBlockerStats, getTaskBlockers, wouldCreateBlockCycle } from "../../../utils/taskDependencies";
-import { toast } from "../../../utils/toaster.ts";
+import { BlockerStats, getBlockerStats } from "../../../utils/taskDependencies";
 import { useTasks } from "../../../hooks/task/useTasks";
 import { useUpdateTask } from "../../../hooks/task/useUpdateTask";
 import { useProfileStore } from "../../../store/profileStore";
 import { useProjectControlStore } from "../../../store/projectControlStore";
 import KanbanColumn from "../kanbanColumn/KanbanColumn";
-import type { CardHighlight } from "../kanbanCard/KanbanCard";
 import styles from "./KanbanBoard.module.css";
 
 interface KanbanBoardProps { projectId: string }
@@ -48,16 +46,8 @@ const KanbanBoard: React.FC<KanbanBoardProps> = ({ projectId }) => {
     })));
 
     const showDeclined = useProjectControlStore((state) => state.showDeclined);
-    const selectedTask = useProjectControlStore((state) => state.selectedTask);
-    const isPickingBlockers = useProjectControlStore((state) => state.isPickingBlockers);
-    const pickedBlockerIds = useProjectControlStore((state) => state.pickedBlockerIds);
-    const setPickedBlockerIds = useProjectControlStore((state) => state.setPickedBlockerIds);
-    const blockerFocus = useProjectControlStore((state) => state.blockerFocus);
-
-    const boardRef = useRef<HTMLDivElement>(null);
 
     const handleDragEnd = useCallback(async (result: DropResult): Promise<void> => {
-        if (isPickingBlockers) return; // DnD is paused while picking blockers on the board
         const {destination, draggableId} = result;
         if (!destination || !projectTasks) return; // if drop happened outer columns
         const selectedTask = projectTasks?.find(t => t.id === draggableId);
@@ -68,7 +58,7 @@ const KanbanBoard: React.FC<KanbanBoardProps> = ({ projectId }) => {
             id: selectedTask.id,
             status: destination.droppableId as TaskStatus
         });
-    }, [projectTasks, taskUpdateMutation, isPickingBlockers]);
+    }, [projectTasks, taskUpdateMutation]);
 
     const filteredTasks: Record<TaskStatus, Task[]> = useMemo(() => {
         if (!projectTasks) return { todo: [], in_progress: [], done: [], declined: [] };
@@ -122,60 +112,6 @@ const KanbanBoard: React.FC<KanbanBoardProps> = ({ projectId }) => {
         return filters.status.length === 0 || filters.status.includes(status);
     }, [filters.status]);
 
-    // Card highlight map while TaskEdit is open: the edited task plus its
-    // blockers (active vs resolved by status), or pick targets while picking.
-    const cardHighlights = useMemo(() => {
-        const map = new Map<string, CardHighlight>();
-        if (!selectedTask) return map;
-        if (isPickingBlockers) {
-            map.set(selectedTask.id, 'pickTarget');
-            pickedBlockerIds.forEach((id) => map.set(id, 'pickSelected'));
-            return map;
-        }
-        map.set(selectedTask.id, 'selected');
-        const tasksById = new Map((projectTasks ?? []).map((t) => [t.id, t]));
-        getTaskBlockers(selectedTask).forEach((id) => {
-            map.set(id, tasksById.get(id)?.status === 'done' ? 'blockerResolved' : 'blockerActive');
-        });
-        return map;
-    }, [selectedTask, isPickingBlockers, pickedBlockerIds, projectTasks]);
-
-    const dimUnrelated = selectedTask !== null;
-
-    // Pick mode: clicking a card toggles it as a blocker of the edited task.
-    const handlePickTask = useCallback((task: Task) => {
-        if (!selectedTask || !projectTasks) return;
-        if (task.id === selectedTask.id) {
-            toast.warning("A task can't block itself");
-            return;
-        }
-        if (wouldCreateBlockCycle(projectTasks, selectedTask.id, task.id)) {
-            toast.warning("Can't add this blocker: it would create a dependency cycle");
-            return;
-        }
-        setPickedBlockerIds(
-            pickedBlockerIds.includes(task.id)
-                ? pickedBlockerIds.filter((id) => id !== task.id)
-                : [...pickedBlockerIds, task.id]
-        );
-    }, [selectedTask, projectTasks, pickedBlockerIds, setPickedBlockerIds]);
-
-    // "Locate blocker" from TaskEdit: scroll the card into view and pulse it.
-    // blockerFocus is a fresh object per click so re-picking the same card retriggers.
-    useEffect(() => {
-        if (!blockerFocus) return;
-        const el = boardRef.current?.querySelector<HTMLElement>(`[data-task-id="${CSS.escape(blockerFocus.taskId)}"]`);
-        if (!el) return;
-        el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
-        el.animate(
-            [
-                { boxShadow: '0 0 0 3px rgba(59, 130, 246, 0.9), 0 4px 6px rgba(0, 0, 0, 0.1)' },
-                { boxShadow: '0 0 0 12px rgba(59, 130, 246, 0)' },
-            ],
-            { duration: 900, easing: 'ease-out' }
-        );
-    }, [blockerFocus]);
-
     const columns: Column[] = useMemo(() => {
         if (showDeclined) return [
             { id: "declined" as TaskStatus, title: "Declined", tasks: filteredTasks.declined, headerClass: styles.declinedHeader, counts: taskCounter.declined } 
@@ -190,20 +126,10 @@ const KanbanBoard: React.FC<KanbanBoardProps> = ({ projectId }) => {
 
     return (
         <DragDropContext onDragEnd={handleDragEnd}>
-            <div className={styles.kanbanBoard} ref={boardRef}>
+            <div className={styles.kanbanBoard}>
                 {columns.map((column) =>
                     (showDeclined || shouldShowColumn(column.id)) 
-                        ? <KanbanColumn
-                            key={column.id}
-                            column={column}
-                            isPending={isPending}
-                            isSingleColumn={columns.length === 1}
-                            blockerStats={blockerStats}
-                            cardHighlights={cardHighlights}
-                            dimUnrelated={dimUnrelated}
-                            isPickingBlockers={isPickingBlockers}
-                            onPickTask={handlePickTask}
-                        />
+                        ? <KanbanColumn key={column.id} column={column} isPending={isPending} isSingleColumn={columns.length === 1} blockerStats={blockerStats}/>
                         : null
                 )}
             </div>
