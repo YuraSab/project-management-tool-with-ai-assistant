@@ -5,7 +5,41 @@
     padding: 1rem;
     margin-bottom: 10px;
     background-color: var(--color-card);
-    color: var(--color-text-primary)
+    color: var(--color-text-primary);
+    border: 2px solid transparent;
+    transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+/* Board pick mode: cards are click targets, not drag sources */
+.cardMain.picking {
+    cursor: pointer;
+}
+
+.cardMain.dimmed {
+    opacity: 0.45;
+}
+
+.highlightSelected {
+    border-color: var(--color-blue);
+}
+
+.highlightBlockerActive {
+    border-color: var(--color-orange-dark);
+    box-shadow: 0 0 0 1px var(--color-orange-dark), 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.highlightBlockerResolved {
+    border-color: var(--color-green-dark);
+}
+
+.highlightPickTarget {
+    border-color: var(--color-green);
+    box-shadow: 0 0 0 1px var(--color-green), 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.highlightPickSelected {
+    border-color: var(--color-red);
+    box-shadow: 0 0 0 1px var(--color-red), 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
 .title {

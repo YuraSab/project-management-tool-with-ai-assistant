@@ -78,6 +78,15 @@ export interface ProjectControlState {
     setShowHotTasks: (value: boolean) => void;
     removeBlockRelationsOnDone: boolean;
     setRemoveBlockRelationsOnDone: (value: boolean) => void;
+    // ---- BLOCKER PICKING (ephemeral, never persisted) ----
+    isPickingBlockers: boolean;
+    setIsPickingBlockers: (value: boolean) => void;
+    // Mirror of TaskEdit's blockedBy while picking; the board reads it for highlights.
+    pickedBlockerIds: string[];
+    setPickedBlockerIds: (ids: string[]) => void;
+    // Last blocker the user asked to locate on the board ({taskId, nonce} retriggers pulses).
+    blockerFocus: { taskId: string, nonce: number } | null;
+    setBlockerFocus: (focus: { taskId: string, nonce: number } | null) => void;
     // ---- PERSISTENCE ----
     activeProjectId: string | null;
     loadProjectControls: (projectId: string) => void;
@@ -111,6 +120,9 @@ export const useProjectControlStore = create<ProjectControlState>((set) => ({
             isRightPanelActive: false,
             isAddTaskActive: false,
             isEditTaskActive: false,
+            isPickingBlockers: false,
+            pickedBlockerIds: [],
+            blockerFocus: null,
         });
     },
     showDeclined: false,
@@ -178,6 +190,13 @@ export const useProjectControlStore = create<ProjectControlState>((set) => ({
     setShowHotTasks: (value) => set({ showHotTasks: value }),
     removeBlockRelationsOnDone: false,
     setRemoveBlockRelationsOnDone: (value) => set({ removeBlockRelationsOnDone: value }),
+    // ---- BLOCKER PICKING ----
+    isPickingBlockers: false,
+    setIsPickingBlockers: (value) => set({ isPickingBlockers: value }),
+    pickedBlockerIds: [],
+    setPickedBlockerIds: (ids) => set({ pickedBlockerIds: ids }),
+    blockerFocus: null,
+    setBlockerFocus: (focus) => set({ blockerFocus: focus }),
     // ---- PERSISTENCE ----
     activeProjectId: null,
     loadProjectControls: (projectId) => {

@@ -50,9 +50,24 @@
 
 /* Fixed gutter so toggling the selection icon never shifts the label */
 .optionIcon {
-    width: 18px;
+    min-width: 18px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: flex-end;
+    gap: 4px;
+}
+
+.locateButton {
+    display: flex;
+    align-items: center;
+    background: none;
+    border: none;
+    padding: 2px;
+    cursor: pointer;
+    color: var(--color-text-tertiary, #4b5563);
+}
+
+.locateButton:hover {
+    color: var(--color-text-primary, #000);
 }

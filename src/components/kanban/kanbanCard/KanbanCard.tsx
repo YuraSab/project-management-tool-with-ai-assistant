@@ -8,21 +8,35 @@ import { formatDateForInput } from "../../../utils/dateFormat";
 import { BlockerStats } from "../../../utils/taskDependencies";
 import { Ban, Calendar } from "lucide-react";
 
+export type CardHighlight = 'selected' | 'blockerActive' | 'blockerResolved' | 'pickTarget' | 'pickSelected';
+
+const HIGHLIGHT_CLASSES: Record<CardHighlight, string> = {
+    selected: styles.highlightSelected,
+    blockerActive: styles.highlightBlockerActive,
+    blockerResolved: styles.highlightBlockerResolved,
+    pickTarget: styles.highlightPickTarget,
+    pickSelected: styles.highlightPickSelected,
+};
+
 interface KanbanCardProps {
     task: Task,
     blockers?: BlockerStats,
+    highlight?: CardHighlight,
+    dimmed?: boolean,
+    isPicking?: boolean,
     handleOnTaskClick: (task: Task) => void,
 }
 
-const KanbanCard = ({ task, blockers, handleOnTaskClick }: KanbanCardProps) => {
+const KanbanCard = ({ task, blockers, highlight, dimmed, isPicking, handleOnTaskClick }: KanbanCardProps) => {
     const { data: assignedMembersProfiles } = useProjectUsers(task.assignedMembers);
     const isLeftPanelActive = useProjectControlStore((state) => state.isLeftPanelActive);
     const isRightPanelActive = useProjectControlStore((state) => state.isRightPanelActive);
     return (
         <div
-            className={styles.cardMain}
+            className={`${styles.cardMain} ${dimmed ? styles.dimmed : ''} ${highlight ? HIGHLIGHT_CLASSES[highlight] : ''} ${isPicking ? styles.picking : ''}`}
             onClick={() => handleOnTaskClick(task)}
             role={'button'}
+            data-task-id={task.id}
         >
             <div className={styles.titleRow}>
                 <h3 className={`text-lg font-semibold ${styles.title}`}>{task.title}</h3>
