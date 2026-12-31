@@ -162,7 +162,10 @@ const Project = () => {
                     <FAB
                         style={{ position: "static" }}
                         onClick={applyHotTasksFilter}
-                        className={`${styles.hotTasksButton} ${isHotTasksFilterActive(hotTasksFilterState) ? styles.hotTasksActive : ''}`}
+                        format="toggle"
+                        active={isHotTasksFilterActive(hotTasksFilterState)}
+                        title="Hot tasks"
+                        aria-label="Hot tasks"
                     >
                         <Flame size={30}/>
                     </FAB>

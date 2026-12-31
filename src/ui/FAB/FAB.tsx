@@ -5,11 +5,13 @@ import { getColorThemeVariables } from "../../utils/colorThemeSelector";
 import styles from './Fab.module.css';
 
 interface FabProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-    format?: 'filled' | 'hollow',
+    format?: 'filled' | 'hollow' | 'toggle',
+    // lights up the 'toggle' variant (neutral -> accent glow); ignored by other formats
+    active?: boolean,
 }
 
 const Fab = (
-    { children, format = 'filled', className = '', style, onClick, ...props }: FabProps
+    { children, format = 'filled', active = false, className = '', style, onClick, ...props }: FabProps
 ) => {
     const profile = useProfileStore((state) => state.profile);
     const activeColor = profile?.highlightColor ?? HighlightColor.Purple;
@@ -20,7 +22,7 @@ const Fab = (
         <button
             onClick={onClick}
             type={'button'}
-            className={`${styles.fab} ${styles[format]} ${className}`}
+            className={`${styles.fab} ${styles[format]} ${format === 'toggle' && active ? styles.toggleActive : ''} ${className}`}
             style={{
                 ...colorVariables,
                 '--local-theme-color': activeTheme,

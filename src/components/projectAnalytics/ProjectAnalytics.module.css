@@ -39,6 +39,13 @@
     right: 436px;
 }
 
+/* light theme: white drawer reads heavier — nudge the FAB stack closer to it */
+@media (min-width: 1025px) {
+    :global(.light) .fabGroup.riskPanelOpen {
+        right: 418px;
+    }
+}
+
 .fabGroup.panelOpen.aiChatOpen {
     right: 436px;
 }

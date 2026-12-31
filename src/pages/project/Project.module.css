@@ -33,20 +33,6 @@
     display: none;
 }
 
-.fabGroup .hotTasksButton {
-    background-color: var(--color-card);
-    color: var(--color-text-secondary);
-    --fab-elevation: var(--block-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.fabGroup .hotTasksButton.hotTasksActive {
-    color: var(--color-orange);
-    --fab-elevation:
-        0 0 0 1px color-mix(in srgb, var(--color-orange) 55%, transparent),
-        0 0 18px color-mix(in srgb, var(--color-orange) 45%, transparent),
-        var(--block-shadow);
-}
-
 .fabGroup {
     position: fixed;
     bottom: 36px;

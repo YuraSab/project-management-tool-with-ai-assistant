@@ -11,6 +11,11 @@ interface DiagramChartRendererProps {
     chartType: DiagramChartType;
     data: ChartDataPoint[];
     expanded?: boolean;
+    // smaller fixed height for embedded (non-card) usage
+    compact?: boolean;
+    hideLegend?: boolean;
+    // donut-only: clean percentage/metric rendered in the ring center
+    centerLabel?: string;
 }
 
 interface TooltipPayloadItem {
@@ -79,7 +84,7 @@ const ChartTooltip = ({ active, payload, label }: ChartTooltipProps) => {
     );
 };
 
-const DiagramChartRenderer = ({ chartType, data, expanded = false }: DiagramChartRendererProps) => {
+const DiagramChartRenderer = ({ chartType, data, expanded = false, compact = false, hideLegend = false, centerLabel }: DiagramChartRendererProps) => {
     const isNarrowViewport = useMediaQuery("(max-width: 768px)");
     const hideXTicks = isNarrowViewport;
     const highlightColor = useProfileStore((state) => state.profile?.highlightColor);
@@ -121,8 +126,8 @@ const DiagramChartRenderer = ({ chartType, data, expanded = false }: DiagramChar
 
     if (chartType === "pie" || chartType === "donut") {
         return (
-            <div className={`${styles.pieLayout} ${expanded ? styles.expanded : ""}`.trim()}>
-                <div className={styles.pieChart}>
+            <div className={`${styles.pieLayout} ${expanded ? styles.expanded : ""} ${compact ? styles.compact : ""}`.trim()}>
+                <div className={`${styles.pieChart} ${centerLabel ? styles.pieChartLabeled : ""}`.trim()}>
                     <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                             <Pie
@@ -142,15 +147,16 @@ const DiagramChartRenderer = ({ chartType, data, expanded = false }: DiagramChar
                             <Tooltip content={<ChartTooltip />} isAnimationActive={false} wrapperStyle={{ transition: "none" }} position={{ y: 8 }} />
                         </PieChart>
                     </ResponsiveContainer>
+                    {centerLabel && <div className={styles.centerLabel}>{centerLabel}</div>}
                 </div>
-                <ChartLegend data={data} className={styles.pieLegend} />
+                {!hideLegend && <ChartLegend data={data} className={styles.pieLegend} />}
             </div>
         );
     }
 
     if (chartType === "line") {
         return (
-            <div className={`${styles.chart} ${expanded ? styles.expanded : ""}`.trim()}>
+            <div className={`${styles.chart} ${expanded ? styles.expanded : ""} ${compact ? styles.compact : ""}`.trim()}>
                 <div className={styles.chartPlot}>
                     <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
@@ -171,13 +177,13 @@ const DiagramChartRenderer = ({ chartType, data, expanded = false }: DiagramChar
                         </LineChart>
                     </ResponsiveContainer>
                 </div>
-                <ChartLegend data={data} />
+                {!hideLegend && <ChartLegend data={data} />}
             </div>
         );
     }
 
     return (
-        <div className={`${styles.chart} ${expanded ? styles.expanded : ""}`.trim()}>
+        <div className={`${styles.chart} ${expanded ? styles.expanded : ""} ${compact ? styles.compact : ""}`.trim()}>
             <div className={styles.chartPlot}>
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
@@ -193,7 +199,7 @@ const DiagramChartRenderer = ({ chartType, data, expanded = false }: DiagramChar
                     </BarChart>
                 </ResponsiveContainer>
             </div>
-            <ChartLegend data={data} />
+            {!hideLegend && <ChartLegend data={data} />}
         </div>
     );
 };

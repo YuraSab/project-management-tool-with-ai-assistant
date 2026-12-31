@@ -1,8 +1,9 @@
 import { memo, useEffect, useMemo, useState } from "react";
-import { LayoutDashboard, Plus, Settings2 } from "lucide-react";
+import { ChartColumnBig, LayoutDashboard, Plus, Settings2, TriangleAlert } from "lucide-react";
 import { DiagramConfig, DiagramUserPreferences } from "../../types/projectAnalytics";
 import { createDefaultDiagrams, createDiagramId, DEFAULT_DIAGRAM_FILTERS } from "../../constants/projectAnalytics";
 import { Task } from "../../types/task";
+import { RiskCategory, RiskRuleConfig, RiskThresholds } from "../../types/risk";
 import { useProjectUsers } from "../../hooks/project/useProjectUsers";
 import { useProjectControlStore } from "../../store/projectControlStore";
 import { FAB, GeminiIcon } from "../../ui";
@@ -14,7 +15,11 @@ import { toast } from "../../utils/toaster.ts";
 import DiagramCard from "./DiagramCard";
 import DiagramSettingsPanel from "./DiagramSettingsPanel";
 import DiagramsPanel from "./DiagramsPanel";
+import RisksView from "./RisksView";
+import RiskThresholdsPanel from "./RiskThresholdsPanel";
 import Loader from "../loader/Loader";
+import { analyzeRisks, DEFAULT_RISK_THRESHOLDS } from "../../utils/riskAnalyzer";
+import { getRiskThresholds, saveRiskThresholds } from "../../localStorageServices/riskThresholdsService";
 import styles from "./ProjectAnalytics.module.css";
 
 interface ProjectAnalyticsProps {
@@ -27,7 +32,8 @@ interface ProjectAnalyticsProps {
 
 const EMPTY_PREFS: DiagramUserPreferences = { order: [], hiddenIds: [] };
 
-type AnalyticsRightPanel = "diagrams" | "analyticChat" | "settings";
+type AnalyticsRightPanel = "diagrams" | "analyticChat" | "settings" | "riskThresholds";
+type AnalyticsView = "charts" | "risks";
 
 const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: ProjectAnalyticsProps) => {
     const [diagrams, setDiagrams] = useState<DiagramConfig[] | null>(null);
@@ -37,11 +43,32 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
     const [newDiagram, setNewDiagram] = useState<DiagramConfig | null>(null);
     // Single right panel at a time — mirrors switchRightPanelView exclusivity on the board.
     const [activeRightPanel, setActiveRightPanel] = useState<AnalyticsRightPanel | null>(null);
+    const [view, setView] = useState<AnalyticsView>("charts");
+    const [riskThresholds, setRiskThresholds] = useState<RiskThresholds>(DEFAULT_RISK_THRESHOLDS);
 
     const selectedProject = useProjectControlStore((state) => state.selectedProject);
 
     const { data: projectUsers } = useProjectUsers(memberIds);
     const members = useMemo(() => projectUsers ?? [], [projectUsers]);
+    const riskReport = useMemo(() => analyzeRisks(tasks, members, riskThresholds), [tasks, members, riskThresholds]);
+
+    // ======== RISK THRESHOLDS (LOCALSTORAGE, PER USER+PROJECT) ========
+    // Sync read on mount/project switch — merged with defaults inside the service.
+    useEffect(() => {
+        setRiskThresholds(getRiskThresholds(userId, projectId));
+    }, [userId, projectId]);
+
+    // Persist only after prefs hydration so the initial defaults can't clobber saved rules.
+    useEffect(() => {
+        if (!prefsHydrated) return;
+        saveRiskThresholds(userId, projectId, riskThresholds);
+    }, [riskThresholds, prefsHydrated, userId, projectId]);
+
+    const handleRiskRuleChange = (category: RiskCategory, patch: Partial<RiskRuleConfig>) => {
+        setRiskThresholds(prev => ({ ...prev, [category]: { ...prev[category], ...patch } }));
+    };
+
+    const handleRiskRulesReset = () => setRiskThresholds(DEFAULT_RISK_THRESHOLDS);
 
     // ======== LOAD DIAGRAMS (FIRESTORE) + LAYOUT PREFS (LOCALSTORAGE) ========
     useEffect(() => {
@@ -105,6 +132,7 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
     const isPanelOpen = activeRightPanel === "diagrams";
     const isAnalyticChatOpen = activeRightPanel === "analyticChat";
     const isSettingsOpen = activeRightPanel === "settings";
+    const isRiskPanelOpen = activeRightPanel === "riskThresholds";
 
     // Switching panels drops any unsaved diagram draft — same as closing the old modal.
     const toggleRightPanel = (panel: AnalyticsRightPanel) => {
@@ -113,6 +141,17 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
             setEditingDiagramId(null);
             setNewDiagram(null);
         }
+    };
+
+    // Diagram/risk panels are view-scoped — switching modes closes the other mode's panel.
+    const toggleView = () => {
+        const next = view === "risks" ? "charts" : "risks";
+        setView(next);
+        setActiveRightPanel(prev =>
+            next === "risks"
+                ? (prev === "diagrams" || prev === "settings" ? null : prev)
+                : (prev === "riskThresholds" ? null : prev)
+        );
     };
 
     const editingDiagram = diagrams?.find(d => d.id === editingDiagramId) ?? null;
@@ -198,12 +237,21 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
         });
     };
 
-    if (!diagrams) return <Loader label="Loading diagrams..." variant="section" />;
+    // risks view doesn't depend on diagrams — only gate the charts view on loading
+    if (!diagrams && view === "charts") return <Loader label="Loading diagrams..." variant="section" />;
 
     return (
         <div className={styles.analyticsPage}>
         <div className={styles.container}>
-            {visibleDiagrams.length === 0 ? (
+            {view === "risks" ? (
+                <RisksView
+                    report={riskReport}
+                    projectId={projectId}
+                    tasks={tasks}
+                    members={members}
+                    onBack={onBack}
+                />
+            ) : visibleDiagrams.length === 0 ? (
                 <p className={styles.empty}>No diagrams to display.</p>
             ) : (
                 <div className={styles.grid}>
@@ -219,7 +267,7 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                 </div>
             )}
             {/* FAB offset tracks only this page's panels — Kanban chat/panel flags are scoped to the board. */}
-            <div className={`${styles.fabGroup} ${isAnalyticChatOpen ? styles.chatOpen : ""} ${isPanelOpen || isSettingsOpen ? styles.panelOpen : ""}`}>
+            <div className={`${styles.fabGroup} ${isAnalyticChatOpen ? styles.chatOpen : ""} ${isPanelOpen || isSettingsOpen || isRiskPanelOpen ? styles.panelOpen : ""} ${isRiskPanelOpen ? styles.riskPanelOpen : ""}`}>
                 <FAB
                     style={{ position: "static" }}
                     onClick={() => toggleRightPanel("analyticChat")}
@@ -231,18 +279,44 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                 </FAB>
                 <FAB
                     style={{ position: "static" }}
-                    onClick={() => toggleRightPanel("diagrams")}
-                    title="Diagrams panel"
-                    aria-label="Diagrams panel"
+                    format="toggle"
+                    active={view === "risks"}
+                    onClick={toggleView}
+                    title={view === "risks" ? "Back to charts" : "Risk analysis"}
+                    aria-label={view === "risks" ? "Back to charts" : "Risk analysis"}
                 >
-                    <Settings2 size={30} />
+                    {view === "risks" ? <ChartColumnBig size={30} /> : <TriangleAlert size={30} />}
                 </FAB>
+                {view === "charts" && (
+                    <FAB
+                        style={{ position: "static" }}
+                        onClick={() => toggleRightPanel("diagrams")}
+                        title="Diagrams panel"
+                        aria-label="Diagrams panel"
+                    >
+                        <Settings2 size={30} />
+                    </FAB>
+                )}
+                {view === "risks" && (
+                    <FAB
+                        style={{ position: "static" }}
+                        format="toggle"
+                        active={isRiskPanelOpen}
+                        onClick={() => toggleRightPanel("riskThresholds")}
+                        title="Risk rules and thresholds"
+                        aria-label="Risk rules and thresholds"
+                    >
+                        <Settings2 size={30} />
+                    </FAB>
+                )}
                 <FAB style={{ position: "static" }} onClick={onBack} title="Back to board" aria-label="Back to board">
                     <LayoutDashboard size={30} />
                 </FAB>
-                <FAB style={{ position: "static" }} onClick={handleAddDiagram} title="Add diagram" aria-label="Add diagram">
-                    <Plus size={36} />
-                </FAB>
+                {view === "charts" && (
+                    <FAB style={{ position: "static" }} onClick={handleAddDiagram} title="Add diagram" aria-label="Add diagram">
+                        <Plus size={36} />
+                    </FAB>
+                )}
             </div>
         </div>
         {modalDiagram && isSettingsOpen && (
@@ -266,13 +340,21 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                 onClose={() => setActiveRightPanel(null)}
             />
         )}
+        {isRiskPanelOpen && (
+            <RiskThresholdsPanel
+                thresholds={riskThresholds}
+                onChange={handleRiskRuleChange}
+                onReset={handleRiskRulesReset}
+                onClose={() => setActiveRightPanel(null)}
+            />
+        )}
         {isAnalyticChatOpen && (
             <div className={styles.chatBackdrop} onClick={() => setActiveRightPanel(null)}/>
         )}
         {isAnalyticChatOpen && selectedProject && (
             <div className={styles.chatDock}>
                 <AnalyticChat
-                    diagrams={diagrams}
+                    diagrams={diagrams ?? []}
                     members={members}
                     userId={userId}
                     onClose={() => setActiveRightPanel(null)}

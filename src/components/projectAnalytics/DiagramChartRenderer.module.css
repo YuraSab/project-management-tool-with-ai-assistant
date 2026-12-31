@@ -34,6 +34,54 @@
     min-height: 0;
 }
 
+/* ======== COMPACT (EMBEDDED) VARIANT ======== */
+
+.chart.compact {
+    height: 180px;
+}
+
+.pieLayout.compact {
+    height: 200px;
+}
+
+.pieLayout.compact .pieChart {
+    min-height: 110px;
+}
+
+.pieChartLabeled {
+    position: relative;
+}
+
+.centerLabel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    pointer-events: none;
+}
+
+.pieLayout.compact .centerLabel {
+    font-size: 15px;
+}
+
+@media (max-width: 768px) {
+    .pieLayout.compact {
+        height: auto;
+        min-height: 0;
+    }
+
+    .pieLayout.compact .pieChart {
+        flex: none;
+        width: 100%;
+        height: 150px;
+        min-height: 150px;
+    }
+}
+
 .pieLayout.expanded .pieChart {
     flex: 1;
     height: 100%;
