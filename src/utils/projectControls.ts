@@ -6,7 +6,7 @@ export type ProjectControlsData = Pick<ProjectControlState,
     "statusFilter" | "priorityFilter" | "typesFilter" | "categoriesFilter" |
     "usersFilter" | "searchTermFilter" |
     "startDateFilter" | "endDateFilter" | "createdFromFilter" | "createdToFilter" |
-    "showNoPriorityTasks" | "showUnassignedTasks" | "showTaskCounter" | "showAIChat" | "showHotTasks" | "showDeclined" | "showAnalytics" |
+    "showNoPriorityTasks" | "showUnassignedTasks" | "showTaskCounter" | "showAIChat" | "showHotTasks" | "showDeclined" |
     "removeBlockRelationsOnDone" |
     "sortValue" |
     "isInitialLoad"
@@ -31,7 +31,6 @@ export const INITIAL_PROJECT_CONTROLS: ProjectControlsData = {
     showHotTasks: true,
     isInitialLoad: true,
     showDeclined: false,
-    showAnalytics: false,
     removeBlockRelationsOnDone: false,
 };
 
@@ -83,7 +82,6 @@ const sanitizeProjectControls = (raw: unknown): ProjectControlsData => {
         showHotTasks: asBoolean(source.showHotTasks, INITIAL_PROJECT_CONTROLS.showHotTasks),
         isInitialLoad: asBoolean(source.isInitialLoad, INITIAL_PROJECT_CONTROLS.isInitialLoad),
         showDeclined: asBoolean(source.showDeclined, INITIAL_PROJECT_CONTROLS.showDeclined),
-        showAnalytics: asBoolean(source.showAnalytics, INITIAL_PROJECT_CONTROLS.showAnalytics),
         removeBlockRelationsOnDone: asBoolean(source.removeBlockRelationsOnDone, INITIAL_PROJECT_CONTROLS.removeBlockRelationsOnDone),
     };
 };
@@ -164,7 +162,6 @@ export const loadHotTasksSnapshot = (projectId: string): HotTasksFiltersSnapshot
             sortValue: sanitized.sortValue,
             isInitialLoad: sanitized.isInitialLoad,
             showDeclined: sanitized.showDeclined,
-            showAnalytics: sanitized.showAnalytics,
         };
         return snapshot;
     } catch {

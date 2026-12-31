@@ -16,11 +16,13 @@ interface RisksViewProps {
     projectId: string;
     tasks: Task[];
     members: UserProfile[];
-    onBack: () => void;
     // Step 5: opens the unified AI chat with a prefilled fix prompt
     onFixTask?: (task: Task, item: RiskItem, reason: string) => void;
     // bulk variant — one prompt covering every affected task/member of the subcategory
     onFixRisk?: (item: RiskItem) => void;
+    // v1 filters: severities hidden entirely + empty-metric rows suppressed
+    hiddenSeverities?: RiskSeverity[];
+    showEmptyMetrics?: boolean;
 }
 
 // shared lookups for the expandable affected lists
@@ -224,11 +226,14 @@ const RiskRow = ({ item, severity, ctx }: { item: RiskItem; severity: RiskSeveri
     );
 };
 
-const RiskSection = ({ severity, items, defaultOpen, ctx }: { severity: RiskSeverity; items: RiskItem[]; defaultOpen: boolean; ctx: TaskContext }) => {
+const RiskSection = ({ severity, items, defaultOpen, ctx, showEmptyMetrics }: { severity: RiskSeverity; items: RiskItem[]; defaultOpen: boolean; ctx: TaskContext; showEmptyMetrics: boolean }) => {
     const [open, setOpen] = useState(defaultOpen);
     const { label, icon: Icon } = SEVERITY_META[severity];
     const affected = items.reduce((sum, item) => sum + item.count, 0);
     const activeItems = items.filter(item => item.count > 0);
+
+    // "Show empty metrics" off → a severity group with nothing affected disappears entirely
+    if (!showEmptyMetrics && affected === 0) return null;
 
     return (
         <section className={styles.section} data-severity={severity}>
@@ -263,7 +268,7 @@ const RiskSection = ({ severity, items, defaultOpen, ctx }: { severity: RiskSeve
     );
 };
 
-const RisksView = ({ report, projectId, tasks, members, onBack, onFixTask, onFixRisk }: RisksViewProps) => {
+const RisksView = ({ report, projectId, tasks, members, onFixTask, onFixRisk, hiddenSeverities = [], showEmptyMetrics = true }: RisksViewProps) => {
     const navigate = useNavigate();
     const { healthScore, bySeverity, totalCount } = report;
     const tone = healthTone(healthScore);
@@ -277,11 +282,10 @@ const RisksView = ({ report, projectId, tasks, members, onBack, onFixTask, onFix
     const hasRisks = totalCount > 0;
 
     // ?taskId= is consumed by Project.tsx (opens TaskEdit, strips the param);
-    // leave analytics first so the edit panel is actually mounted
+    // route straight to the board so the edit panel is actually mounted
     const openTask = useCallback((task: Task) => {
-        onBack();
-        navigate(`/projects/${projectId}?taskId=${task.id}`);
-    }, [onBack, navigate, projectId]);
+        navigate(`/projects/${projectId}/board?taskId=${task.id}`);
+    }, [navigate, projectId]);
 
     const ctx = useMemo<TaskContext>(() => {
         const tasksById = new Map(tasks.map(t => [t.id, t]));
@@ -353,15 +357,18 @@ const RisksView = ({ report, projectId, tasks, members, onBack, onFixTask, onFix
             </div>
 
             <div className={styles.sections}>
-                {SEVERITY_ORDER.map(severity => (
-                    <RiskSection
-                        key={severity}
-                        severity={severity}
-                        items={bySeverity[severity]}
-                        defaultOpen={severity === "critical" && bySeverity[severity].length > 0}
-                        ctx={ctx}
-                    />
-                ))}
+                {SEVERITY_ORDER
+                    .filter(severity => !hiddenSeverities.includes(severity))
+                    .map(severity => (
+                        <RiskSection
+                            key={severity}
+                            severity={severity}
+                            items={bySeverity[severity]}
+                            defaultOpen={severity === "critical" && bySeverity[severity].length > 0}
+                            ctx={ctx}
+                            showEmptyMetrics={showEmptyMetrics}
+                        />
+                    ))}
             </div>
         </div>
     );

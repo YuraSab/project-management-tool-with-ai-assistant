@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useShallow } from "zustand/react/shallow";
-import { ChartColumn, Flame, Kanban, LayoutDashboard, ListX, Plus, Settings } from "lucide-react";
+import { ChartColumn, Flame, Kanban, ListX, Plus, Settings } from "lucide-react";
 import { switchRightPanelView } from "../../utils/panelManager";
 import { applyHotTasksFilter, isHotTasksFilterActive } from "../../utils/hotTasks";
 import { useProject } from "../../hooks/project/useProject";
@@ -18,6 +18,7 @@ import LeftPanelProject from "../../components/leftPanel/projectSidebar/ProjectS
 import RightPanelProject from "../../components/rightPanel/rightPanelProject/RightPanelProject";
 import KanbanBoard from "../../components/kanban/kanbanBoard/KanbanBoard.tsx";
 import ProjectAnalytics from "../../components/projectAnalytics/ProjectAnalytics";
+import { AnalyticsView } from "../../types/projectAnalytics";
 import Error from "../../components/error/Error";
 import Loader from "../../components/loader/Loader.tsx";
 import BurgerMenu from "../../components/burgerMenu/BurgerMenu.tsx";
@@ -25,7 +26,16 @@ import styles from './Project.module.css';
 
 const Project = () => {
     const { projectId } = useParams();
+    const navigate = useNavigate();
+    const { pathname } = useLocation();
     const { value: taskIdFromUrl, deleteQueryParam: deleteTaskIdFromUrl } = useUrlQueryParam("taskId");
+
+    // Dedicated routes: /board renders the kanban, /analytic and /risks mount analytics.
+    const analyticsView: AnalyticsView | null = pathname.endsWith("/analytic")
+        ? "charts"
+        : pathname.endsWith("/risks")
+            ? "risks"
+            : null;
 
     const user = useAuthStore((state) => state.user);
     const isAIChatOpened  = useAIChatStore((state) => state.isAIChatOpened);
@@ -40,7 +50,6 @@ const Project = () => {
         showAIChat,
         showHotTasks,
         showDeclined, setShowDeclined,
-        showAnalytics, setShowAnalytics,
         loadProjectControls
     } = useProjectControlStore(useShallow((state) => ({
         setSelectedProject: state.setSelectedProject, 
@@ -53,7 +62,6 @@ const Project = () => {
         showAIChat: state.showAIChat,
         showHotTasks: state.showHotTasks,
         showDeclined: state.showDeclined, setShowDeclined: state.setShowDeclined,
-        showAnalytics: state.showAnalytics, setShowAnalytics: state.setShowAnalytics,
         loadProjectControls: state.loadProjectControls
     })));
 
@@ -92,7 +100,7 @@ const Project = () => {
     };
 
     const handleAnalyticsClick = () => {
-        setShowAnalytics(!showAnalytics);
+        navigate(`/projects/${projectId}/analytic`);
         closePanels();
     }
     
@@ -135,15 +143,15 @@ const Project = () => {
 
     return (
         <div className={styles.main}>
-            {!showAnalytics && (isLeftPanelActive || isRightPanelActive) && (
+            {!analyticsView && (isLeftPanelActive || isRightPanelActive) && (
                 <div className={styles.backdrop} onClick={closePanels}></div>
             )}
-            {!showAnalytics && (isLeftPanelActive
+            {!analyticsView && (isLeftPanelActive
                 ? <LeftPanelProject/>
                 : <BurgerMenu onClick={handleBurgerMenuClick} className={styles.burgerMenu} ariaLabel="Open project panel"/>
             )}
-            {showAnalytics
-                ? <ProjectAnalytics projectId={projectId || ''} userId={user?.uid ?? ''} tasks={projectTasks ?? []} memberIds={currentProject?.assignedMembers ?? []} onBack={() => setShowAnalytics(false)}/>
+            {analyticsView
+                ? <ProjectAnalytics projectId={projectId || ''} userId={user?.uid ?? ''} tasks={projectTasks ?? []} memberIds={currentProject?.assignedMembers ?? []} view={analyticsView}/>
                 : <KanbanBoard projectId={projectId || ''}/>
             }
             {showEmptyProjectHint && (
@@ -155,8 +163,8 @@ const Project = () => {
                 />
             )}
             {/* Board-only panel — never mount it over the analytics view. */}
-            {!showAnalytics && isRightPanelActive && <RightPanelProject/>}
-            {!showAnalytics && (
+            {!analyticsView && isRightPanelActive && <RightPanelProject/>}
+            {!analyticsView && (
             <div className={`${styles.fabGroup} ${isRightPanelActive ? styles.panelOpen : ''} ${isAIChatOpened ? styles.aiChatOpen : ''}`}>
                 {showHotTasks && (
                     <FAB
@@ -175,7 +183,7 @@ const Project = () => {
                         <GeminiIcon size={32}/>
                     </FAB>
                 )}
-                <FAB 
+                <FAB
                     style={{ position: "static", backgroundColor: showDeclined ? "#10b981" : "#64748B" }} 
                     onClick={() => setShowDeclined(!showDeclined)}
                     title={showDeclined ? "Back to board" : "Declined tasks"} aria-label={showDeclined ? "Main tasks" : "Declined tasks"}
@@ -188,16 +196,8 @@ const Project = () => {
                 <FAB style={{ position: "static" }} onClick={() => setIsLeftPanelActive(true)} className={styles.projectSettingsIcon}>
                     <Settings size={32}/>
                 </FAB>
-                <FAB
-                    style={{ position: "static" }}
-                    onClick={handleAnalyticsClick}
-                    title={showAnalytics ? "Back to board" : "Project charts"}
-                    aria-label={showAnalytics ? "Back to board" : "Project charts"}
-                >
-                    {showAnalytics
-                        ? <LayoutDashboard size={30}/>
-                        : <ChartColumn size={30}/>
-                    }
+                <FAB style={{ position: "static" }} onClick={handleAnalyticsClick} title="Project charts" aria-label="Project charts">
+                    <ChartColumn size={30}/>
                 </FAB>
                 <FAB style={{ position: "static" }} onClick={() => switchRightPanelView(isAddTaskActive ? 'closeAll' : 'addTask')}>
                     <Plus size={36}/>

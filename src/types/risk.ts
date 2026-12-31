@@ -43,3 +43,16 @@ export interface RiskReport {
     bySeverity: Record<RiskSeverity, RiskItem[]>;
     totalCount: number;
 }
+
+// v1 risk filter prefs — persisted per user+project alongside thresholds
+export interface RiskFilterPrefs {
+    // severities hidden from the Risks view sections
+    hiddenSeverities: RiskSeverity[];
+    // when false, empty severity groups / zero-affected rows are hidden
+    showEmptyMetrics: boolean;
+}
+
+export const DEFAULT_RISK_FILTERS: RiskFilterPrefs = {
+    hiddenSeverities: [],
+    showEmptyMetrics: true,
+};

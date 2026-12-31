@@ -1,0 +1,28 @@
+/* risk filter panel extras — card/toggle chrome comes from RiskThresholdsPanel.module.css */
+
+.groupLabel {
+    list-style: none;
+    padding: 10px 4px 2px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+}
+
+.resetButton {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background-color: var(--disabled-background);
+    color: var(--color-text-primary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.resetButton:hover {
+    background-color: var(--color-border);
+}

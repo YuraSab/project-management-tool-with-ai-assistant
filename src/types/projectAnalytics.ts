@@ -62,3 +62,6 @@ export interface ChartDataPoint {
     declined?: number;
     noDeadline?: number;
 }
+
+// Route-derived analytics sub-view: /projects/:id/analytic vs /projects/:id/risks
+export type AnalyticsView = "charts" | "risks";

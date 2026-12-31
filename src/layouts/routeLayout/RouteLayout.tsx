@@ -1,4 +1,4 @@
-import {Route, Routes} from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import ProtectedRoute from '../../hooks/route/ProtectedRoute';
 import Login from '../../pages/login/Login';
 import Register from '../../pages/register/Register';
@@ -15,6 +15,14 @@ const ALLOWED_ROLES = {
     ONLY_ADMINS: [Role.Admin]
 };
 
+// Bare /projects/:id keeps working — canonical board URL, query params preserved
+// (e.g. ?taskId= deep links into TaskEdit).
+const ProjectBoardRedirect = () => {
+    const { projectId } = useParams();
+    const location = useLocation();
+    return <Navigate to={`/projects/${projectId}/board${location.search}`} replace />;
+};
+
 const RouteLayout = () => (
     <Routes>
         <Route path="/login" element={<Login/>}/>
@@ -22,7 +30,10 @@ const RouteLayout = () => (
         <Route element={<ProtectedRoute allowedRoles={ALLOWED_ROLES.ALL}/>}>
             <Route path="/" element={<Projects/>}/>
             <Route path="/projects" element={<Projects/>}/>
-            <Route path="/projects/:projectId" element={<Project/>}/>
+            <Route path="/projects/:projectId" element={<ProjectBoardRedirect/>}/>
+            <Route path="/projects/:projectId/board" element={<Project/>}/>
+            <Route path="/projects/:projectId/analytic" element={<Project/>}/>
+            <Route path="/projects/:projectId/risks" element={<Project/>}/>
             <Route path="/people" element={<People/>}/>
             <Route path="/projects/create" element={<CreateProject/>}/>
             <Route path="/profile" element={<Profile/>}/>
