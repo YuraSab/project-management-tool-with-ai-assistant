@@ -2,8 +2,9 @@ import { memo, useEffect, useMemo, useState } from "react";
 import { ChartColumnBig, LayoutDashboard, Plus, Settings2, TriangleAlert } from "lucide-react";
 import { DiagramConfig, DiagramUserPreferences } from "../../types/projectAnalytics";
 import { createDefaultDiagrams, createDiagramId, DEFAULT_DIAGRAM_FILTERS } from "../../constants/projectAnalytics";
-import { Task } from "../../types/task";
-import { RiskCategory, RiskRuleConfig, RiskThresholds } from "../../types/risk";
+import { Task, TaskPriority, TaskStatus } from "../../types/task";
+import { RiskCategory, RiskItem, RiskRuleConfig, RiskThresholds } from "../../types/risk";
+import { RiskDraftPrompt, RiskTaskDraft } from "../../types/riskChat";
 import { useProjectUsers } from "../../hooks/project/useProjectUsers";
 import { useProjectControlStore } from "../../store/projectControlStore";
 import { FAB, GeminiIcon } from "../../ui";
@@ -20,6 +21,9 @@ import RiskThresholdsPanel from "./RiskThresholdsPanel";
 import Loader from "../loader/Loader";
 import { analyzeRisks, DEFAULT_RISK_THRESHOLDS } from "../../utils/riskAnalyzer";
 import { getRiskThresholds, saveRiskThresholds } from "../../localStorageServices/riskThresholdsService";
+import { formatDateForInput } from "../../utils/dateFormat";
+import { useUpdateTask } from "../../hooks/task/useUpdateTask";
+import { UpdateTaskPayload } from "../../services/taskService";
 import styles from "./ProjectAnalytics.module.css";
 
 interface ProjectAnalyticsProps {
@@ -45,6 +49,8 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
     const [activeRightPanel, setActiveRightPanel] = useState<AnalyticsRightPanel | null>(null);
     const [view, setView] = useState<AnalyticsView>("charts");
     const [riskThresholds, setRiskThresholds] = useState<RiskThresholds>(DEFAULT_RISK_THRESHOLDS);
+    // nonce-keyed so repeated Fix clicks on the same task still retrigger the prefill
+    const [riskDraftPrompt, setRiskDraftPrompt] = useState<RiskDraftPrompt | null>(null);
 
     const selectedProject = useProjectControlStore((state) => state.selectedProject);
 
@@ -154,6 +160,79 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
         );
     };
 
+    // Fix buttons hand the risk chat a structured, editable draft prompt.
+    const handleRiskFix = (task: Task, item: RiskItem, reason: string) => {
+        const assignees = (task.assignedMembers ?? []).join(", ") || "unassigned";
+        const deadline = task.endDate ? formatDateForInput(task.endDate) : "none";
+        setRiskDraftPrompt({
+            nonce: Date.now(),
+            text: [
+                "Help me fix this flagged task — propose concrete updates as draft changes.",
+                `Project: ${projectId} "${selectedProject?.title ?? ""}"`,
+                `Task: ${task.id} "${task.title}"`,
+                `Current state: status=${task.status}, priority=${task.priority ?? "none"}, deadline=${deadline}, assignees=${assignees}`,
+                `Risk: ${item.severity} — ${item.title}: ${reason}`,
+            ].join("\n"),
+        });
+        setActiveRightPanel("analyticChat");
+    };
+
+    // Step 6: validated draft changes go through the regular task update path —
+    // the React Query cache write recalculates risks immediately.
+    const updateTaskMutation = useUpdateTask(projectId, userId);
+    const executeRiskDraft = async (draft: RiskTaskDraft) => {
+        const payload: UpdateTaskPayload = {
+            id: draft.taskId,
+            // every applied fix is also an activity touch — clears "Low activity"
+            // (stale_tasks reads updatedAt, falling back to createdAt)
+            updatedAt: new Date(),
+        };
+        draft.changes.forEach(change => {
+            switch (change.field) {
+                case "status":
+                    payload.status = change.to as TaskStatus;
+                    break;
+                case "priority":
+                    payload.priority = change.to as TaskPriority;
+                    break;
+                case "deadline":
+                    payload.endDate = change.to === "none" ? null : new Date(`${change.to}T00:00:00`);
+                    break;
+                case "assignee":
+                    payload.assignedMembers = change.to === "unassigned" ? [] : [change.to];
+                    break;
+                case "check_in":
+                    break; // updatedAt stamp above is the whole effect
+            }
+        });
+        await updateTaskMutation.mutateAsync(payload);
+    };
+
+    // Subcategory Fix — one prompt covering every affected task/member.
+    const handleRiskCategoryFix = (item: RiskItem) => {
+        const taskLines = item.taskIds
+            .map(id => tasks.find(t => t.id === id))
+            .filter((t): t is Task => !!t)
+            .map(t => `  - ${t.id} "${t.title}" (status=${t.status}, priority=${t.priority ?? "none"})`);
+        const memberLines = item.memberIds.map(id => {
+            const m = members.find(member => member.uid === id);
+            return `  - ${id} "${m?.displayName || m?.email || id}"`;
+        });
+        setRiskDraftPrompt({
+            nonce: Date.now(),
+            text: [
+                `Help me fix this risk subcategory — propose concrete updates as draft changes.`,
+                `Project: ${projectId} "${selectedProject?.title ?? ""}"`,
+                `Risk: ${item.severity} — ${item.title}`,
+                `Description: ${item.description}`,
+                `Affected: ${item.count} (${item.taskIds.length} tasks, ${item.memberIds.length} members)`,
+                ...(taskLines.length > 0 ? ["Tasks:", ...taskLines] : []),
+                ...(memberLines.length > 0 ? ["Members:", ...memberLines] : []),
+            ].join("\n"),
+        });
+        setActiveRightPanel("analyticChat");
+    };
+
     const editingDiagram = diagrams?.find(d => d.id === editingDiagramId) ?? null;
     const modalDiagram = editingDiagram ?? newDiagram;
     const isCreateMode = editingDiagram === null && newDiagram !== null;
@@ -250,6 +329,8 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                     tasks={tasks}
                     members={members}
                     onBack={onBack}
+                    onFixTask={handleRiskFix}
+                    onFixRisk={handleRiskCategoryFix}
                 />
             ) : visibleDiagrams.length === 0 ? (
                 <p className={styles.empty}>No diagrams to display.</p>
@@ -267,7 +348,7 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                 </div>
             )}
             {/* FAB offset tracks only this page's panels — Kanban chat/panel flags are scoped to the board. */}
-            <div className={`${styles.fabGroup} ${isAnalyticChatOpen ? styles.chatOpen : ""} ${isPanelOpen || isSettingsOpen || isRiskPanelOpen ? styles.panelOpen : ""} ${isRiskPanelOpen ? styles.riskPanelOpen : ""}`}>
+            <div className={`${styles.fabGroup} ${isAnalyticChatOpen ? styles.chatOpen : ""} ${isPanelOpen || isSettingsOpen || isRiskPanelOpen ? styles.panelOpen : ""}`}>
                 <FAB
                     style={{ position: "static" }}
                     onClick={() => toggleRightPanel("analyticChat")}
@@ -361,6 +442,14 @@ const ProjectAnalytics = ({ projectId, userId, tasks, memberIds, onBack }: Proje
                     hiddenDiagramIds={prefs.hiddenIds}
                     onExecuteAction={executeAnalyticAction}
                     isOpen={isAnalyticChatOpen}
+                    risk={view === "risks" ? {
+                        report: riskReport,
+                        tasks,
+                        members,
+                        draftPrompt: riskDraftPrompt,
+                        onDraftConsumed: () => setRiskDraftPrompt(null),
+                        onExecuteDraft: executeRiskDraft,
+                    } : undefined}
                 />
             </div>
         )}

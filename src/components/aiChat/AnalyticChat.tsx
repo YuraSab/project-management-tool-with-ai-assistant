@@ -1,13 +1,18 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Trash2, X } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { Sender } from "../../types/aiChat";
 import { HighlightColor, Theme, UserProfile } from "../../types/user";
 import { DiagramConfig } from "../../types/projectAnalytics";
 import { AnalyticActionExecutionContext, AnalyticChatAction } from "../../types/analyticChat";
+import { RiskDraftPrompt, RiskTaskDraft } from "../../types/riskChat";
+import { Task } from "../../types/task";
+import { RiskReport } from "../../types/risk";
 import { GeminiHistoryMessage } from "../../services/geminiClient";
 import { getAnalyticsGeminiResponse, getAnalyticsGeminiVoiceResponse } from "../../services/analyticsAiService";
+import { getRiskGeminiResponse } from "../../services/riskAiService";
 import { buildAnalyticsChatContext } from "../../services/analyticsChatContext";
+import { buildRiskChatContext } from "../../services/riskChatContext";
 import { getAIErrorMessage, useAiChatController } from "../../hooks/aiChat/useAiChatController";
 import type { RecordedVoiceAudio } from "../../hooks/aiChat/useVoiceRecording";
 import { useProjectControlStore } from "../../store/projectControlStore";
@@ -22,6 +27,18 @@ import styles from './AIChat.module.css';
 import Loader from '../loader/Loader';
 
 const ANALYTICS_CHAT_SCOPE = 'analytics';
+const RISK_CHAT_SCOPE = 'risk';
+
+/** Risk-mode payload: when present the same panel answers with the risk assistant. */
+export interface AnalyticChatRiskMode {
+    report: RiskReport;
+    tasks: Task[];
+    members: UserProfile[];
+    draftPrompt?: RiskDraftPrompt | null;
+    onDraftConsumed?: () => void;
+    /** Applies one validated draft's task mutations (Step 6). */
+    onExecuteDraft?: (draft: RiskTaskDraft) => Promise<void>;
+}
 
 interface AnalyticChatProps {
     diagrams: DiagramConfig[];
@@ -34,9 +51,11 @@ interface AnalyticChatProps {
     onExecuteAction?: (action: AnalyticChatAction, ctx: AnalyticActionExecutionContext) => Promise<string | void>;
     /** Panel visibility — reopening re-triggers the scroll-to-latest behavior. */
     isOpen?: boolean;
+    /** Risks view active — switches context, history scope and draft handling. */
+    risk?: AnalyticChatRiskMode;
 }
 
-const AnalyticChat = ({ diagrams, members, userId, onClose, hiddenDiagramIds = [], onExecuteAction, isOpen = true }: AnalyticChatProps) => {
+const AnalyticChat = ({ diagrams, members, userId, onClose, hiddenDiagramIds = [], onExecuteAction, isOpen = true, risk }: AnalyticChatProps) => {
     const profile = useProfileStore((state) => state.profile);
     const selectedProject = useProjectControlStore((state) => state.selectedProject)
     const { messages, setMessages, addMessage, clearChat, hydratedKey, setHydratedKey, } = useAnalyticChatStore(useShallow((state) => ({
@@ -49,16 +68,17 @@ const AnalyticChat = ({ diagrams, members, userId, onClose, hiddenDiagramIds = [
     })));
 
     const projectId = selectedProject?.id;
-    const chatKey = projectId && userId ? `${projectId}_${userId}_${ANALYTICS_CHAT_SCOPE}` : null;
+    const scope = risk ? RISK_CHAT_SCOPE : ANALYTICS_CHAT_SCOPE;
+    const chatKey = projectId && userId ? `${projectId}_${userId}_${scope}` : null;
 
     const persistence = useMemo(() => {
         if (!projectId || !userId) return undefined;
         return {
-            loadMessages: () => getAIChatMessages<AnalyticChatMessage>(projectId, userId, ANALYTICS_CHAT_SCOPE),
-            saveMessages: (msgs: AnalyticChatMessage[]) => saveAIChatMessages<AnalyticChatMessage>(projectId, userId, msgs, ANALYTICS_CHAT_SCOPE),
-            clearMessages: () => clearAIChatMessages(projectId, userId, ANALYTICS_CHAT_SCOPE),
+            loadMessages: () => getAIChatMessages<AnalyticChatMessage>(projectId, userId, scope),
+            saveMessages: (msgs: AnalyticChatMessage[]) => saveAIChatMessages<AnalyticChatMessage>(projectId, userId, msgs, scope),
+            clearMessages: () => clearAIChatMessages(projectId, userId, scope),
         };
-    }, [projectId, userId]);
+    }, [projectId, userId, scope]);
 
     const buildGeminiHistory = (): GeminiHistoryMessage[] =>
         messages
@@ -74,6 +94,24 @@ const AnalyticChat = ({ diagrams, members, userId, onClose, hiddenDiagramIds = [
         addMessage({ role: Sender.user, text: displayText });
 
         try {
+            if (risk) {
+                // risk mode: snapshot + flagged-task context, draft mutations only
+                const context = buildRiskChatContext({
+                    project: selectedProject,
+                    report: risk.report,
+                    tasks: risk.tasks,
+                    members: risk.members,
+                });
+                const { message, drafts, warning } = await getRiskGeminiResponse(displayText, context, buildGeminiHistory());
+                addMessage({
+                    role: Sender.model,
+                    text: message,
+                    hint: warning,
+                    draftItems: drafts?.map(draft => ({ draft, status: 'pending' as const })),
+                });
+                return;
+            }
+
             const context = buildAnalyticsChatContext({
                 project: selectedProject,
                 diagrams,
@@ -109,8 +147,18 @@ const AnalyticChat = ({ diagrams, members, userId, onClose, hiddenDiagramIds = [
         persistence,
         canSubmit: Boolean(selectedProject),
         onSubmit: handleSubmit,
+        enableVoice: !risk, // no risk voice endpoint yet
         isOpen,
     });
+
+    // Fix buttons drop a structured draft into the composer for review/editing.
+    const draftNonce = risk?.draftPrompt?.nonce;
+    useEffect(() => {
+        if (draftNonce == null || !risk?.draftPrompt || !isOpen) return;
+        chat.setInputText(risk.draftPrompt.text);
+        risk.onDraftConsumed?.();
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- nonce-keyed one-shot
+    }, [draftNonce]);
 
     const highlightColor = profile?.highlightColor ?? HighlightColor.Purple;
 
@@ -124,7 +172,7 @@ const AnalyticChat = ({ diagrams, members, userId, onClose, hiddenDiagramIds = [
             headerStyle={{borderBottom: `1px solid ${profile?.highlightColor}44`}}
             title={<>
                 <GeminiIcon size={24}/>
-                <span>Analytics Assistant</span>
+                <span>{risk ? "Risk Assistant" : "Analytics Assistant"}</span>
             </>}
             headerActions={<>
                 <Trash2 size={18} className={styles.icon} onClick={chat.handleClearChat}/>
@@ -144,14 +192,16 @@ const AnalyticChat = ({ diagrams, members, userId, onClose, hiddenDiagramIds = [
                     isRecording={chat.isRecording}
                     isLoading={chat.isLoading}
                     isVoiceSupported={chat.isVoiceSupported}
-                    placeholder={chat.isLoading ? 'Please wait for the AI agent`s  response...' : 'Ask about or edit diagrams...'}
+                    placeholder={chat.isLoading
+                        ? 'Please wait for the AI agent`s  response...'
+                        : risk ? 'Ask about risks or describe a fix...' : 'Ask about or edit diagrams...'}
                     textareaRef={chat.textareaRef}
                     textareaStyle={{border: `1px solid ${profile?.highlightColor}44`}}
                 />
             }
         >
             {(projectId && userId && chat.isHydrated)
-                ? <AnalyticMessages diagrams={diagrams} members={members} hiddenDiagramIds={hiddenDiagramIds} onExecuteAction={onExecuteAction}/>
+                ? <AnalyticMessages diagrams={diagrams} members={members} hiddenDiagramIds={hiddenDiagramIds} onExecuteAction={onExecuteAction} onExecuteDraft={risk?.onExecuteDraft}/>
                 : <Loader variant="section"/>
             }
         </ChatShell>

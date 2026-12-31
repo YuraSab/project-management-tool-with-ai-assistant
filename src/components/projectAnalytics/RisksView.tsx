@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, Info, Layers, Lightbulb, OctagonAlert, TriangleAlert } from "lucide-react";
+import { ChevronDown, Info, Layers, Lightbulb, OctagonAlert, Sparkles, TriangleAlert } from "lucide-react";
 import { RiskCategory, RiskItem, RiskReport, RiskSeverity } from "../../types/risk";
 import { ChartDataPoint } from "../../types/projectAnalytics";
 import { Task } from "../../types/task";
@@ -17,6 +17,10 @@ interface RisksViewProps {
     tasks: Task[];
     members: UserProfile[];
     onBack: () => void;
+    // Step 5: opens the unified AI chat with a prefilled fix prompt
+    onFixTask?: (task: Task, item: RiskItem, reason: string) => void;
+    // bulk variant — one prompt covering every affected task/member of the subcategory
+    onFixRisk?: (item: RiskItem) => void;
 }
 
 // shared lookups for the expandable affected lists
@@ -25,6 +29,8 @@ interface TaskContext {
     loadsByMember: Map<string, number>;
     members: UserProfile[];
     onOpenTask: (task: Task) => void;
+    onFixTask?: (task: Task, item: RiskItem, reason: string) => void;
+    onFixRisk?: (item: RiskItem) => void;
     nowMs: number;
 }
 
@@ -152,6 +158,17 @@ const RiskRow = ({ item, severity, ctx }: { item: RiskItem; severity: RiskSeveri
                         <span className={styles.metricChip}>
                             {item.count} of {total} {unit} · {pct}%
                         </span>
+                        {ctx.onFixRisk && (
+                            <button
+                                type="button"
+                                className={`${styles.iconBtn} ${styles.iconBtnFix} ${styles.rowFixBtn}`}
+                                onClick={() => ctx.onFixRisk!(item)}
+                                title={`AI fix — all ${item.count} affected`}
+                                aria-label={`AI fix for ${item.title}`}
+                            >
+                                <Sparkles size={15} />
+                            </button>
+                        )}
                     </div>
                     {item.threshold != null && item.threshold > 0 && (
                         <p className={styles.gaugeContext}>
@@ -178,15 +195,19 @@ const RiskRow = ({ item, severity, ctx }: { item: RiskItem; severity: RiskSeveri
                     </button>
                     {expanded && (
                         <div className={styles.affectedList}>
-                            {tasks.map(task => (
-                                <RiskTaskRow
-                                    key={task.id}
-                                    task={task}
-                                    reason={taskReason(item, task, ctx)}
-                                    members={ctx.members}
-                                    onOpen={ctx.onOpenTask}
-                                />
-                            ))}
+                            {tasks.map(task => {
+                                const reason = taskReason(item, task, ctx);
+                                return (
+                                    <RiskTaskRow
+                                        key={task.id}
+                                        task={task}
+                                        reason={reason}
+                                        members={ctx.members}
+                                        onOpen={ctx.onOpenTask}
+                                        onFix={ctx.onFixTask ? (t) => ctx.onFixTask!(t, item, reason) : undefined}
+                                    />
+                                );
+                            })}
                             {item.memberIds.map(memberId => (
                                 <MemberRow
                                     key={memberId}
@@ -242,7 +263,7 @@ const RiskSection = ({ severity, items, defaultOpen, ctx }: { severity: RiskSeve
     );
 };
 
-const RisksView = ({ report, projectId, tasks, members, onBack }: RisksViewProps) => {
+const RisksView = ({ report, projectId, tasks, members, onBack, onFixTask, onFixRisk }: RisksViewProps) => {
     const navigate = useNavigate();
     const { healthScore, bySeverity, totalCount } = report;
     const tone = healthTone(healthScore);
@@ -272,8 +293,8 @@ const RisksView = ({ report, projectId, tasks, members, onBack }: RisksViewProps
                 loadsByMember.set(id, (loadsByMember.get(id) ?? 0) + 1);
             });
         });
-        return { tasksById, loadsByMember, members, onOpenTask: openTask, nowMs: report.generatedAt };
-    }, [tasks, members, report.generatedAt, openTask]);
+        return { tasksById, loadsByMember, members, onOpenTask: openTask, onFixTask, onFixRisk, nowMs: report.generatedAt };
+    }, [tasks, members, report.generatedAt, openTask, onFixTask, onFixRisk]);
 
     return (
         <div className={styles.risksView}>

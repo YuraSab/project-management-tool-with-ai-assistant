@@ -251,6 +251,11 @@
 .riskRow[data-severity="warning"] .metricChip { color: #f59e0b; }
 .riskRow[data-severity="info"] .metricChip { color: #3b82f6; }
 
+/* subcategory-level bulk Fix — pinned to the far right of the row head */
+.rowFixBtn {
+    margin-left: auto;
+}
+
 .gaugeContext {
     margin: 0;
     font-size: 12px;

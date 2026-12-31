@@ -73,6 +73,8 @@ export interface AiChatController {
     messagesEndRef: RefObject<HTMLDivElement>;
     textareaRef: RefObject<HTMLTextAreaElement>;
     handleInput: (e: ChangeEvent<HTMLTextAreaElement>) => void;
+    /** Programmatic prefill (e.g. Fix-button draft prompts) — also resizes the textarea. */
+    setInputText: (text: string) => void;
     handleKeyDown: (e: KeyboardEvent<HTMLTextAreaElement>) => void;
     handleSend: () => Promise<void>;
     handleStartRecording: () => Promise<void>;
@@ -234,6 +236,12 @@ export const useAiChatController = <TMessage>(
         adjustTextareaHeight();
     };
 
+    const setInputText = (text: string) => {
+        setInputValue(text);
+        // state lands next render — resize the textarea after it does
+        requestAnimationFrame(adjustTextareaHeight);
+    };
+
     const submitMessage = async (displayText: string, audio: RecordedVoiceAudio | null) => {
         if (!canSubmit || isLoading) return;
 
@@ -329,6 +337,7 @@ export const useAiChatController = <TMessage>(
         messagesEndRef,
         textareaRef,
         handleInput,
+        setInputText,
         handleKeyDown,
         handleSend,
         handleStartRecording,

@@ -1,0 +1,7 @@
+/* shared bits for risk draft previews inside the unified chat — theme tokens only */
+
+.draftSummary {
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+}

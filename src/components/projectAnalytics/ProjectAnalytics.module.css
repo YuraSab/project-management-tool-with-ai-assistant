@@ -39,9 +39,11 @@
     right: 436px;
 }
 
-/* light theme: white drawer reads heavier — nudge the FAB stack closer to it */
+/* light theme: white drawer reads heavier — nudge the FAB stack closer to any
+   right-side panel (chat dock and 370px panels share the same footprint) */
 @media (min-width: 1025px) {
-    :global(.light) .fabGroup.riskPanelOpen {
+    :global(.light) .fabGroup.panelOpen,
+    :global(.light) .fabGroup.chatOpen {
         right: 418px;
     }
 }
