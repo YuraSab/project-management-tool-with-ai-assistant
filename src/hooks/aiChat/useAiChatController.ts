@@ -210,6 +210,7 @@ export const useAiChatController = <TMessage>(
     }, [chatKey, hydratedKey]);
 
     // ======== UPDATE MESSAGE DB ON LOCAL UPDATE ========
+    // `messages` must be a dep — without it only hydration/chatKey changes save.
     useEffect(() => {
         const { store: latestStore, persistence: latestPersistence } = optionsRef.current;
         if (!chatKey || !isHydrated || !latestPersistence) return;
@@ -220,7 +221,7 @@ export const useAiChatController = <TMessage>(
                 console.error("Failed to save AI chat messages:", error);
                 toast.error("Failed sending message");
             });
-    }, [chatKey, isHydrated]);
+    }, [chatKey, isHydrated, messages]);
 
     const adjustTextareaHeight = () => {
         const textarea = textareaRef.current;

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect } from 'react';
 import { Trash2, X } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { Sender } from "../../types/aiChat";
@@ -19,15 +19,16 @@ import { useProjectControlStore } from "../../store/projectControlStore";
 import { useProfileStore } from "../../store/profileStore";
 import { ANALYTIC_INITIAL_MESSAGE, AnalyticChatMessage, useAnalyticChatStore } from "../../store/analyticChatStore";
 import { GeminiIcon } from "../../ui";
-import { clearAIChatMessages, getAIChatMessages, saveAIChatMessages } from '../../services/aiChatService';
+import { useChatPersistence } from "../../hooks/aiChat/useChatPersistence";
+import { AiChatScope } from "../../services/aiChat/chatPersistenceService";
 import ChatShell from "./ChatShell";
 import ChatInput from "./ChatInput";
 import AnalyticMessages from "./AnalyticMessages";
 import styles from './AIChat.module.css';
 import Loader from '../loader/Loader';
 
-const ANALYTICS_CHAT_SCOPE = 'analytics';
-const RISK_CHAT_SCOPE = 'risk';
+const ANALYTICS_CHAT_SCOPE: AiChatScope = 'analytics';
+const RISK_CHAT_SCOPE: AiChatScope = 'risks';
 
 /** Risk-mode payload: when present the same panel answers with the risk assistant. */
 export interface AnalyticChatRiskMode {
@@ -69,16 +70,11 @@ const AnalyticChat = ({ diagrams, members, userId, onClose, hiddenDiagramIds = [
 
     const projectId = selectedProject?.id;
     const scope = risk ? RISK_CHAT_SCOPE : ANALYTICS_CHAT_SCOPE;
-    const chatKey = projectId && userId ? `${projectId}_${userId}_${scope}` : null;
-
-    const persistence = useMemo(() => {
-        if (!projectId || !userId) return undefined;
-        return {
-            loadMessages: () => getAIChatMessages<AnalyticChatMessage>(projectId, userId, scope),
-            saveMessages: (msgs: AnalyticChatMessage[]) => saveAIChatMessages<AnalyticChatMessage>(projectId, userId, msgs, scope),
-            clearMessages: () => clearAIChatMessages(projectId, userId, scope),
-        };
-    }, [projectId, userId, scope]);
+    const { persistence, chatKey } = useChatPersistence<AnalyticChatMessage>({
+        projectId,
+        userId,
+        scope,
+    });
 
     const buildGeminiHistory = (): GeminiHistoryMessage[] =>
         messages

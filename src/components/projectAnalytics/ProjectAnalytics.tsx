@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChartColumnBig, Funnel, LayoutDashboard, ListFilter, Plus, Settings2, TriangleAlert } from "lucide-react";
+import { ChartColumnBig, Funnel, LayoutDashboard, Plus, Settings2, TriangleAlert } from "lucide-react";
 import { AnalyticsView, DiagramConfig, DiagramUserPreferences } from "../../types/projectAnalytics";
 import { createDefaultDiagrams, createDiagramId, DEFAULT_DIAGRAM_FILTERS } from "../../constants/projectAnalytics";
 import { Task, TaskPriority, TaskStatus } from "../../types/task";

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { Trash2, X } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { Sender } from "../../types/aiChat";
@@ -14,7 +14,7 @@ import { useProjectControlStore } from "../../store/projectControlStore";
 import { useProfileStore } from "../../store/profileStore";
 import { AIChatMessage, INITIAL_MESSAGE, useAIChatStore } from "../../store/aiChatStore";
 import { GeminiIcon } from "../../ui";
-import { clearAIChatMessages, getAIChatMessages, saveAIChatMessages } from '../../services/aiChatService';
+import { useChatPersistence } from "../../hooks/aiChat/useChatPersistence";
 import ChatShell from "./ChatShell";
 import ChatInput from "./ChatInput";
 import KanbanMessages from "./KanbanMessages";
@@ -42,19 +42,14 @@ const KanbanChat = ({ isOpen = true }: KanbanChatProps) => {
 
     const projectId = selectedProject?.id;
     const userId = profile?.uid;
-    const chatKey = projectId && userId ? `${projectId}_${userId}` : null;
+    const { persistence, chatKey } = useChatPersistence<AIChatMessage>({
+        projectId,
+        userId,
+        scope: 'board',
+    });
 
     const {data: projectTasks} = useTasks(projectId || '', userId || '');
     const {data: projectUsers} = useProjectUsers(selectedProject?.assignedMembers || []);
-
-    const persistence = useMemo(() => {
-        if (!projectId || !userId) return undefined;
-        return {
-            loadMessages: () => getAIChatMessages(projectId, userId),
-            saveMessages: (msgs: AIChatMessage[]) => saveAIChatMessages(projectId, userId, msgs),
-            clearMessages: () => clearAIChatMessages(projectId, userId),
-        };
-    }, [projectId, userId]);
 
     const buildGeminiContext = (): GeminiRequestContext => ({
         project: selectedProject!,

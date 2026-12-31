@@ -166,6 +166,11 @@ const Project = () => {
             {!analyticsView && isRightPanelActive && <RightPanelProject/>}
             {!analyticsView && (
             <div className={`${styles.fabGroup} ${isRightPanelActive ? styles.panelOpen : ''} ${isAIChatOpened ? styles.aiChatOpen : ''}`}>
+                {showAIChat && (
+                    <FAB style={{ position: "static" }} onClick={() => switchRightPanelView(isAIChatOpened ? 'closeAll' : 'aiChat')} format={'hollow'}>
+                        <GeminiIcon size={32}/>
+                    </FAB>
+                )}
                 {showHotTasks && (
                     <FAB
                         style={{ position: "static" }}
@@ -176,11 +181,6 @@ const Project = () => {
                         aria-label="Hot tasks"
                     >
                         <Flame size={30}/>
-                    </FAB>
-                )}
-                {showAIChat && (
-                    <FAB style={{ position: "static" }} onClick={() => switchRightPanelView(isAIChatOpened ? 'closeAll' : 'aiChat')} format={'hollow'}>
-                        <GeminiIcon size={32}/>
                     </FAB>
                 )}
                 <FAB
