@@ -30,15 +30,9 @@ export const getScopedChatMessages = async <T = unknown>(
     if (!projectId || !userId) return null;
 
     const snap = await getDoc(historyRef(projectId, userId, scope));
-    if (snap.exists()) return extractMessages<T>(snap.data());
+    if (!snap.exists()) return null;
 
-    // Non-destructive fallback: only the board chat had a legacy flat record —
-    // the owner doc itself. Analytics/risks never fall back.
-    if (scope !== "board") return null;
-
-    const legacy = await getDoc(ownerRef(projectId, userId));
-    if (!legacy.exists()) return null;
-    return extractMessages<T>(legacy.data());
+    return extractMessages<T>(snap.data());
 };
 
 export const saveScopedChatMessages = async <T = unknown>(

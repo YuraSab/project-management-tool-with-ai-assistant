@@ -5,7 +5,8 @@
     font-size: 30px;
     height: 45px;
     box-sizing: border-box;
-    width: calc(310px - 50px);
+    /* width: calc(310px - 50px); */
+    width: 100%;
 }
 
 .controlIcons{

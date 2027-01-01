@@ -166,7 +166,7 @@ const ProjectFilters: React.FC = () => {
             <NoStatusCheckBox text={'Task counter'} checked={showTaskCounter} onChange={setShowTaskCounter}/>
             <NoStatusCheckBox text={'Hot tasks'} checked={showHotTasks} onChange={setShowHotTasks}/>
             <NoStatusCheckBox text={'AI Chat'} checked={showAIChat} onChange={setShowAIChat}/>
-            <NoStatusCheckBox text={'Remove block relations when blocker is Done'} checked={removeBlockRelationsOnDone} onChange={setRemoveBlockRelationsOnDone}/>
+            <NoStatusCheckBox text={'Auto-unblock'} checked={removeBlockRelationsOnDone} onChange={setRemoveBlockRelationsOnDone}/>
             <CustomButton children={"Clear filters"} onClick={handleClearFilters} style={{ margin: '12px 0' }}/>
         </div>
     );

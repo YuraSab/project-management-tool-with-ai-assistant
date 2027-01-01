@@ -34,7 +34,7 @@
     border-radius: 10px;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
     .main {
         position: fixed;
         top: 0;

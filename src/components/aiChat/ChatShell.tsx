@@ -4,6 +4,7 @@ import ChatTypingIndicator from './ChatTypingIndicator';
 import styles from './AIChat.module.css';
 
 interface ChatShellProps {
+    className?: string;                     // -------- extra classes on the outer container --------
     style?: React.CSSProperties;            // -------- outer container styles --------
     headerStyle?: React.CSSProperties;      // -------- header styles --------
     title: ReactNode;                       // -------- Icon + label --------
@@ -16,6 +17,7 @@ interface ChatShellProps {
 }
 
 const ChatShell = ({
+    className,
     style,
     headerStyle,
     title,
@@ -26,7 +28,7 @@ const ChatShell = ({
     children,
     inputArea,
 }: ChatShellProps) => (
-    <div className={styles.container} style={style}>
+    <div className={`${styles.container} ${className ?? ''}`} style={style}>
         <div className={styles.header} style={headerStyle}>
             <div className={styles.title}>{title}</div>
             <div className={styles.actions}>{headerActions}</div>

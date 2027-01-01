@@ -45,13 +45,10 @@
 }
 
 .fabGroup.panelOpen {
-    right: 376px;
-}
-.fabGroup.panelOpen.aiChatOpen {
     right: 436px;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
     .backdrop {
         display: block;
         position: fixed;

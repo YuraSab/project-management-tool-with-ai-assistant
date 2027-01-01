@@ -108,6 +108,7 @@ const KanbanChat = ({ isOpen = true }: KanbanChatProps) => {
 
     return (
         <ChatShell
+            className={styles.containerOverlay}
             style={{
                  backgroundColor: profile?.theme === Theme.Black ? '#1e1e1e' : '#ffffff',
                  '--local-color': `var(--color-${highlightColor})`,

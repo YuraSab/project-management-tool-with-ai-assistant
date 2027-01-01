@@ -1,8 +1,10 @@
 .main{
     /* definite width: without it the panel flex-sizes to max-content and
        expands when wide dropdown content (e.g. long blocker titles) opens */
-    width: 340px;
-    max-width: 340px;
+    /* width: 340px;
+    max-width: 340px; */
+    width: 400px;
+    max-width: 400px;
     min-width: 0;
     flex-shrink: 0;
     height: 100%;
@@ -36,7 +38,7 @@
     margin: 0;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
     .main {
         position: fixed;
         top: 0;

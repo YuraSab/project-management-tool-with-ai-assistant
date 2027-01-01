@@ -424,6 +424,19 @@
     }
 }
 
+/* Board chat only: its right panel becomes a full overlay ≤1200px, while the
+   analytics chat keeps the shared .container breakpoint above. */
+@media (max-width: 1200px) {
+    .containerOverlay {
+        width: 100%;
+        min-width: 0;
+        height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        border-radius: 0;
+    }
+}
+
 @media (max-width: 640px) {
     .inputArea {
         padding: 12px;

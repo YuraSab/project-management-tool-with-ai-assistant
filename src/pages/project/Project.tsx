@@ -165,7 +165,7 @@ const Project = () => {
             {/* Board-only panel — never mount it over the analytics view. */}
             {!analyticsView && isRightPanelActive && <RightPanelProject/>}
             {!analyticsView && (
-            <div className={`${styles.fabGroup} ${isRightPanelActive ? styles.panelOpen : ''} ${isAIChatOpened ? styles.aiChatOpen : ''}`}>
+            <div className={`${styles.fabGroup} ${isRightPanelActive ? styles.panelOpen : ''}`}>
                 {showAIChat && (
                     <FAB style={{ position: "static" }} onClick={() => switchRightPanelView(isAIChatOpened ? 'closeAll' : 'aiChat')} format={'hollow'}>
                         <GeminiIcon size={32}/>
